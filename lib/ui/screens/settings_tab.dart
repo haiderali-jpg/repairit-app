@@ -134,19 +134,24 @@ class _SettingsTabState extends State<SettingsTab> {
         children: <Widget>[
           LedgerCard(
             padding: EdgeInsets.zero,
-            child: SwitchListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
+            child: Material(
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(AppRadii.container),
+              clipBehavior: Clip.antiAlias,
+              child: SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.sm,
+                ),
+                title: Text('Offline Demo Mode', style: text.sectionHeading),
+                subtitle: Text(
+                  'Bypass network calls and use 4 built-in triage scenarios.',
+                  style: text.bodyCompact,
+                ),
+                value: settings.demoModeEnabled,
+                activeColor: AppColors.accent,
+                onChanged: (value) => settings.setDemoMode(value),
               ),
-              title: Text('Offline Demo Mode', style: text.sectionHeading),
-              subtitle: Text(
-                'Bypass network calls and use 4 built-in triage scenarios.',
-                style: text.bodyCompact,
-              ),
-              value: settings.demoModeEnabled,
-              activeColor: AppColors.accent,
-              onChanged: (value) => settings.setDemoMode(value),
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
