@@ -1,0 +1,2154 @@
+[
+  {
+    "id": "ac_indoor_outdoor_comm",
+    "title": "Inverter AC indoor-outdoor communication error",
+    "category": "Cooling & AC",
+    "skillTag": "techOnly",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 2000,
+    "techCostPkrMax": 6500,
+    "toolsNeeded": ["Phone flashlight (visual inspection only)"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Do not open the indoor or outdoor electrical cover. Switch off the dedicated AC breaker before looking near wiring.",
+    "keywords": ["ac", "inverter", "e6", "e7", "communication", "outdoor", "indoor", "error", "blinking", "thanda", "bijli", "tar", "wire", "gree", "haier", "dawlance", "orient"],
+    "synonyms": ["comm error", "signal wire", "ac error code", "outdoor unit off", "ac band"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Do you smell burnt plastic, see smoke, or notice black scorch marks near the AC breaker or plug?",
+        "notSureHint": "Stand near the breaker box without touching it and check for sharp burning odor or dark marks on the plastic casing.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does the error return immediately after keeping the AC breaker OFF for 5 minutes and turning it back ON?",
+        "notSureHint": "Turn off the dedicated AC MCB breaker, count 5 full minutes, turn it on, and wait 60 seconds to see if the code reappears.",
+        "isTerminal": false,
+        "yesNextNodeId": "n3",
+        "noNextNodeId": "n_safe",
+        "notSureNextNodeId": "n3"
+      },
+      {
+        "id": "n3",
+        "question": "Is the outdoor unit completely silent with no fan movement when you start the AC in Cool mode?",
+        "notSureHint": "Look safely from a window or balcony to see whether the outdoor fan blades turn within 2 minutes of starting.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_tech",
+        "noNextNodeId": "n_caution",
+        "notSureNextNodeId": "n_tech"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Possible electrical arcing or burnt board. Leave the AC breaker OFF and call a licensed electrician or Rescue 1122 if smoke persists."
+      },
+      {
+        "id": "n_safe",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Temporary voltage glitch cleared by the hard power reset. Monitor cooling for 15 minutes."
+      },
+      {
+        "id": "n_caution",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Outdoor board has partial power but loses signal data. Proceed with safe external checks below, then book a technician if the code stays."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Likely broken signal wire or outdoor PCB fault. Complete the safe reset checklist and schedule a qualified inverter AC technician."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off the AC power completely",
+        "instruction": "Turn off the AC with the remote, then switch off the dedicated wall isolator or DB breaker."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Wait 5 minutes for capacitors to discharge",
+        "instruction": "Keep the breaker OFF so both indoor and outdoor control boards fully reset.",
+        "timerSeconds": 300
+      },
+      {
+        "stepNumber": 3,
+        "title": "Check power stabilizer or voltage",
+        "instruction": "If you use a stabilizer, verify it displays normal voltage (roughly 200V to 240V) with no fault light."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Restart and inspect safely",
+        "instruction": "Turn the breaker back ON and select Cool mode at 24 C. If the communication error returns, keep the unit OFF and call an inverter AC technician to test the 3-core signal cable and outdoor PCB."
+      }
+    ]
+  },
+  {
+    "id": "ac_weak_cooling_dirty_filter",
+    "title": "AC blowing warm or weak air",
+    "category": "Cooling & AC",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 20,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 300,
+    "techCostPkrMin": 1500,
+    "techCostPkrMax": 4500,
+    "toolsNeeded": ["Dry cloth", "Running tap water", "Optional soft brush"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Always turn off the AC breaker before lifting the indoor plastic cover or sliding out the mesh air filters.",
+    "keywords": ["ac", "cooling", "warm", "weak air", "filter", "dust", "thanda", "garam", "hawa", "f0", "ec", "h6", "e1", "f2", "dirty"],
+    "synonyms": ["ac not cooling", "ac thanda nahi kar raha", "low airflow", "choked filter"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is the remote definitely set to Cool mode (snowflake icon) at a temperature lower than the room?",
+        "notSureHint": "Check the tiny icon on the remote LCD. Fan or Dry mode will feel weak or warm compared to Cool mode.",
+        "isTerminal": false,
+        "yesNextNodeId": "n2",
+        "noNextNodeId": "n_mode",
+        "notSureNextNodeId": "n2"
+      },
+      {
+        "id": "n2",
+        "question": "Are the indoor mesh filters visibly coated with grey dust when you lift the front panel?",
+        "notSureHint": "Switch off power, lift the front cover gently from both sides, and peek at the two flat mesh screens.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_clean",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n_clean"
+      },
+      {
+        "id": "n3",
+        "question": "Do you hear rattling, notice burning smell, or see thick ice on the copper pipes?",
+        "notSureHint": "Listen from the floor without climbing. Heavy frost on the thin pipe often indicates low gas or blocked airflow.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_caution",
+        "noNextNodeId": "n_clean",
+        "notSureNextNodeId": "n_caution"
+      },
+      {
+        "id": "n_mode",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Wrong operating mode selected. Switch to Cool mode at 24 C to 26 C and check airflow after 10 minutes."
+      },
+      {
+        "id": "n_clean",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Dust-clogged filters are the most common cause of weak cooling in Pakistan. Follow the safe wash-and-dry checklist below."
+      },
+      {
+        "id": "n_caution",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Possible low refrigerant or blower fault. Run the safe filter clean first, then book an AC technician if cooling stays weak."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Power off the AC",
+        "instruction": "Turn off the unit by remote and switch off its breaker before opening the front flap."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Remove and rinse mesh filters",
+        "instruction": "Lift the front cover, slide both mesh filters out carefully, and rinse dust off from the back side using plain tap water. Do not use hot water or harsh acid cleaners."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dry filters fully in shade",
+        "instruction": "Shake off excess water and stand filters upright in a shaded, airy spot for 10 minutes before refitting.",
+        "timerSeconds": 600
+      },
+      {
+        "stepNumber": 4,
+        "title": "Reinstall and test Cool mode",
+        "instruction": "Slide the completely dry filters back in, close the panel firmly, restore power, and run Cool mode at 24 C for 15 minutes with doors and windows closed."
+      }
+    ]
+  },
+  {
+    "id": "ac_water_dripping_indoor",
+    "title": "Water dripping from AC indoor unit",
+    "category": "Cooling & AC",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 25,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 400,
+    "techCostPkrMin": 1200,
+    "techCostPkrMax": 3000,
+    "toolsNeeded": ["Bucket", "Dry towel", "Flexible brush or gentle suction"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Place a bucket away from floor sockets and power off the AC if water touches wall switches or the power cord.",
+    "keywords": ["ac", "water", "dripping", "leak", "pani", "drain", "pipe", "indoor", "e2", "ice", "barf", "tapak"],
+    "synonyms": ["ac leaking water", "ac se pani tapakna", "blocked drain pipe", "indoor water leak"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is water dripping onto or inside an electrical socket, switchboard, or extension strip?",
+        "notSureHint": "Check the wall directly underneath the AC corner and follow the wet streak downward.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Is water flowing out of the exterior white drain pipe while the AC runs?",
+        "notSureHint": "Check outside where the flexible drain hose exits. Steady drips outside mean the pipe is clear; dry pipe means a clog.",
+        "isTerminal": false,
+        "yesNextNodeId": "n3",
+        "noNextNodeId": "n_clog",
+        "notSureNextNodeId": "n_clog"
+      },
+      {
+        "id": "n3",
+        "question": "Do you see white ice or frost building up inside behind the air vents?",
+        "notSureHint": "Shine a phone flashlight through the front louver while the unit is powered off.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_caution",
+        "noNextNodeId": "n_clog",
+        "notSureNextNodeId": "n_caution"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Water near live switches creates a serious shock hazard. Turn off the main breaker for that room immediately and let a licensed electrician inspect."
+      },
+      {
+        "id": "n_clog",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Most likely a dust-blocked drain hose or kinked outlet pipe. Follow the safe drain clearing steps below."
+      },
+      {
+        "id": "n_caution",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Frozen indoor coil melting into the room. Run Fan mode to thaw, wash filters, and call a technician if icing repeats."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off the AC and protect sockets",
+        "instruction": "Turn off the AC breaker, place a bucket under the drip, and wipe nearby wall surfaces dry."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Check the outer drain pipe end",
+        "instruction": "Make sure the outdoor drain hose is sloping downward, not kinked upward, and not submerged in a bucket of water."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Clear algae or mud at the pipe tip",
+        "instruction": "Remove any visible mud, dust plug, or insect nest from the outer exit of the drain hose and gently flush the exit opening."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Clean indoor filters and test",
+        "instruction": "Wash and dry the indoor mesh filters, then run Cool mode for 15 minutes and confirm water exits outdoors instead of dripping inside."
+      }
+    ]
+  },
+  {
+    "id": "ac_outdoor_not_starting",
+    "title": "AC outdoor unit or compressor not starting",
+    "category": "Cooling & AC",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 20,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 500,
+    "techCostPkrMin": 2000,
+    "techCostPkrMax": 7000,
+    "toolsNeeded": ["Phone flashlight"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Never touch the outdoor metal casing with bare wet hands or remove electrical panels while energized.",
+    "keywords": ["ac", "outdoor", "compressor", "not starting", "fan", "garam", "band", "e1", "e4", "e5", "f1", "f3", "p0", "p4", "stabilizer", "voltage", "trip"],
+    "synonyms": ["outer not working", "ac compressor off", "outdoor fan stopped"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Does the AC breaker trip off, emit a burning smell, or click loudly within seconds of starting?",
+        "notSureHint": "Stand near the DB panel when someone turns on the AC. Any sharp pop, odor, or instant trip indicates an electrical fault.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Has it been less than 5 minutes since the last power cut or AC turn-off?",
+        "notSureHint": "Most inverter ACs and stabilizers wait 3 to 5 minutes intentionally before letting the compressor restart.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_wait",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n_wait"
+      },
+      {
+        "id": "n3",
+        "question": "Is the outdoor condenser coil visibly blocked by dust, cloth, or trapped hot air?",
+        "notSureHint": "Look safely from a balcony or window at the back fins and front fan grill of the outdoor unit.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_caution",
+        "noNextNodeId": "n_tech",
+        "notSureNextNodeId": "n_caution"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Possible compressor short or burnt starter/capacitor. Keep the AC breaker OFF and call a qualified technician immediately."
+      },
+      {
+        "id": "n_wait",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Built-in compressor protection delay is active. Wait 5 minutes and check again."
+      },
+      {
+        "id": "n_caution",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Overheating outdoor unit can shut the compressor down. Clear external obstructions safely while powered off."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "May require a capacitor, sensor, or PCB check by an AC technician. Do not force repeated restarts."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Confirm cooling mode and wait delay",
+        "instruction": "Set the AC to Cool mode at 24 C and allow the built-in 5-minute compressor delay timer to finish.",
+        "timerSeconds": 300
+      },
+      {
+        "stepNumber": 2,
+        "title": "Check stabilizer and incoming voltage",
+        "instruction": "Confirm the stabilizer is not stuck in Delay or Low Voltage Cutout mode."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Ensure clear airflow around the outdoor unit",
+        "instruction": "With the AC breaker OFF, move laundry, cardboard, or covers away from the outdoor grill so hot air can escape freely."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Test once and escalate if still silent",
+        "instruction": "Restore power for one test run. If the outdoor unit remains silent, switch the breaker off and book an AC technician."
+      }
+    ]
+  },
+  {
+    "id": "ups_overload_beeping",
+    "title": "UPS continuous beeping or overload trip",
+    "category": "Electrical & UPS",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 10,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 800,
+    "techCostPkrMax": 2500,
+    "toolsNeeded": ["No tools needed"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Never connect irons, water heaters, motors, microwaves, or kettles to a household UPS output line.",
+    "keywords": ["ups", "beeping", "overload", "trip", "homage", "inverex", "e01", "f01", "f07", "bijli", "load", "alarm", "band", "loadshedding", "solar"],
+    "synonyms": ["ups alarm", "ups beep kar raha hai", "ups tripped", "inverter overload"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is there any burning plastic smell, smoke, or popping sound coming from the UPS?",
+        "notSureHint": "Stand a meter back and look for smoke haze or dark discoloration near the cooling vents and power plug.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Did the beeping start right after switching on an extra fan, iron, PC, or heavy appliance?",
+        "notSureHint": "Check the UPS front LED or LCD load bar. Bars near 90 to 100 percent confirm an overload condition.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_reduce",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n_reduce"
+      },
+      {
+        "id": "n3",
+        "question": "Does the UPS casing feel unusually hot or are its side vents covered with dust?",
+        "notSureHint": "Hold the back of your hand near (not firmly pressed on) the top vent to check for excessive heat.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_cool",
+        "noNextNodeId": "n_tech",
+        "notSureNextNodeId": "n_cool"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Internal inverter fault or wiring short. Switch off the UPS and its wall socket immediately, disconnect from mains if safe, and call an electrician."
+      },
+      {
+        "id": "n_reduce",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Connected load exceeds UPS capacity. Shed non-essential appliances and run the reset steps below."
+      },
+      {
+        "id": "n_cool",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Thermal protection triggered by dust or poor ventilation. Power down and let the unit cool down safely."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "If overload triggers with almost nothing plugged in, have a technician inspect the UPS MOSFET/relay board."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off heavy appliances",
+        "instruction": "Turn off extra ceiling fans, chargers, water dispensers, or heaters connected to the UPS output sockets."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Turn off UPS and let it cool",
+        "instruction": "Press the UPS power button OFF and wait 3 minutes so internal protection resets.",
+        "timerSeconds": 180
+      },
+      {
+        "stepNumber": 3,
+        "title": "Clear dust from cooling vents",
+        "instruction": "Ensure at least 15 cm of open air space around the UPS vents so the internal fan cools properly."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Restart with minimal load first",
+        "instruction": "Turn the UPS back ON with just one light or fan. Add devices one at a time until load stays comfortably below 75 percent."
+      }
+    ]
+  },
+  {
+    "id": "ups_low_battery_backup",
+    "title": "UPS backup drops quickly during loadshedding",
+    "category": "Electrical & UPS",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 20,
+    "diyCostPkrMin": 200,
+    "diyCostPkrMax": 1200,
+    "techCostPkrMin": 1500,
+    "techCostPkrMax": 4000,
+    "toolsNeeded": ["Dry rag", "Eye protection", "Distilled battery water (only if low)"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Lead-acid batteries contain sulfuric acid and release flammable gas. Never bring sparks, lighters, or bare hands near terminals.",
+    "keywords": ["ups", "battery", "backup", "low", "loadshedding", "charge", "homage", "inverex", "e02", "e07", "f04", "bijli", "pani", "distilled"],
+    "synonyms": ["ups jaldi band", "short backup", "battery dead", "ups not charging"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is the battery casing swollen, cracked, leaking acid, or giving off a sharp rotten-egg sulfur smell?",
+        "notSureHint": "Look at the flat sides of the battery from a safe distance. Bulged walls or strong pungent fumes indicate danger.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does the UPS display show charging ON when WAPDA electricity is active?",
+        "notSureHint": "Look for a solid or blinking Charging LED on the front panel while mains power is available.",
+        "isTerminal": false,
+        "yesNextNodeId": "n3",
+        "noNextNodeId": "n_mains",
+        "notSureNextNodeId": "n_mains"
+      },
+      {
+        "id": "n3",
+        "question": "Are the water-level lines inside any battery cell visibly below the minimum mark?",
+        "notSureHint": "Read the translucent MIN/MAX markings on the outside of the battery without leaning directly over the vent caps.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_water",
+        "noNextNodeId": "n_age",
+        "notSureNextNodeId": "n_age"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Swollen or leaking battery poses acid and gas hazards. Ventilate the room, turn off the UPS charging switch, and call a battery technician."
+      },
+      {
+        "id": "n_mains",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Battery is not receiving charge. Check the UPS wall socket, rear fuse, and main charging switch."
+      },
+      {
+        "id": "n_water",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Low electrolyte reduces backup rapidly. Top up cautiously with distilled battery water only (never tap water)."
+      },
+      {
+        "id": "n_age",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Aged plates or loose corroded clamps limit runtime. Request a gravity and load test from a local battery shop."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Confirm WAPDA charging input",
+        "instruction": "Make sure the wall socket switch is ON, the UPS rear fuse/breaker is intact, and the front panel indicates charging when mains power is present."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Inspect battery terminals visually",
+        "instruction": "Look for white/greenish powdery crust on the brass clamps. If heavy corrosion is present, turn off the UPS and have an electrician clean and tighten the clamps."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Top up low cells with distilled water only",
+        "instruction": "With the UPS switched off and room ventilated, top up only cells below MIN using pure distilled water up to the MAX line. Never overfill or use tap water."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Allow a full charge cycle and monitor",
+        "instruction": "Leave the UPS charging for 6 to 8 hours with low load. If backup remains under 20 minutes, the battery likely needs replacement."
+      }
+    ]
+  },
+  {
+    "id": "breaker_tripping_repeatedly",
+    "title": "Main DB breaker or MCB tripping repeatedly",
+    "category": "Electrical & UPS",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 1200,
+    "techCostPkrMax": 4000,
+    "toolsNeeded": ["Dry rubber-soled footwear", "Phone flashlight"],
+    "safetyLevel": "danger",
+    "safetyWarning": "Never open the DB panel cover, touch exposed wires, or stand on a wet floor when resetting a breaker.",
+    "keywords": ["breaker", "mcb", "db box", "trip", "tripping", "short circuit", "bijli", "shock", "current", "spark", "chingari", "jalne", "geela panel", "wet breaker", "e04", "smoke", "dhuan"],
+    "synonyms": ["main switch trip", "bijli bar bar jati hai", "db panel burn", "fuse blowing"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is there any burning smell, smoke, crackling sound, scorch mark, or water/dampness on or inside the DB panel?",
+        "notSureHint": "Stand back without touching the metal box. Look closely for dark melted plastic or damp streaks running down the wall.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does the breaker stay ON when you unplug every heavy appliance (AC, geyser, iron, motor, microwave)?",
+        "notSureHint": "Turn off the individual appliance wall switches across the room first before testing the single tripped MCB.",
+        "isTerminal": false,
+        "yesNextNodeId": "n3",
+        "noNextNodeId": "n_danger",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n3",
+        "question": "Did the breaker trip again immediately with a snap when switching back on with appliances off?",
+        "notSureHint": "If the toggle kicks back down with zero appliances connected, there is an active wiring short.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n_isolate",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Active electrical hazard or dead short circuit. Leave the breaker OFF, do not force it up, and call a licensed electrician or Rescue 1122 if smoke/heat continues."
+      },
+      {
+        "id": "n_isolate",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Likely an overloaded circuit or one faulty appliance. Reconnect appliances one by one cautiously using the steps below."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off connected appliances",
+        "instruction": "Turn off AC units, water motors, irons, kettles, and room heaters connected to the affected circuit."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Wait 2 minutes with the breaker off",
+        "instruction": "Allow the thermal strip inside the MCB to cool before attempting a single reset.",
+        "timerSeconds": 120
+      },
+      {
+        "stepNumber": 3,
+        "title": "Perform one safe reset wearing dry footwear",
+        "instruction": "Using one dry hand while standing on a dry surface, push the tripped toggle fully down then UP once. If it snaps back immediately, leave it OFF and call an electrician."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Identify the faulty appliance",
+        "instruction": "Turn appliances back ON one at a time. Leave any device that trips the breaker unplugged until repaired."
+      }
+    ]
+  },
+  {
+    "id": "wall_socket_loose_sparking",
+    "title": "Wall socket loose, warm, or sparking",
+    "category": "Electrical & UPS",
+    "skillTag": "techOnly",
+    "estimatedMinutes": 10,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 500,
+    "techCostPkrMax": 1500,
+    "toolsNeeded": ["Phone flashlight (visual inspection only)"],
+    "safetyLevel": "danger",
+    "safetyWarning": "Never tape over a melted socket, stick metal items inside, or continue charging phones/heaters on a loose outlet.",
+    "keywords": ["socket", "plug", "spark", "sparking", "loose", "warm", "melted", "switch", "board", "bijli", "chingari", "jalne", "current", "shock", "tar", "burn"],
+    "synonyms": ["switchboard burning", "loose plug", "socket garam", "charging point sparking"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is the socket discolored, melted, crackling, smoking, or smelling of burnt plastic?",
+        "notSureHint": "Do not touch the faceplate. Look closely for browned pin holes or a faint fishy/plastic burning odor.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Do plugs fall out easily or require wiggling to keep power connected?",
+        "notSureHint": "If a charger droops downward or the screen flickers when touched, internal brass grip clips are worn loose.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_tech",
+        "noNextNodeId": "n_caution",
+        "notSureNextNodeId": "n_tech"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Fire and shock risk from arcing contacts. Turn off that room's MCB breaker immediately and call a licensed electrician."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Loose internal spring clips cause arcing under load. Stop using this socket and have an electrician replace the module."
+      },
+      {
+        "id": "n_caution",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Verify the plug itself is not damaged. Try a different known-good socket before calling an electrician."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off the socket immediately",
+        "instruction": "Turn off the wall switch and, if warm or discolored, switch off that room's breaker at the DB panel."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Unplug the connected appliance",
+        "instruction": "Only after power is off, pull the plug straight out by its insulated body and check for scorched metal pins."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Leave the faulty outlet out of service",
+        "instruction": "Do not plug anything back in or wrap it with electrical tape. Mark it clearly so family or roommates avoid using it."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Have an electrician replace the socket",
+        "instruction": "Request replacement with a rated brass-terminal socket (15A/20A for heavy appliances like irons, heaters, or ACs)."
+      }
+    ]
+  },
+  {
+    "id": "ont_red_los_blinking",
+    "title": "Fiber ONT blinking red LOS light",
+    "category": "Internet & Routers",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 10,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 0,
+    "techCostPkrMax": 1500,
+    "toolsNeeded": ["No tools needed"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Never look directly into an unplugged fiber optic cable end or bend the thin yellow patch cord sharply.",
+    "keywords": ["ont", "router", "fiber", "los", "red", "blinking", "pon", "ptcl", "stormfiber", "nayatel", "net", "wifi", "internet", "band", "offline"],
+    "synonyms": ["red light router", "net nahi chal raha", "fiber cut", "flashfiber red light"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is the thin yellow/white fiber patch cord visibly bent, pinched under furniture, or pulled loose from the ONT?",
+        "notSureHint": "Check the back or bottom slot of the white router box without tugging hard on the thin fiber strand.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_cable",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_cable"
+      },
+      {
+        "id": "n2",
+        "question": "Does the red LOS light remain blinking 2 minutes after restarting the ONT power adapter?",
+        "notSureHint": "Switch the ONT off for 30 seconds, turn it back on, and wait 2 full minutes while watching PON and LOS LEDs.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_isp",
+        "noNextNodeId": "n_safe",
+        "notSureNextNodeId": "n_isp"
+      },
+      {
+        "id": "n_cable",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Bent or loose optical patch cord breaks light transmission. Straighten gently and reseat cleanly without touching the tip."
+      },
+      {
+        "id": "n_safe",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Temporary session drop resolved by reboot. Confirm PON stays solid green."
+      },
+      {
+        "id": "n_isp",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Likely external fiber cut, area outage, or exchange fault. Log a ticket with your ISP (PTCL 1218, StormFiber, or Nayatel)."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Check fiber patch cord visually",
+        "instruction": "Confirm the yellow or white fiber jumper has gentle curves (no sharp 90-degree bends) and is snapped firmly into the ONT port."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Power-cycle the ONT",
+        "instruction": "Switch off the ONT power button or unplug its 12V adapter for 30 seconds, then plug it back in."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Wait 2 minutes for optical sync",
+        "instruction": "Watch the PON/LOS lights while the ONT re-registers with the ISP exchange.",
+        "timerSeconds": 120
+      },
+      {
+        "stepNumber": 4,
+        "title": "Raise an ISP fault ticket if still red",
+        "instruction": "If LOS remains blinking red, check your ISP app or neighbor lines for an area outage and lodge a line complaint with a photo of the LED panel."
+      }
+    ]
+  },
+  {
+    "id": "router_wifi_connected_no_internet",
+    "title": "Wi-Fi connected with no internet access",
+    "category": "Internet & Routers",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 8,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 0,
+    "techCostPkrMax": 1000,
+    "toolsNeeded": ["No tools needed"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Avoid pressing the tiny pinhole Reset button unless you have your ISP PPPoE username and password written down.",
+    "keywords": ["wifi", "no internet", "connected", "router", "net", "internet", "band", "dns", "bill", "ptcl", "stormfiber", "nayatel"],
+    "synonyms": ["wifi chalta nahi", "connected without internet", "exclamation mark wifi"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Does the Internet or Globe LED show solid green on your main router/ONT?",
+        "notSureHint": "Check the row of small lights along the front edge of the main ISP box.",
+        "isTerminal": false,
+        "yesNextNodeId": "n2",
+        "noNextNodeId": "n_reboot",
+        "notSureNextNodeId": "n_reboot"
+      },
+      {
+        "id": "n2",
+        "question": "Are ALL devices (phones and laptops) losing internet, or only one phone?",
+        "notSureHint": "Ask a family member or test another phone on the same Wi-Fi name.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_bill",
+        "noNextNodeId": "n_device",
+        "notSureNextNodeId": "n_reboot"
+      },
+      {
+        "id": "n_reboot",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Router DHCP or WAN session may be stuck. Follow the 1-minute power cycle steps below."
+      },
+      {
+        "id": "n_device",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Single-device IP or DNS glitch. Forget the Wi-Fi network on that phone and reconnect."
+      },
+      {
+        "id": "n_bill",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "If reboot fails, check ISP billing status in the provider app or confirm whether an ISP-wide DNS outage is active."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Confirm monthly ISP bill is paid",
+        "instruction": "Use mobile data briefly to check your ISP portal/app in case service was suspended for an unpaid invoice."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Power-cycle router and secondary extender",
+        "instruction": "Unplug the main router (and any secondary Wi-Fi extender) for 1 full minute.",
+        "timerSeconds": 60
+      },
+      {
+        "stepNumber": 3,
+        "title": "Reconnect main router first",
+        "instruction": "Power on only the main ISP box until Internet/PON LEDs turn solid, then power on any secondary router."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Forget and rejoin Wi-Fi on affected phone",
+        "instruction": "If one device still shows no internet, forget the network, turn Airplane mode ON/OFF, and reconnect with your password."
+      }
+    ]
+  },
+  {
+    "id": "ptcl_dsl_light_blinking",
+    "title": "PTCL DSL or Internet light blinking or off",
+    "category": "Internet & Routers",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 10,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 300,
+    "techCostPkrMin": 0,
+    "techCostPkrMax": 1200,
+    "toolsNeeded": ["No tools needed"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Keep the modem away from damp window sills and unplug the phone line during severe lightning storms.",
+    "keywords": ["ptcl", "dsl", "blink", "modem", "router", "net", "wifi", "internet", "landline", "splitter", "band", "tar"],
+    "synonyms": ["ptcl light red", "dsl not stable", "ptcl net band"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "If you have a PTCL landline phone, does picking up the receiver give a clear dial tone (not dead or loud static)?",
+        "notSureHint": "Plug a handset briefly into the PHONE port of the splitter. If you have no handset, select Not sure.",
+        "isTerminal": false,
+        "yesNextNodeId": "n2",
+        "noNextNodeId": "n_line",
+        "notSureNextNodeId": "n2"
+      },
+      {
+        "id": "n2",
+        "question": "Is the thin RJ11 phone wire clicked firmly into the DSL/LINE port and splitter?",
+        "notSureHint": "Push the tiny transparent clip gently inward until you feel a click on both the wall socket and modem rear.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_reboot",
+        "noNextNodeId": "n_splitter",
+        "notSureNextNodeId": "n_splitter"
+      },
+      {
+        "id": "n_splitter",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Loose phone cord or aging splitter is the most common cause of blinking DSL. Reseat or test directly."
+      },
+      {
+        "id": "n_reboot",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Reboot the modem and wait 2 minutes for DSL negotiation."
+      },
+      {
+        "id": "n_line",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Dead or noisy copper line indicates an external drop-wire fault. Register a complaint on PTCL 1218."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Inspect and reseat the RJ11 phone wire",
+        "instruction": "Unplug and firmly re-click the thin telephone cable at both the wall rosette and the back of the modem."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Bypass the splitter temporarily",
+        "instruction": "Connect the incoming wall line straight into the modem DSL port (without the landline handset) to test if the splitter box has failed."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Restart modem and allow DSL sync",
+        "instruction": "Switch the modem off for 20 seconds, turn it on, and wait 2 full minutes for the DSL light to turn solid.",
+        "timerSeconds": 120
+      },
+      {
+        "stepNumber": 4,
+        "title": "Log a complaint if DSL stays blinking",
+        "instruction": "Note the blinking light pattern and call PTCL helpline 1218 or submit a complaint in the PTCL Touch app."
+      }
+    ]
+  },
+  {
+    "id": "wifi_slow_weak_rooms",
+    "title": "Wi-Fi signal weak or slow in other rooms",
+    "category": "Internet & Routers",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 1000,
+    "techCostPkrMax": 3500,
+    "toolsNeeded": ["No tools needed"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Never pull forcefully on a fiber cable when repositioning an ONT box.",
+    "keywords": ["wifi", "slow", "weak", "signal", "range", "rooms", "net", "internet", "router", "5ghz", "2.4ghz", "buffer"],
+    "synonyms": ["net slow", "wifi signals kam", "dead zone wifi", "concrete wall wifi"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Are internet speeds fast when standing in the same room as the router?",
+        "notSureHint": "Stand 2 meters from the router and load a webpage or speed test.",
+        "isTerminal": false,
+        "yesNextNodeId": "n2",
+        "noNextNodeId": "n_isp",
+        "notSureNextNodeId": "n2"
+      },
+      {
+        "id": "n2",
+        "question": "Are you connected to a 5 GHz Wi-Fi name while two concrete walls away from the router?",
+        "notSureHint": "5 GHz gives higher speed nearby, while 2.4 GHz penetrates thick Pakistani brick/concrete walls better.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_band",
+        "noNextNodeId": "n_place",
+        "notSureNextNodeId": "n_place"
+      },
+      {
+        "id": "n_band",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Switch distant phones to the 2.4 GHz SSID for stronger wall penetration."
+      },
+      {
+        "id": "n_place",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Router placement behind TVs, cabinets, or microwave ovens sharply drops signal. Follow the positioning steps below."
+      },
+      {
+        "id": "n_isp",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Even close-range speeds are slow. Reboot the router, check for background downloads, or contact your ISP."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Select the right Wi-Fi band",
+        "instruction": "Use 5 GHz when close to the router for max speed, and switch to 2.4 GHz in distant bedrooms separated by thick concrete walls."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Elevate the router openly",
+        "instruction": "Move the router out of closed wooden cabinets, behind TVs, or off the floor. Aim for waist-to-shoulder height in a central hallway."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Angle antennas correctly",
+        "instruction": "Stand vertical antennas straight up for single-floor coverage; tilt one slightly if covering an upper floor."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Keep clear of interference and heavy downloads",
+        "instruction": "Keep routers away from microwaves and thick metal frames. Check if another device is running large updates or cloud backups."
+      }
+    ]
+  },
+  {
+    "id": "water_motor_running_no_water",
+    "title": "Water motor running with no water reaching tank",
+    "category": "Plumbing & Water",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 20,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 300,
+    "techCostPkrMin": 1200,
+    "techCostPkrMax": 4000,
+    "toolsNeeded": ["Jug of clean water", "Small wrench or adjustable spanner (for priming plug if accessible)"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Never run a pump dry for more than 2 minutes or touch the motor switch with wet hands or bare feet.",
+    "keywords": ["motor", "water", "pump", "pani", "tanki", "no water", "air lock", "priming", "boring", "suction", "dry run"],
+    "synonyms": ["motor chal rahi pani nahi aa raha", "water pump humming", "air in motor"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is the motor switch sparking, smoking, smelling hot, or sitting in standing water?",
+        "notSureHint": "Check the floor around the motor body and switchboard from a dry spot before turning anything on.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does the underground tank or main supply line actually have water right now?",
+        "notSureHint": "Open the underground tank lid safely or check the municipal line timing in your street.",
+        "isTerminal": false,
+        "yesNextNodeId": "n3",
+        "noNextNodeId": "n_empty",
+        "notSureNextNodeId": "n_empty"
+      },
+      {
+        "id": "n3",
+        "question": "Does the motor sound lighter/hollow and high-pitched compared to its normal heavy pumping sound?",
+        "notSureHint": "A hollow, spinning-free sound usually means trapped air (air lock) inside the pump casing.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_prime",
+        "noNextNodeId": "n_plumber",
+        "notSureNextNodeId": "n_prime"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Wet motor or electrical fault creates severe shock risk. Keep the motor breaker OFF and call a licensed electrician."
+      },
+      {
+        "id": "n_empty",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Leave the motor OFF until water returns to the supply line or underground tank to prevent burning the seal."
+      },
+      {
+        "id": "n_prime",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Likely trapped air inside the pump casing. Turn off power and follow the cooldown and safe priming steps below."
+      },
+      {
+        "id": "n_plumber",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Non-return valve (check valve), suction leak, or jammed impeller may need a plumber/motor technician."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off motor immediately",
+        "instruction": "Turn off the motor switch and let the pump body cool for 2 minutes so hot water or steam does not splash out.",
+        "timerSeconds": 120
+      },
+      {
+        "stepNumber": 2,
+        "title": "Verify supply line valves are open",
+        "instruction": "Confirm the gate valve between the underground tank/supply and the motor suction pipe is fully open."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Prime the pump safely (power OFF)",
+        "instruction": "Unscrew the brass priming plug on top of the pump head, pour clean water slowly until air bubbles stop and water brims, then tighten the plug firmly."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Test briefly with dry hands",
+        "instruction": "Run the motor for 30 to 45 seconds and listen for a deeper pumping sound or flow at the roof tank. If it stays dry, switch OFF and call a plumber to check the non-return valve."
+      }
+    ]
+  },
+  {
+    "id": "leaking_sink_tap_spindle",
+    "title": "Kitchen or basin tap dripping continuously",
+    "category": "Plumbing & Water",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 25,
+    "diyCostPkrMin": 150,
+    "diyCostPkrMax": 600,
+    "techCostPkrMin": 600,
+    "techCostPkrMax": 1500,
+    "toolsNeeded": ["Adjustable wrench", "Screwdriver", "Teflon tape", "Replacement rubber washer or spindle"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Shut off the angle valve or overhead tank line before unscrewing any tap part to avoid flooding.",
+    "keywords": ["tap", "dripping", "leak", "nal", "pani", "sink", "basin", "washer", "spindle", "plumbing", "tonti"],
+    "synonyms": ["tonti tapak rahi", "leaking faucet", "bathroom tap leak"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is water dripping straight out of the spout tip even when the handle is closed firmly?",
+        "notSureHint": "Wipe the whole tap dry with a cloth and watch where the very first droplet appears.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_washer",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_washer"
+      },
+      {
+        "id": "n2",
+        "question": "Is water oozing around the base of the handle or stem instead of the spout?",
+        "notSureHint": "Look right under the turning knob while water is ON.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_spindle",
+        "noNextNodeId": "n_wall",
+        "notSureNextNodeId": "n_spindle"
+      },
+      {
+        "id": "n_washer",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Worn rubber washer or ceramic cartridge disc. Low-cost DIY fix after shutting off the supply valve."
+      },
+      {
+        "id": "n_spindle",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Worn spindle O-ring or packing nut. Replacing the spindle cartridge typically costs PKR 150 to 600 at a sanitary shop."
+      },
+      {
+        "id": "n_wall",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Seepage behind the wall flange may involve a cracked concealed elbow. Call a plumber before loosening wall fittings."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Shut off water supply",
+        "instruction": "Close the small angle valve under the sink or shut the main tank outlet valve, then open the tap briefly to release trapped pressure."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Remove handle cover and unscrew spindle",
+        "instruction": "Pop off the small cap on the handle, unscrew the handle screw, and loosen the brass spindle nut smoothly using an adjustable wrench."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Match and replace washer or spindle",
+        "instruction": "Take the old rubber washer or spindle to a local hardware/sanitary shop to buy an exact match, wrap threads lightly with Teflon tape if needed, and reinstall."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Restore water slowly and check leaks",
+        "instruction": "Open the angle valve partway, check around the stem and spout for drips, and tighten gently without stripping the brass threads."
+      }
+    ]
+  },
+  {
+    "id": "slow_drain_clogged_sink",
+    "title": "Blocked or slow-draining kitchen or basin sink",
+    "category": "Plumbing & Water",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 20,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 350,
+    "techCostPkrMin": 600,
+    "techCostPkrMax": 1500,
+    "toolsNeeded": ["Hot tap water", "Dish soap", "Optional plunger", "Bucket (for P-trap)"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Never mix acid drain cleaners or bleach with boiling water; corrosive splashes can burn skin and damage PVC pipes.",
+    "keywords": ["sink", "drain", "blocked", "clogged", "slow", "pani", "nal", "kitchen", "basin", "grease", "band", "nali"],
+    "synonyms": ["sink band", "basin drain jam", "pani nahi ja raha", "clogged pipe"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Did you already pour chemical acid drain opener into this sink today?",
+        "notSureHint": "If someone else cleaned the drain recently, ask before plunging or pouring hot water.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_caution",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_caution"
+      },
+      {
+        "id": "n2",
+        "question": "Is water pooling slowly in just this one sink (other floor drains work normally)?",
+        "notSureHint": "Run another nearby tap briefly to check if the blockage is local or in the main house drain line.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_safe",
+        "noNextNodeId": "n_main",
+        "notSureNextNodeId": "n_safe"
+      },
+      {
+        "id": "n_safe",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Local soap, hair, or grease buildup in the drain trap. Clear safely using hot soapy water and a plunger."
+      },
+      {
+        "id": "n_caution",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Do not plunge over chemical drain cleaner to prevent splash burns. Flush gently with cool water and call a plumber if still blocked."
+      },
+      {
+        "id": "n_main",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Multiple slow drains indicate a main sewerage trap clog. Contact a plumber with a drain rod/machine."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Clear surface strainer debris",
+        "instruction": "Lift out the metal sink strainer and throw away trapped food scraps, tea leaves, or hair."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Flush with hot soapy water",
+        "instruction": "Pour 1 tablespoon of dish soap followed by a kettle of hot (not violently boiling) water to soften cooking grease. Let it soak for 10 minutes.",
+        "timerSeconds": 600
+      },
+      {
+        "stepNumber": 3,
+        "title": "Use a rubber plunger if still slow",
+        "instruction": "Cover any overflow hole with a wet rag, press a plunger over the drain, and pump firmly 10 to 15 times."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Clean the bottle trap if needed",
+        "instruction": "Place a bucket underneath the sink U-bend/bottle trap, unscrew it by hand, rinse out grease buildup, and hand-tighten cleanly."
+      }
+    ]
+  },
+  {
+    "id": "overhead_tank_overflow_float",
+    "title": "Overhead water tank overflowing or float stuck",
+    "category": "Plumbing & Water",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 25,
+    "diyCostPkrMin": 250,
+    "diyCostPkrMax": 1500,
+    "techCostPkrMin": 800,
+    "techCostPkrMax": 2200,
+    "toolsNeeded": ["Adjustable wrench", "Teflon tape", "Optional float ball/valve"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Be cautious on wet rooftop edges and switch off the electric auto-float breaker before inspecting any wired sensor switch.",
+    "keywords": ["tank", "tanki", "overflow", "float", "pani", "roof", "water", "valve", "ball cock", "motor", "leak"],
+    "synonyms": ["tanki bhar rahi", "water tank leaking roof", "float switch stuck"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Does your tank use an electric float switch wire running to the water motor?",
+        "notSureHint": "Check for a black/blue insulated cable entering the top lid of the tank rather than only a mechanical brass rod.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_elec",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_elec"
+      },
+      {
+        "id": "n2",
+        "question": "Does the overflow stop when you lift the floating plastic ball gently upward by hand?",
+        "notSureHint": "Reach inside safely while standing firmly on the flat roof surface.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_rod",
+        "noNextNodeId": "n_valve",
+        "notSureNextNodeId": "n_valve"
+      },
+      {
+        "id": "n_elec",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Turn off the water motor breaker first before touching a wired float switch. Inspect for cracked cable insulation or book an electrician."
+      },
+      {
+        "id": "n_rod",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Float ball may be stuck against the tank wall or filled with water. Adjust or replace the float ball."
+      },
+      {
+        "id": "n_valve",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Internal rubber seal inside the mechanical ball-cock valve is worn. Replace the float valve assembly."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off the water motor",
+        "instruction": "Turn off the motor switch immediately (and any auto-float breaker) to stop wastage and keep electrical parts safe."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Inspect the float ball clearance",
+        "instruction": "Open the tank lid and confirm the float ball moves freely up and down without rubbing against the tank wall or inlet pipe."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Shake the ball to check for internal leaks",
+        "instruction": "If water sloshes inside the plastic ball, unscrew it from the rod and screw on a replacement float ball from a sanitary shop."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Test shut-off level",
+        "instruction": "Turn the motor back ON briefly and confirm incoming water stops cleanly below the overflow pipe exit."
+      }
+    ]
+  },
+  {
+    "id": "ceiling_fan_slow_humming",
+    "title": "Ceiling fan spinning slowly with low hum",
+    "category": "Fans & Lighting",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 25,
+    "diyCostPkrMin": 200,
+    "diyCostPkrMax": 600,
+    "techCostPkrMin": 600,
+    "techCostPkrMax": 1500,
+    "toolsNeeded": ["Sturdy step ladder", "Dry rag", "Insulated screwdriver (electrician if replacing capacitor)"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Always turn off the fan wall switch AND room breaker before climbing near canopy wiring or handling a capacitor — capacitors can hold charge.",
+    "keywords": ["fan", "pankha", "ceiling fan", "slow", "humming", "capacitor", "dimmer", "regulator", "ups", "bijli", "garam", "awaz"],
+    "synonyms": ["pankha slow chal raha", "fan capacitor weak", "pankha awaz", "fan barely moving"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Do you smell burnt winding varnish, hear crackling, or see smoke from the fan motor dome?",
+        "notSureHint": "Switch the fan OFF immediately and check for sharp acrid electrical odor underneath the fan.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does the fan slow down ONLY during loadshedding (on UPS) while running normally on WAPDA?",
+        "notSureHint": "Compare fan speed when grid power returns versus when running on inverter battery.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_ups",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n3"
+      },
+      {
+        "id": "n3",
+        "question": "Does turning the wall dimmer/regulator to maximum still leave the fan sluggish and humming softly?",
+        "notSureHint": "With power off later, check whether blades spin freely by hand or feel stiff/grinding.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_cap",
+        "noNextNodeId": "n_dimmer",
+        "notSureNextNodeId": "n_cap"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Possible burnt motor winding or short circuit. Keep the fan switch OFF and call an electrician."
+      },
+      {
+        "id": "n_ups",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Square/modified-sine UPS output commonly slows older AC fans and causes humming. Normal on non-pure-sine inverters; DC/inverter fans avoid this."
+      },
+      {
+        "id": "n_dimmer",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Faulty or low-set wall dimmer regulator. Have an electrician bypass or replace the dimmer if speeds jump erratically."
+      },
+      {
+        "id": "n_cap",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Most commonly a weakened 2.5uF to 3.5uF ceiling fan capacitor (typical PKR 200 to 400 part). Have it swapped safely with power OFF."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Test dimmer setting and power source",
+        "instruction": "Confirm the issue occurs on WAPDA mains (not only modified-sine UPS) and set the wall dimmer to maximum."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Switch off breaker and check blade spin",
+        "instruction": "With the room breaker OFF and using a sturdy ladder, gently push one blade to confirm it spins freely without grinding bearings."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Wipe heavy dust off blades",
+        "instruction": "Clean thick grease and dust off all three blades symmetrically with a slightly damp rag, then dry them."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Replace the weak capacitor",
+        "instruction": "Match the microfarad rating (typically 2.5uF or 3.5uF) printed on the old capacitor. If you are uncomfortable handling wiring or discharging capacitors, have a local electrician swap it in 10 minutes."
+      }
+    ]
+  },
+  {
+    "id": "ceiling_fan_wobbling_noise",
+    "title": "Ceiling fan wobbling or making clicking noise",
+    "category": "Fans & Lighting",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 25,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 400,
+    "techCostPkrMin": 600,
+    "techCostPkrMax": 1500,
+    "toolsNeeded": ["Sturdy step ladder", "Screwdriver", "Measuring tape or ruler", "Dry rag"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Keep the fan OFF until tightened. A severely wobbling downrod or missing split pin is a falling hazard.",
+    "keywords": ["fan", "pankha", "wobble", "shaking", "noise", "clicking", "awaz", "hil raha", "loose", "blade", "rod"],
+    "synonyms": ["pankha hil raha hai", "fan making tak tak sound", "unbalanced ceiling fan"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is the entire rod swaying noticeably from the ceiling hook or making loud metallic clanking?",
+        "notSureHint": "Watch the upper canopy cup right against the ceiling plaster as the fan starts slowly, then switch it OFF.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Do the blade tips sit unevenly (more than 1 cm height difference from the ceiling)?",
+        "notSureHint": "With power OFF, measure from the ceiling straight down to the tip of each blade using a ruler or stick.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_balance",
+        "noNextNodeId": "n_tight",
+        "notSureNextNodeId": "n_balance"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Loose ceiling hook, worn rubber shackle, or missing downrod pin. Do NOT run the fan; call an electrician immediately."
+      },
+      {
+        "id": "n_balance",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Dust imbalance or slightly bent blade bracket. Clean evenly and verify blade screw tightness."
+      },
+      {
+        "id": "n_tight",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Clicking noise often comes from a loose plastic canopy touching the motor dome or worn ball bearings."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off power and stabilize ladder",
+        "instruction": "Turn off the fan wall switch and breaker before climbing up."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Check canopy clearance and dust",
+        "instruction": "Slide the decorative upper/lower cups slightly so neither rubs the spinning body, and wipe dust evenly off all blades."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Snug blade mounting screws",
+        "instruction": "Check that all screws securing the blades to the motor hub are snug and matched. Never force bent aluminum blades aggressively."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Test at low speed first",
+        "instruction": "Restore power and observe at speed 1 then speed 5. If clicking or swaying continues, call a fan technician to replace the rubber shackle or bearings."
+      }
+    ]
+  },
+  {
+    "id": "led_bulb_tubelight_flickering",
+    "title": "LED bulb or tube light flickering on UPS or WAPDA",
+    "category": "Fans & Lighting",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 10,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 600,
+    "techCostPkrMin": 300,
+    "techCostPkrMax": 1000,
+    "toolsNeeded": ["Dry cloth (optional spare LED bulb to swap test)"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Always turn off the light switch before unscrewing a bulb or touching a tube-light holder.",
+    "keywords": ["led", "bulb", "light", "tube", "flicker", "blinking", "batti", "bijli", "ups", "holder", "switch", "dim"],
+    "synonyms": ["bulb blink kar raha", "tube light flicker", "batti jhilmila rahi"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is there any buzzing sound, burnt odor, or dark scorch marks inside the bulb holder?",
+        "notSureHint": "With the switch OFF, inspect the plastic rim of the holder for brownish heat discoloration.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does the bulb flicker ONLY when connected to a wall dimmer switch or running on UPS?",
+        "notSureHint": "Standard non-dimmable LED bulbs flicker heavily on fan-style dimmers or low-voltage UPS waveforms.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_dimmer",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n_swap"
+      },
+      {
+        "id": "n3",
+        "question": "Does the same bulb stop flickering when tested in a different room holder?",
+        "notSureHint": "Swap the bulb into a known-working lamp or ceiling holder after turning both switches off.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_holder",
+        "noNextNodeId": "n_swap",
+        "notSureNextNodeId": "n_swap"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Arcing holder or switch contact creates fire risk. Leave that light switch OFF and have an electrician replace the holder."
+      },
+      {
+        "id": "n_dimmer",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Use a plain ON/OFF switch for standard LED bulbs or choose a pure-sine UPS-compatible LED."
+      },
+      {
+        "id": "n_holder",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "The original bulb holder or wall switch has loose internal contacts. Request an electrician replacement."
+      },
+      {
+        "id": "n_swap",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Failing internal LED driver capacitor. Replacing the bulb usually resolves the flicker immediately."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off the light",
+        "instruction": "Turn the wall switch OFF and let the bulb cool for a minute before touching it."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Reseat or swap-test the bulb",
+        "instruction": "Twist the bulb out cleanly and test it in another working holder. If it flickers everywhere, replace the LED bulb."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Check for dimmer or UPS mismatch",
+        "instruction": "Do not run ordinary non-dimmable LED bulbs through dimmer switches; confirm voltage is steady during loadshedding."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Escalate loose holders",
+        "instruction": "If multiple new bulbs flicker in the same fixture, leave it off and have an electrician replace the worn holder."
+      }
+    ]
+  },
+  {
+    "id": "exhaust_fan_jammed_not_spinning",
+    "title": "Exhaust fan jammed or not spinning",
+    "category": "Fans & Lighting",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 25,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 350,
+    "techCostPkrMin": 500,
+    "techCostPkrMax": 1500,
+    "toolsNeeded": ["Dry cloth", "Mild dish soap", "Sturdy stool"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Never poke a screwdriver or stick into exhaust fan blades while power is ON.",
+    "keywords": ["exhaust fan", "pankha", "jammed", "not spinning", "kitchen", "washroom", "grease", "bijli", "band", "humming"],
+    "synonyms": ["exhaust fan band", "kitchen fan stuck", "exhaust pankha jaam"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is there any burnt odor, buzzing smoke, or wet moisture dripping onto the switch/wire?",
+        "notSureHint": "Check immediately below the fan and around the wall switch before climbing.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "With the switch OFF, are the blades visibly stiff from thick kitchen grease or blocked by outdoor debris?",
+        "notSureHint": "Use a dry stool and gently nudge a blade tip only after verifying the switch is OFF.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_clean",
+        "noNextNodeId": "n_tech",
+        "notSureNextNodeId": "n_clean"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Overheated motor or wet wiring hazard. Keep the switch OFF and call an electrician."
+      },
+      {
+        "id": "n_clean",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Kitchen oil and dust buildup frequently jams exhaust blades and louvers. Follow the dry cleaning steps below."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "If blades turn freely yet stay dead when powered ON, the switch, internal fuse, or motor coil needs electrician repair."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off the fan and unplug if corded",
+        "instruction": "Turn off the dedicated exhaust wall switch and room breaker before approaching the blades."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Remove front guard and wash grease",
+        "instruction": "Unclip the plastic front grill, wipe heavy oil buildup off the grill and blades using mild soapy water, and ensure everything dries completely."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Free the rear gravity flaps",
+        "instruction": "Check that outdoor plastic shutter flaps swing open freely and are not glued shut by grease or bird nests."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Reassemble and test briefly",
+        "instruction": "Snap the dry grill back on, restore power, and test. If the motor hums silently without turning, turn it OFF to avoid coil burn and call an electrician."
+      }
+    ]
+  },
+  {
+    "id": "instant_geyser_not_igniting",
+    "title": "Instant gas geyser not igniting or no hot water",
+    "category": "Kitchen & Geyser",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 150,
+    "diyCostPkrMax": 400,
+    "techCostPkrMin": 800,
+    "techCostPkrMax": 2500,
+    "toolsNeeded": ["2 fresh D-size alkaline cells (1.5V each)"],
+    "safetyLevel": "danger",
+    "safetyWarning": "If you smell raw gas, do NOT light matches, flick electric switches, or press sparkers. Turn off the gas knob, open windows, evacuate, and call 1199 (SNGPL/SSGC) or 1122.",
+    "keywords": ["geyser", "instant", "gas", "hot water", "garam pani", "not igniting", "cell", "battery", "spark", "leak", "siss", "boo", "winter", "chulha"],
+    "synonyms": ["geyser on nahi ho raha", "instant geyser cell dead", "no hot water"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Do you smell gas, hear a hissing sound near the pipe, or feel dizzy/headache indoors?",
+        "notSureHint": "Step into the doorway and sniff gently without toggling any switch, lighter, or mobile flashlight right by the pipe.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "When you open the hot water tap fully, do you hear the rapid tick-tick-tick ignition spark?",
+        "notSureHint": "Listen closely beside the geyser body while someone opens the hot water tap inside the bathroom.",
+        "isTerminal": false,
+        "yesNextNodeId": "n3",
+        "noNextNodeId": "n_cells",
+        "notSureNextNodeId": "n_cells"
+      },
+      {
+        "id": "n3",
+        "question": "Is the incoming water pressure steady (strong stream from the hot tap) and the gas valve turned ON?",
+        "notSureHint": "Instant geysers require sufficient water pressure to lift the internal diaphragm and trigger the burner.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_pressure",
+        "noNextNodeId": "n_clear",
+        "notSureNextNodeId": "n_pressure"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Possible gas leak hazard. Turn off the main gas valve gently, open all windows, avoid sparks/switches, step outside, and call 1199 (SNGPL/SSGC 24/7) or Rescue 1122."
+      },
+      {
+        "id": "n_cells",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Weak or corroded D-size ignition cells are the top winter issue. Replace both cells together matching + and - marks."
+      },
+      {
+        "id": "n_clear",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Low gas/water pressure or closed valve prevents burner ignition. Wait 5 minutes before testing again."
+      },
+      {
+        "id": "n_pressure",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "If spark ticks steadily with full water and gas supply yet never lights, call a gas appliance technician to check the diaphragm and igniter."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Confirm zero gas smell and ventilate",
+        "instruction": "Verify the room has cross-ventilation and zero raw gas odor. If any smell exists, stop immediately and call 1199 (SNGPL/SSGC 24/7)."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Replace both D-size ignition batteries",
+        "instruction": "Close the gas knob, open the small battery door at the bottom of the geyser, insert 2 fresh 1.5V D cells observing polarity, and check that springs are not rusted."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Wait 5 minutes before re-lighting if gas failed earlier",
+        "instruction": "Keep the hot tap closed and window open so any unburnt gas clears completely.",
+        "timerSeconds": 300
+      },
+      {
+        "stepNumber": 4,
+        "title": "Open hot tap fully and test",
+        "instruction": "Turn the gas valve ON, set winter/summer dial appropriately, and open the hot tap fully. If it fails to ignite after two short tries, close the gas valve and call a technician."
+      }
+    ]
+  },
+  {
+    "id": "gas_stove_weak_yellow_flame",
+    "title": "Gas stove weak, uneven, or yellow flame",
+    "category": "Kitchen & Geyser",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 20,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 300,
+    "techCostPkrMin": 600,
+    "techCostPkrMax": 1500,
+    "toolsNeeded": ["Warm soapy water", "Soft toothbrush", "Toothpick (wooden, never metal wire if forced)"],
+    "safetyLevel": "danger",
+    "safetyWarning": "Yellow soot-producing flames waste gas and can release carbon monoxide. Stop immediately and call 1199 if you smell gas leaking from knobs or rubber pipes.",
+    "keywords": ["gas", "stove", "chulha", "flame", "yellow", "weak", "burner", "leak", "siss", "kitchen", "sui gas", "cylinder", "lpg", "boo"],
+    "synonyms": ["chulha halka jal raha", "yellow flame soot", "stove burner blocked"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Do you smell leaking gas around the regulator/pipe, hear hissing, or see flame coming from underneath the burner?",
+        "notSureHint": "Keep the kitchen ventilated and turn knobs OFF before checking the rubber pipe visually.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Is ONLY one burner weak/yellow while the other burners burn crisp blue?",
+        "notSureHint": "If every burner is weak during winter dinner hours, low street gas pressure is likely.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_clean",
+        "noNextNodeId": "n_supply",
+        "notSureNextNodeId": "n_clean"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Gas leak or flashback hazard. Shut the main gas supply knob or LPG cylinder valve, open windows, avoid electrical switches, and call 1199 (SNGPL/SSGC 24/7) or 1122."
+      },
+      {
+        "id": "n_clean",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Boiled-over tea, milk, or oil partially clogs burner ports causing uneven yellow flames. Clean and dry completely."
+      },
+      {
+        "id": "n_supply",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "All burners weak points to low winter gas line pressure or an almost-empty LPG cylinder. Verify LPG regulator safety and call a technician if yellow flame persists."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Shut off knobs and let burner cool",
+        "instruction": "Turn all stove knobs OFF and allow the metal burner cap to cool completely before lifting it off."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Soak and scrub burner cap ports",
+        "instruction": "Wash the removable brass/iron burner cap in warm soapy water with a soft toothbrush and clear blocked slots gently using a wooden toothpick."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Dry completely before refitting",
+        "instruction": "Wipe all water droplets away and let the burner cap dry thoroughly. Wet caps sputter and cause uneven flames."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Seat flat and check blue flame",
+        "instruction": "Place the burner cap flat in its groove and test. A healthy flame should be steady blue; if orange/yellow soot remains, turn OFF and call a gas stove technician."
+      }
+    ]
+  },
+  {
+    "id": "fridge_not_cooling_freezer_ok",
+    "title": "Refrigerator cabinet warm or not cooling properly",
+    "category": "Kitchen & Geyser",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 20,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 800,
+    "techCostPkrMin": 1500,
+    "techCostPkrMax": 5000,
+    "toolsNeeded": ["Dry cloth", "Sheet of paper (for door gasket test)"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Always wait 5 minutes before re-plugging a refrigerator so the compressor pressure equalizes.",
+    "keywords": ["fridge", "refrigerator", "freezer", "cooling", "warm", "thanda", "garam", "door", "seal", "gasket", "compressor", "dawlance", "haier", "pel", "bijli"],
+    "synonyms": ["fridge niche thanda nahi", "fridge not cooling", "freezer ice ok fridge warm"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is the power plug hot, buzzing sharply, sparking, or smelling burnt behind the fridge?",
+        "notSureHint": "Check behind/beside the wall socket without pulling live damaged wires.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does a sheet of plain paper slide out easily when closed inside the fridge door seal?",
+        "notSureHint": "Trap a strip of paper half-in and half-out around the rubber gasket and tug gently.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_gasket",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n3"
+      },
+      {
+        "id": "n3",
+        "question": "Is the freezer solidly frozen while only the lower fridge compartment feels warm?",
+        "notSureHint": "Check whether frozen items stay rock hard and look for frost blocking air vents at the back wall.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_airflow",
+        "noNextNodeId": "n_tech",
+        "notSureNextNodeId": "n_airflow"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Overheating relay, compressor, or socket risk. Switch off the wall socket immediately and call a technician."
+      },
+      {
+        "id": "n_gasket",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Worn or dirty door gasket lets cold air escape continuously. Clean the seal and test again."
+      },
+      {
+        "id": "n_airflow",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Overpacked shelves, dirty back coil, or iced-over defrost duct blocks cool air reaching the lower section."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "If both freezer and fridge are warm with power on, call a refrigeration technician to inspect the relay, thermostat, or refrigerant."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Clean rubber door seal and check closure",
+        "instruction": "Wipe sticky spills off the door gasket and frame with mild soapy water, confirm shelves/bottles do not push the door ajar, and retest with a paper strip."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Clear internal air vents and lower dial slightly",
+        "instruction": "Leave space in front of the rear cold-air vents and avoid packing hot dishes inside. Verify the temperature dial is not set near Min/Summer Off."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Check rear ventilation clearance",
+        "instruction": "Keep at least 10 cm gap between the fridge back and wall so condenser heat dissipates properly."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Wait 5 minutes on any power restart",
+        "instruction": "Whenever unplugging or testing a stabilizer, wait 5 full minutes before plugging the fridge back in.",
+        "timerSeconds": 300
+      }
+    ]
+  },
+  {
+    "id": "microwave_runs_not_heating",
+    "title": "Microwave turns on and spins but does not heat",
+    "category": "Kitchen & Geyser",
+    "skillTag": "techOnly",
+    "estimatedMinutes": 10,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 1500,
+    "techCostPkrMax": 4500,
+    "toolsNeeded": ["Microwave-safe mug of water"],
+    "safetyLevel": "caution",
+    "safetyWarning": "NEVER open a microwave outer casing. Internal high-voltage capacitors can deliver a fatal shock even after being unplugged.",
+    "keywords": ["microwave", "oven", "not heating", "spins", "garam nahi", "kitchen", "light on", "magnetron", "fuse", "bijli"],
+    "synonyms": ["oven garam nahi kar raha", "microwave runs cold", "plate spins no heat"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Did you see sparking/flashes inside, smell burnt plastic, or notice scorch spots on the inner mica sheet?",
+        "notSureHint": "Check the square cardboard-like cover on the inside right wall with the microwave unplugged.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Is the power level accidentally set to Defrost, Low, or 20 percent instead of High/100 percent?",
+        "notSureHint": "Some digital models remember a previous defrost setting until reset.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_safe",
+        "noNextNodeId": "n_tech",
+        "notSureNextNodeId": "n_tech"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Arcing waveguide or damaged mica/magnetron. Unplug the microwave immediately and take it to a service center."
+      },
+      {
+        "id": "n_safe",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Set power to High (100 percent) and run a quick 60-second mug-of-water test."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "High-voltage diode, HV fuse, or magnetron fault. Do not open the unit; carry it to a certified appliance workshop."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Verify microwave-safe container and power mode",
+        "instruction": "Remove any foil/metal, place a plain ceramic/glass mug half-filled with room-temperature water inside, and confirm Power is set to 100 percent (High)."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Check door latch closure",
+        "instruction": "Confirm the door closes crisply and sits flush against the frame. Worn door interlock switches can block heating."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Run one 60-second test cycle",
+        "instruction": "Start for 60 seconds and check if the water is warm. Listen carefully — stop immediately if you hear unusual loud grinding or buzzing."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Book workshop repair if water stays cold",
+        "instruction": "Unplug the microwave and take it to a qualified technician. Never attempt to open the rear metal housing yourself."
+      }
+    ]
+  }
+]

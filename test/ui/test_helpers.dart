@@ -1,0 +1,150 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:provider/provider.dart';
+import 'package:repairit/app.dart';
+import 'package:repairit/services/services.dart';
+import 'package:repairit/state/repair_provider.dart';
+import 'package:repairit/state/settings_provider.dart';
+import 'package:repairit/ui/theme/app_theme.dart';
+import 'package:repairit/ui/theme/app_typography.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// Reads real bundled JSON assets from disk during widget tests.
+class FileAssetBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    final bytes = File(key).readAsBytesSync();
+    return ByteData.sublistView(bytes);
+  }
+}
+
+/// Pre-wired dependencies for deterministic `360x800` widget tests.
+class TestHarness {
+  TestHarness({
+    required this.repairProvider,
+    required this.settingsProvider,
+    required this.mediaService,
+    required this.geminiService,
+    required this.emergencyCallService,
+    required this.calledNumbers,
+  });
+
+  final RepairProvider repairProvider;
+  final SettingsProvider settingsProvider;
+  final MediaService mediaService;
+  final GeminiTriageService geminiService;
+  final EmergencyCallService emergencyCallService;
+  final List<String> calledNumbers;
+
+  /// Builds a fully initialized harness backed by real `assets/data/*.json`.
+  static Future<TestHarness> create({
+    Map<String, Object> initialPrefs = const <String, Object>{},
+    bool launchDialerSucceeds = true,
+  }) async {
+    SharedPreferences.setMockInitialValues(initialPrefs);
+    final calledNumbers = <String>[];
+
+    final storageService = StorageService();
+    final mediaService = MediaService(
+      documentsDirProvider: () async => Directory.systemTemp,
+    );
+    final geminiService = GeminiTriageService(
+      client: MockClient((_) async => http.Response('', 503)),
+      buildTimeApiKey: '',
+      retryDelay: Duration.zero,
+    );
+    final emergencyCallService = EmergencyCallService(
+      urlLauncher: (uri, {mode = LaunchMode.externalApplication}) async {
+        calledNumbers.add(uri.path);
+        return launchDialerSucceeds;
+      },
+      clipboardWriter: (_) async {},
+    );
+    final assetRepository = AssetRepository(bundle: FileAssetBundle());
+
+    final repairProvider = RepairProvider(
+      assetRepository: assetRepository,
+      storageService: storageService,
+      mediaService: mediaService,
+    );
+    final settingsProvider = SettingsProvider(
+      storageService: storageService,
+      geminiService: geminiService,
+      buildTimeApiKey: '',
+    );
+
+    await repairProvider.initialize();
+    await settingsProvider.load();
+
+    return TestHarness(
+      repairProvider: repairProvider,
+      settingsProvider: settingsProvider,
+      mediaService: mediaService,
+      geminiService: geminiService,
+      emergencyCallService: emergencyCallService,
+      calledNumbers: calledNumbers,
+    );
+  }
+
+  /// Wraps the full [RepairItApp] with explicit text scaling for tests.
+  Widget buildApp({required double textScale}) {
+    return MediaQuery(
+      data: MediaQueryData(
+        size: const Size(360, 800),
+        textScaler: TextScaler.linear(textScale),
+      ),
+      child: RepairItApp(
+        repairProvider: repairProvider,
+        settingsProvider: settingsProvider,
+        mediaService: mediaService,
+        geminiService: geminiService,
+        emergencyCallService: emergencyCallService,
+        useGoogleFonts: false,
+      ),
+    );
+  }
+
+  /// Wraps a standalone screen with providers and `360x800` scaling.
+  Widget buildScreen(Widget screen, {required double textScale}) {
+    const typography = AppTypography(useGoogleFonts: false);
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<RepairProvider>.value(value: repairProvider),
+        ChangeNotifierProvider<SettingsProvider>.value(value: settingsProvider),
+        Provider<MediaService>.value(value: mediaService),
+        Provider<GeminiTriageService>.value(value: geminiService),
+        Provider<EmergencyCallService>.value(value: emergencyCallService),
+      ],
+      child: AppTextScope(
+        typography: typography,
+        child: MaterialApp(
+          themeMode: ThemeMode.light,
+          theme: AppTheme.light(useGoogleFonts: false),
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: const Size(360, 800),
+              textScaler: TextScaler.linear(textScale),
+            ),
+            child: screen,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Configures the test viewport to `360x800` logical pixels.
+void configurePhoneViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(360, 800);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}

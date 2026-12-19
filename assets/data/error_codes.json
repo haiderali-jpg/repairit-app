@@ -1,0 +1,452 @@
+[
+  {
+    "code": "E6",
+    "brand": "Gree",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor and outdoor unit communication fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_outdoor_comm",
+    "quickChecks": [
+      "Switch off the AC breaker for 5 minutes, then turn it back on to reset both boards.",
+      "Check whether the outdoor stabilizer or isolator switch is turned on.",
+      "Stop immediately if you smell burnt insulation or notice water near the outdoor wiring."
+    ],
+    "romanUrduKeywords": ["ac", "bijli", "tar", "wire", "thanda", "band", "outdoor", "communication"],
+    "isModelDependent": false
+  },
+  {
+    "code": "H6",
+    "brand": "Gree",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor blower fan motor feedback fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_weak_cooling_dirty_filter",
+    "quickChecks": [
+      "Turn off the AC and check if dust or a loose filter is obstructing the indoor blower.",
+      "Listen for humming or grinding from the indoor unit when switched on briefly.",
+      "Call a technician if the indoor fan blade fails to spin freely after a power reset."
+    ],
+    "romanUrduKeywords": ["ac", "pankha", "blower", "hawa", "thanda", "awaz"],
+    "isModelDependent": false
+  },
+  {
+    "code": "F0",
+    "brand": "Gree",
+    "applianceType": "Inverter AC",
+    "meaning": "Low refrigerant or cooling efficiency protection",
+    "severity": "caution",
+    "linkedGuideId": "ac_weak_cooling_dirty_filter",
+    "quickChecks": [
+      "Wash and fully dry the indoor mesh air filters before testing again.",
+      "Check the outdoor copper pipe valves visually for heavy frost or oil residue.",
+      "Do not attempt to recharge refrigerant yourself; book a certified AC technician."
+    ],
+    "romanUrduKeywords": ["ac", "gas", "thanda", "cooling", "filter", "garam", "hawa"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E1",
+    "brand": "Gree",
+    "applianceType": "Inverter AC",
+    "meaning": "System high-pressure protection triggered",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_not_starting",
+    "quickChecks": [
+      "Turn off the AC and check whether the outdoor condenser coil is blocked by dust or debris.",
+      "Verify the outdoor fan runs when the unit starts.",
+      "Wait 5 minutes after powering off before testing again."
+    ],
+    "romanUrduKeywords": ["ac", "outdoor", "garam", "pressure", "band", "trip"],
+    "isModelDependent": false
+  },
+  {
+    "code": "U8",
+    "brand": "Gree",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor unit zero-crossing or power waveform fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_outdoor_comm",
+    "quickChecks": [
+      "Check if WAPDA voltage is fluctuating or if the AC is running on a weak generator line.",
+      "Switch off the breaker for 5 minutes and test once voltage stabilizes.",
+      "If the error returns immediately, the indoor PCB requires technician inspection."
+    ],
+    "romanUrduKeywords": ["ac", "bijli", "voltage", "wapda", "pcb", "card"],
+    "isModelDependent": false
+  },
+  {
+    "code": "C5",
+    "brand": "Gree",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor PCB jumper cap missing or fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_outdoor_comm",
+    "quickChecks": [
+      "Note whether this appeared right after a PCB repair or power surge.",
+      "Turn off the AC breaker to prevent repeated startup attempts.",
+      "Have a technician inspect and reseat the model jumper cap on the control board."
+    ],
+    "romanUrduKeywords": ["ac", "card", "pcb", "board", "error", "band"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E7",
+    "brand": "Haier",
+    "applianceType": "Inverter AC",
+    "meaning": "Communication error between indoor and outdoor unit",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_outdoor_comm",
+    "quickChecks": [
+      "Switch off the main AC breaker for 5 minutes to clear the communication lock.",
+      "Inspect visible control cable sheathing for sun damage or loose conduit.",
+      "Do not open the outdoor terminal box while the breaker is on."
+    ],
+    "romanUrduKeywords": ["ac", "haier", "tar", "wire", "outdoor", "band"],
+    "isModelDependent": false
+  },
+  {
+    "code": "F1",
+    "brand": "Haier",
+    "applianceType": "Inverter AC",
+    "meaning": "Outdoor IPM or compressor drive protection",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_not_starting",
+    "quickChecks": [
+      "Check if voltage is unusually low during peak summer hours.",
+      "Turn off the AC breaker for 5 minutes before restarting on steady power.",
+      "Stop trying restarts if the breaker trips repeatedly or smells burnt."
+    ],
+    "romanUrduKeywords": ["ac", "haier", "compressor", "outdoor", "voltage", "trip"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E1",
+    "brand": "Haier",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor room temperature sensor fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_weak_cooling_dirty_filter",
+    "quickChecks": [
+      "Power off the unit and remove the front filters to inspect for heavy dust buildup.",
+      "Reset power after 5 minutes to verify whether the fault clears.",
+      "A technician may need to replace the indoor thermistor sensor."
+    ],
+    "romanUrduKeywords": ["ac", "haier", "sensor", "thanda", "temperature", "garam"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E2",
+    "brand": "Haier",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor coil frost or coil temperature sensor fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_water_dripping_indoor",
+    "quickChecks": [
+      "Switch to Fan mode for 15 minutes if you see frost behind the indoor louver.",
+      "Wash dirty mesh filters so airflow returns to normal.",
+      "Call a technician if ice returns quickly after cleaning filters."
+    ],
+    "romanUrduKeywords": ["ac", "haier", "pani", "barf", "ice", "leak", "filter"],
+    "isModelDependent": false
+  },
+  {
+    "code": "F3",
+    "brand": "Haier",
+    "applianceType": "Inverter AC",
+    "meaning": "Outdoor coil temperature sensor fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_not_starting",
+    "quickChecks": [
+      "Check visually from a safe distance that outdoor airflow is unobstructed.",
+      "Switch off the unit breaker for 5 minutes and restart once.",
+      "Book a technician to test the outdoor coil sensor resistance."
+    ],
+    "romanUrduKeywords": ["ac", "haier", "outdoor", "sensor", "garam", "band"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E1",
+    "brand": "Dawlance",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor-outdoor signal or room sensor fault depending on series",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_outdoor_comm",
+    "quickChecks": [
+      "Switch off the AC isolator for 5 minutes and turn it back on.",
+      "Check voltage stabilizer display if one is installed.",
+      "Confirm exact code chart for your Dawlance model number before ordering parts."
+    ],
+    "romanUrduKeywords": ["ac", "dawlance", "tar", "sensor", "band", "error"],
+    "isModelDependent": true
+  },
+  {
+    "code": "EC",
+    "brand": "Dawlance",
+    "applianceType": "Inverter AC",
+    "meaning": "Low refrigerant leak detection protection",
+    "severity": "caution",
+    "linkedGuideId": "ac_weak_cooling_dirty_filter",
+    "quickChecks": [
+      "Ensure indoor air filters are clean and doors/windows are closed.",
+      "Check whether the indoor unit blows room-temperature air continuously.",
+      "Book a technician to perform a nitrogen leak test before refilling gas."
+    ],
+    "romanUrduKeywords": ["ac", "dawlance", "gas", "leak", "thanda", "cooling"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E5",
+    "brand": "Dawlance",
+    "applianceType": "Inverter AC",
+    "meaning": "Outdoor over-current or communication fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_not_starting",
+    "quickChecks": [
+      "Power off immediately if lights dim heavily or the breaker feels warm.",
+      "Restart after 5 minutes when grid voltage is stable.",
+      "Arrange technician inspection for the outdoor compressor and PCB."
+    ],
+    "romanUrduKeywords": ["ac", "dawlance", "bijli", "trip", "outdoor", "current"],
+    "isModelDependent": false
+  },
+  {
+    "code": "P4",
+    "brand": "Dawlance",
+    "applianceType": "Inverter AC",
+    "meaning": "Inverter compressor drive protection triggered",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_not_starting",
+    "quickChecks": [
+      "Check if the outdoor unit sits in trapped hot air or direct blocked exhaust.",
+      "Wait 5 minutes with the breaker off before attempting one restart.",
+      "Stop restarting if P4 returns immediately and contact service support."
+    ],
+    "romanUrduKeywords": ["ac", "dawlance", "compressor", "garam", "band", "trip"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E6",
+    "brand": "Orient",
+    "applianceType": "Inverter AC",
+    "meaning": "Communication or fan feedback fault depending on series",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_outdoor_comm",
+    "quickChecks": [
+      "Switch off the AC breaker for 5 minutes and restart once.",
+      "Check if the indoor blower starts smoothly or stays stopped.",
+      "Verify the exact meaning in your Orient series manual before replacing boards."
+    ],
+    "romanUrduKeywords": ["ac", "orient", "tar", "pankha", "band", "error"],
+    "isModelDependent": true
+  },
+  {
+    "code": "E4",
+    "brand": "Orient",
+    "applianceType": "Inverter AC",
+    "meaning": "Outdoor compressor discharge or overheat protection",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_not_starting",
+    "quickChecks": [
+      "Turn off the AC and let the outdoor unit cool down for at least 10 minutes.",
+      "Check if plastic sheets, cloth, or heavy dust are blocking the condenser grill.",
+      "Do not spray water onto electrical terminals."
+    ],
+    "romanUrduKeywords": ["ac", "orient", "garam", "outdoor", "compressor", "band"],
+    "isModelDependent": false
+  },
+  {
+    "code": "F2",
+    "brand": "Orient",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor coil or ambient temperature sensor fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_weak_cooling_dirty_filter",
+    "quickChecks": [
+      "Clean the indoor air filters and reset power for 5 minutes.",
+      "Check if cooling is erratic or cycles off every few minutes.",
+      "Book a technician to inspect the sensor connector."
+    ],
+    "romanUrduKeywords": ["ac", "orient", "sensor", "thanda", "filter", "cooling"],
+    "isModelDependent": false
+  },
+  {
+    "code": "P0",
+    "brand": "Orient",
+    "applianceType": "Inverter AC",
+    "meaning": "Inverter module IPM overheat or over-current protection",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_not_starting",
+    "quickChecks": [
+      "Verify incoming voltage is within safe operating range.",
+      "Switch off the breaker for 5 minutes before retrying once.",
+      "Stop immediately if you smell burning or hear clicking from the outdoor unit."
+    ],
+    "romanUrduKeywords": ["ac", "orient", "voltage", "trip", "outdoor", "bijli"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E01",
+    "brand": "Homage",
+    "applianceType": "UPS / Inverter",
+    "meaning": "Overload detected on UPS output",
+    "severity": "caution",
+    "linkedGuideId": "ups_overload_beeping",
+    "quickChecks": [
+      "Turn off heavy appliances such as irons, water motors, kettles, or extra fans on the UPS line.",
+      "Wait 3 minutes and press the reset or power button once.",
+      "Check whether the beeping stops after lowering the load."
+    ],
+    "romanUrduKeywords": ["ups", "homage", "overload", "beep", "bijli", "band", "load"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E02",
+    "brand": "Homage",
+    "applianceType": "UPS / Inverter",
+    "meaning": "Low battery voltage or discharged battery",
+    "severity": "caution",
+    "linkedGuideId": "ups_low_battery_backup",
+    "quickChecks": [
+      "Confirm WAPDA charging input is present and the charging switch is on.",
+      "Inspect battery terminal clamps visually for white powdery corrosion.",
+      "Check distilled water levels only after turning off the UPS and wearing eye protection."
+    ],
+    "romanUrduKeywords": ["ups", "homage", "battery", "backup", "low", "charge", "loadshedding"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E04",
+    "brand": "Homage",
+    "applianceType": "UPS / Inverter",
+    "meaning": "Output short circuit or wiring fault",
+    "severity": "danger",
+    "linkedGuideId": "breaker_tripping_repeatedly",
+    "quickChecks": [
+      "Turn off the UPS immediately and unplug all connected extension boards.",
+      "Do not keep restarting if you smell burnt plastic or hear snapping sounds.",
+      "Call a licensed electrician to isolate the shorted household circuit."
+    ],
+    "romanUrduKeywords": ["ups", "homage", "short", "spark", "chingari", "bijli", "jalne"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E07",
+    "brand": "Homage",
+    "applianceType": "UPS / Inverter",
+    "meaning": "Battery overcharge, high temperature, or inverter fault depending on model",
+    "severity": "caution",
+    "linkedGuideId": "ups_low_battery_backup",
+    "quickChecks": [
+      "Ensure the UPS room has cross-ventilation and battery vents are clear.",
+      "Stop immediately if the battery casing looks swollen or smells strongly of sulfur.",
+      "Match this code against the label printed on your specific Homage unit."
+    ],
+    "romanUrduKeywords": ["ups", "homage", "garam", "battery", "overheat", "fault"],
+    "isModelDependent": true
+  },
+  {
+    "code": "F01",
+    "brand": "Inverex",
+    "applianceType": "Solar Inverter / UPS",
+    "meaning": "Cooling fan locked or internal airflow obstruction",
+    "severity": "caution",
+    "linkedGuideId": "ups_overload_beeping",
+    "quickChecks": [
+      "Turn off the inverter safely and check side vents for dust blankets.",
+      "Ensure at least 15 cm clearance exists around the casing for airflow.",
+      "Contact a technician if the cooling fan still fails to spin."
+    ],
+    "romanUrduKeywords": ["ups", "inverex", "solar", "pankha", "fan", "garam"],
+    "isModelDependent": false
+  },
+  {
+    "code": "F04",
+    "brand": "Inverex",
+    "applianceType": "Solar Inverter / UPS",
+    "meaning": "Battery voltage too low to sustain load",
+    "severity": "caution",
+    "linkedGuideId": "ups_low_battery_backup",
+    "quickChecks": [
+      "Reduce connected lights and fans until solar or WAPDA charging resumes.",
+      "Check the battery breaker has not tripped off.",
+      "Have a technician load-test batteries if backup drops under 15 minutes."
+    ],
+    "romanUrduKeywords": ["ups", "inverex", "solar", "battery", "low", "backup"],
+    "isModelDependent": false
+  },
+  {
+    "code": "F07",
+    "brand": "Inverex",
+    "applianceType": "Solar Inverter / UPS",
+    "meaning": "Overload timeout or bus/hardware fault depending on model",
+    "severity": "caution",
+    "linkedGuideId": "ups_overload_beeping",
+    "quickChecks": [
+      "Disconnect high-wattage loads and wait 3 minutes before resetting.",
+      "Confirm no burning odor or warning sparks exist near the inverter terminals.",
+      "Check your exact Inverex series manual if F07 repeats with zero load."
+    ],
+    "romanUrduKeywords": ["ups", "inverex", "solar", "overload", "trip", "band"],
+    "isModelDependent": true
+  },
+  {
+    "code": "RED LOS",
+    "brand": "PTCL",
+    "applianceType": "ONT Fiber Router",
+    "meaning": "Loss of optical fiber signal at the ONT",
+    "severity": "safe",
+    "linkedGuideId": "ont_red_los_blinking",
+    "quickChecks": [
+      "Check the thin yellow fiber patch cord for sharp kinks or a loose green/blue plug.",
+      "Restart the ONT and wait 2 minutes for sync lights.",
+      "Do not wipe or look directly into an unplugged fiber connector end."
+    ],
+    "romanUrduKeywords": ["ptcl", "net", "wifi", "router", "red", "los", "fiber", "band"],
+    "isModelDependent": false
+  },
+  {
+    "code": "DSL BLINK",
+    "brand": "PTCL",
+    "applianceType": "DSL Router",
+    "meaning": "Copper DSL telephone line failing to synchronize",
+    "severity": "safe",
+    "linkedGuideId": "ptcl_dsl_light_blinking",
+    "quickChecks": [
+      "Check the thin phone cable and DSL splitter are firmly seated.",
+      "Restart the modem and wait 2 minutes for a solid DSL LED.",
+      "Log a PTCL line fault if the DSL light stays blinking or completely off."
+    ],
+    "romanUrduKeywords": ["ptcl", "dsl", "net", "wifi", "router", "internet", "band"],
+    "isModelDependent": false
+  },
+  {
+    "code": "LOS RED",
+    "brand": "StormFiber",
+    "applianceType": "ONT Fiber Router",
+    "meaning": "No optical fiber signal reaching the StormFiber ONT",
+    "severity": "safe",
+    "linkedGuideId": "ont_red_los_blinking",
+    "quickChecks": [
+      "Verify the fiber patch cord behind the ONT is not bent or pulled loose.",
+      "Check the wall rosette box is undisturbed and power-cycle the ONT for 2 minutes.",
+      "Open a support ticket with StormFiber if LOS stays red after reboot."
+    ],
+    "romanUrduKeywords": ["stormfiber", "net", "wifi", "router", "red", "los", "fiber", "internet"],
+    "isModelDependent": false
+  },
+  {
+    "code": "PON BLINK",
+    "brand": "Nayatel",
+    "applianceType": "ONT Fiber Router",
+    "meaning": "Fiber link is trying to register with the Nayatel exchange",
+    "severity": "safe",
+    "linkedGuideId": "ont_red_los_blinking",
+    "quickChecks": [
+      "Wait 2 minutes after power-on to allow automatic exchange registration.",
+      "Confirm the fiber cable is snugly plugged into the optical port.",
+      "Contact Nayatel helpline if PON keeps blinking or turns to red LOS."
+    ],
+    "romanUrduKeywords": ["nayatel", "net", "wifi", "router", "pon", "fiber", "internet", "slow"],
+    "isModelDependent": false
+  }
+]

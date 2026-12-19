@@ -1,0 +1,38 @@
+# Build & tooling artifacts
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Secrets & local environment
+.env
+.env.*
+*.env
+
+# IDE & OS noise
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# Android local files
+android/.gradle/
+android/local.properties
+android/key.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+*.jks
+*.keystore
+
+# Keep bundled assets explicitly tracked
+!assets/data/
+!assets/data/*.json
+!assets/fonts/
+!assets/fonts/*
