@@ -18,7 +18,6 @@ class DiagnosticSession {
     required DiagnosticNode currentNode,
     required List<DiagnosticStepRecord> history,
     this.activeNotSureHint,
-    this.didHitGuardFallback = false,
   })  : _currentNode = currentNode,
         _history = history;
 
@@ -35,7 +34,7 @@ class DiagnosticSession {
   String? activeNotSureHint;
 
   /// True when a missing target node or loop guard forced a safe stop.
-  bool didHitGuardFallback;
+  bool didHitGuardFallback = false;
 
   /// Starts a fresh session at the first node of [guide].
   factory DiagnosticSession.start(RepairGuide guide) {

@@ -23,7 +23,7 @@ abstract final class AppTheme {
   static ThemeData light({bool useGoogleFonts = true}) {
     final typography = AppTypography(useGoogleFonts: useGoogleFonts);
 
-    final colorScheme = const ColorScheme.light(
+    const colorScheme = ColorScheme.light(
       primary: AppColors.accent,
       onPrimary: AppColors.accentInk,
       secondary: AppColors.inkPrimary,

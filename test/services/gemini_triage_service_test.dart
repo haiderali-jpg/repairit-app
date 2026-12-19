@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -130,7 +129,7 @@ void main() {
 
   group('GeminiTriageService parsing & error handling', () {
     test('strips markdown fences and skips thought: true parts', () async {
-      final fenced = '```json\n'
+      const fenced = '```json\n'
           '{"category":"Internet & Routers","brand":"PTCL","errorCode":"RED LOS",'
           '"symptomSummary":"Red LOS blinking","safetyHazard":false,"confidence":-0.3,'
           '"fallbackSteps":[]}\n```';

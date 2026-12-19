@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 
@@ -25,7 +26,7 @@ abstract final class AppIcons {
   static const IconData chevronRight = LucideIcons.chevron_right;
   static const IconData check = LucideIcons.check;
   static const IconData copy = LucideIcons.copy;
-  static const IconData delete = LucideIcons.trash_2;
+  static const IconData delete = Icons.delete_outline;
   static const IconData bookmark = LucideIcons.bookmark;
   static const IconData bookmarkActive = LucideIcons.bookmark_check;
   static const IconData phone = LucideIcons.phone;
@@ -39,7 +40,7 @@ abstract final class AppIcons {
   static const IconData clock = LucideIcons.clock;
 
   // Status & safety
-  static const IconData danger = LucideIcons.triangle_alert;
+  static const IconData danger = Icons.warning_amber_rounded;
   static const IconData info = LucideIcons.info;
   static const IconData shieldCheck = LucideIcons.shield_check;
   static const IconData wifiOff = LucideIcons.wifi_off;
