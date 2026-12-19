@@ -16,11 +16,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Reads real bundled JSON assets from disk during widget tests.
+///
+/// Overrides [loadString] directly so `CachingAssetBundle` does not spawn a
+/// background `compute()` isolate for files larger than 50 KB (`guides.json`
+/// is ~92 KB), which deadlocks inside `testWidgets`'s `FakeAsync` zone.
 class FileAssetBundle extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) async {
     final bytes = File(key).readAsBytesSync();
     return ByteData.sublistView(bytes);
+  }
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async {
+    return File(key).readAsStringSync();
   }
 }
 

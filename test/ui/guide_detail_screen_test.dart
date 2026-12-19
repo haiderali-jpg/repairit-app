@@ -24,7 +24,7 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // Wait timer starts at 05:00, ticks down, pauses, and resets cleanly.
-        await tester.scrollUntilVisible(find.text('05:00'), 200);
+        await tester.scrollUntilVisible(find.text('Start'), 200);
         expect(find.text('05:00'), findsOneWidget);
 
         await tester.tap(find.text('Start'));

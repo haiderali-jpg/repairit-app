@@ -9,6 +9,7 @@ on:
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -110,6 +111,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Run automated tests
+        timeout-minutes: 5
         run: flutter test
 
       - name: Build release APK
