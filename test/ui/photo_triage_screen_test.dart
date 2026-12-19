@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:repairit/engine/engine.dart';
 import 'package:repairit/ui/screens/photo_triage_screen.dart';
@@ -22,23 +23,29 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // Trigger Demo Mode: Gree AC showing E6
-        await tester.scrollUntilVisible(find.text('Gree AC showing E6'), 200);
+        await scrollToAndEnsureVisible(tester, find.text('Gree AC showing E6'));
         await tester.tap(find.text('Gree AC showing E6'));
         await tester.pumpAndSettle();
+        await scrollToAndEnsureVisible(
+          tester,
+          find.text('Open top match'),
+          delta: -200,
+        );
         expect(find.text('Open top match'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         // Trigger Demo Mode: Main DB breaker burnt smell -> Hard Safety Stop
-        await tester.scrollUntilVisible(
+        await scrollToAndEnsureVisible(
+          tester,
           find.text('Main DB breaker burnt smell'),
-          200,
         );
         await tester.tap(find.text('Main DB breaker burnt smell'));
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
+        await scrollToAndEnsureVisible(
+          tester,
           find.text('Stop — safety hazard detected'),
-          200,
         );
+        expect(find.text('Stop — safety hazard detected'), findsOneWidget);
         expect(find.text('Call Rescue 1122'), findsOneWidget);
         expect(find.text('Call Gas 1199 (SNGPL / SSGC)'), findsOneWidget);
         expect(find.text('Open top match'), findsNothing);
@@ -58,6 +65,7 @@ void main() {
         await tester.pumpWidget(
           harness.buildScreen(
             PhotoTriageScreen(
+              key: const ValueKey<String>('fallback'),
               onOpenSettings: () {},
               initialResult: fallbackResult,
             ),
@@ -65,9 +73,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
+        await scrollToAndEnsureVisible(
+          tester,
           find.text('Unverified AI suggestion'),
-          200,
         );
         expect(find.text('Unverified AI suggestion'), findsOneWidget);
         expect(tester.takeException(), isNull);

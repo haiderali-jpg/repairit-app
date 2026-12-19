@@ -157,3 +157,36 @@ void configurePhoneViewport(WidgetTester tester) {
     tester.view.resetDevicePixelRatio();
   });
 }
+
+/// Scrolls the outer vertical [ListView] until [finder] is built and centered
+/// inside the `360x800` viewport.
+///
+/// Explicitly targets the outer [ListView]'s own [Scrollable] so multi-line
+/// [TextField] widgets never trigger `StateError: Too many elements`.
+Future<void> scrollToAndEnsureVisible(
+  WidgetTester tester,
+  Finder finder, {
+  Finder? scrollable,
+  double delta = 200,
+}) async {
+  final targetScrollable = scrollable ??
+      find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      finder,
+      delta,
+      scrollable: targetScrollable,
+    );
+  }
+  await Scrollable.ensureVisible(
+    tester.element(finder),
+    alignment: 0.5,
+  );
+  await tester.pumpAndSettle();
+}

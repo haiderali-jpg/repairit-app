@@ -24,26 +24,30 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // Wait timer starts at 05:00, ticks down, pauses, and resets cleanly.
-        await tester.scrollUntilVisible(find.text('Start'), 200);
+        await scrollToAndEnsureVisible(tester, find.text('Start'));
         expect(find.text('05:00'), findsOneWidget);
 
         await tester.tap(find.text('Start'));
         await tester.pump(const Duration(seconds: 2));
         expect(find.text('04:58'), findsOneWidget);
 
+        await scrollToAndEnsureVisible(tester, find.text('Pause'));
         await tester.tap(find.text('Pause'));
         await tester.pump(const Duration(seconds: 2));
         expect(find.text('04:58'), findsOneWidget);
 
+        await scrollToAndEnsureVisible(tester, find.text('Reset'));
         await tester.tap(find.text('Reset'));
         await tester.pumpAndSettle();
         expect(find.text('05:00'), findsOneWidget);
 
-        // Tick a repair step and open Copy summary / Save log bottom sheet.
-        await tester.scrollUntilVisible(find.text('Save to repair log'), 200);
+        // Open Save log bottom sheet and save an entry.
+        await scrollToAndEnsureVisible(tester, find.text('Save to repair log'));
         await tester.tap(find.text('Save to repair log'));
         await tester.pumpAndSettle();
         expect(find.text('Save entry'), findsOneWidget);
+        await tester.ensureVisible(find.text('Save entry'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Save entry'));
         await tester.pumpAndSettle();
 

@@ -37,6 +37,10 @@ void main() {
         await tester.tap(find.text('Log'));
         await tester.pumpAndSettle();
         expect(find.text('Estimated PKR saved'), findsOneWidget);
+        await scrollToAndEnsureVisible(
+          tester,
+          find.text('No repairs logged yet'),
+        );
         expect(find.text('No repairs logged yet'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
@@ -44,8 +48,12 @@ void main() {
         await tester.tap(find.text('Settings'));
         await tester.pumpAndSettle();
         expect(find.text('Offline Demo Mode'), findsOneWidget);
+        await scrollToAndEnsureVisible(
+          tester,
+          find.text('24 guides · 30 codes · 4 demo cases'),
+        );
         expect(find.text('24 guides · 30 codes · 4 demo cases'), findsOneWidget);
-        await tester.scrollUntilVisible(find.text('Seed sample log'), 200);
+        await scrollToAndEnsureVisible(tester, find.text('Seed sample log'));
         await tester.tap(find.text('Seed sample log'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -53,7 +61,14 @@ void main() {
         // Log tab (populated state)
         await tester.tap(find.text('Log'));
         await tester.pumpAndSettle();
-        expect(find.text('Ceiling fan spinning slowly with low hum'), findsOneWidget);
+        await scrollToAndEnsureVisible(
+          tester,
+          find.text('Ceiling fan spinning slowly with low hum'),
+        );
+        expect(
+          find.text('Ceiling fan spinning slowly with low hum'),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       },
     );
