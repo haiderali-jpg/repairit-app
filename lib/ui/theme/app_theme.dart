@@ -5,26 +5,26 @@ import 'app_spacing.dart';
 import 'app_typography.dart';
 import 'repairit_tokens.dart';
 
-/// High-contrast Electric Orange, Carbon Black, and Crisp White Material 3
-/// theme wiring [RepairItTokens] with zero Material purple surface tints.
+/// Cobalt Blue, Deep Ink, and Crisp White Material 3 theme wiring
+/// [RepairItTokens] with zero Material purple surface tints.
 ///
 /// Avoids `ThemeData.cardTheme` / `dialogTheme` to remain compatible across
 /// Flutter 3.22 through 3.35+ without `CardTheme` vs `CardThemeData` conflicts.
 abstract final class AppTheme {
-  /// Standard finite micro-transition duration (`180ms`).
-  static const Duration fadeDuration = Duration(milliseconds: 180);
+  /// Standard deliberate finite transition duration (`340ms`).
+  static const Duration fadeDuration = Duration(milliseconds: 340);
 
-  /// Fast press/toggle micro-interaction duration (`80ms`).
-  static const Duration pressDuration = Duration(milliseconds: 80);
+  /// Fast mechanical press-down duration (`85ms`).
+  static const Duration pressDuration = Duration(milliseconds: 85);
 
-  /// Edge-to-edge Android system bar style synced to the `#F3F4F6` canvas.
+  /// Edge-to-edge Android system bar style synced to the `#F4F5F7` canvas.
   static const SystemUiOverlayStyle systemUiOverlayStyle = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     statusBarBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFFF3F4F6),
+    systemNavigationBarColor: Color(0xFFF4F5F7),
     systemNavigationBarIconBrightness: Brightness.dark,
-    systemNavigationBarDividerColor: Color(0xFFE5E7EB),
+    systemNavigationBarDividerColor: Color(0xFFE2E6EC),
   );
 
   /// Returns the effective finite motion duration respecting `disableAnimations`.
@@ -35,12 +35,12 @@ abstract final class AppTheme {
     return MediaQuery.of(context).disableAnimations ? Duration.zero : base;
   }
 
-  /// Shared fast scale-and-fade route transition (`170ms` forward / `140ms`
-  /// reverse, `Curves.easeOutCubic`, `scale: 0.97 -> 1.0`).
+  /// Shared deliberate scale-and-fade route transition (`360ms` forward /
+  /// `280ms` reverse, `Curves.easeOutCubic`, `scale: 0.96 -> 1.0`).
   static PageRoute<T> route<T>(WidgetBuilder builder) {
     return PageRouteBuilder<T>(
-      transitionDuration: const Duration(milliseconds: 170),
-      reverseTransitionDuration: const Duration(milliseconds: 140),
+      transitionDuration: const Duration(milliseconds: 360),
+      reverseTransitionDuration: const Duration(milliseconds: 280),
       pageBuilder: (context, animation, secondaryAnimation) => builder(context),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         if (MediaQuery.of(context).disableAnimations) {
@@ -54,7 +54,7 @@ abstract final class AppTheme {
         return FadeTransition(
           opacity: curved,
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.97, end: 1.0).animate(curved),
+            scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
             child: child,
           ),
         );

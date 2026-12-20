@@ -161,11 +161,11 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
     final emergencyCall = context.read<EmergencyCallService>();
     final slideDuration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 220),
+      const Duration(milliseconds: 380),
     );
     final hintDuration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 200),
+      const Duration(milliseconds: 380),
     );
     final stepNumber = (_session.history.length + 1).toString().padLeft(2, '0');
 
@@ -416,7 +416,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
             const SizedBox(height: AppSpacing.lg),
             KineticButton(
               label: 'View repair steps',
-              variant: KineticButtonVariant.orange,
+              variant: KineticButtonVariant.primary,
               onPressed: _openGuideSteps,
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -543,7 +543,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
           const SizedBox(height: AppSpacing.lg),
           KineticButton(
             label: 'Yes',
-            variant: KineticButtonVariant.orange,
+            variant: KineticButtonVariant.primary,
             onPressed: () => _answer(DiagnosticChoice.yes),
           ),
           const SizedBox(height: AppSpacing.sm),

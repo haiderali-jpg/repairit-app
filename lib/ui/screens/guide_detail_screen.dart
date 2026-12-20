@@ -171,7 +171,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                       const SizedBox(height: AppSpacing.lg),
                       KineticButton(
                         label: 'Save entry',
-                        variant: KineticButtonVariant.orange,
+                        variant: KineticButtonVariant.primary,
                         onPressed: () =>
                             Navigator.of(modalContext).pop(true),
                       ),
@@ -235,7 +235,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
     final showVoltage = _mains220VCategories.contains(widget.guide.category);
     final progressDuration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 220),
+      const Duration(milliseconds: 360),
     );
 
     return Scaffold(
@@ -574,7 +574,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                     label: widget.existingEntry != null
                         ? 'Update repair log'
                         : 'Save to repair log',
-                    variant: KineticButtonVariant.orange,
+                    variant: KineticButtonVariant.primary,
                     onPressed: _openSaveLogSheet,
                   ),
                 ),
@@ -627,7 +627,7 @@ class _RepairStepCard extends StatelessWidget {
     final text = context.appText;
     final duration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 160),
+      const Duration(milliseconds: 360),
     );
 
     return AnimatedContainer(
@@ -666,7 +666,7 @@ class _RepairStepCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     AnimatedScale(
-                      scale: checked ? 1.08 : 1.0,
+                      scale: checked ? 1.12 : 1.0,
                       duration: duration,
                       curve: Curves.easeOutBack,
                       child: AnimatedContainer(

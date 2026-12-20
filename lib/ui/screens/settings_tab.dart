@@ -266,7 +266,7 @@ class _SettingsTabState extends State<SettingsTab> {
                   KineticButton(
                     label: settings.isTestingKey ? 'Testing key...' : 'Test key',
                     variant: hasAnyKey
-                        ? KineticButtonVariant.orange
+                        ? KineticButtonVariant.primary
                         : KineticButtonVariant.surface,
                     onPressed: settings.isTestingKey
                         ? null
@@ -277,9 +277,12 @@ class _SettingsTabState extends State<SettingsTab> {
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
                     children: <Widget>[
-                      OutlinedButton(
+                      KineticButton(
+                        label: 'Save key',
+                        variant: KineticButtonVariant.surface,
+                        fullWidth: false,
+                        compact: true,
                         onPressed: () => _saveKey(settings),
-                        child: const Text('Save key'),
                       ),
                       if (settings.userApiKey.isNotEmpty)
                         TextButton(

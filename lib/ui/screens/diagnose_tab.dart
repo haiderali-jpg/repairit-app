@@ -173,7 +173,7 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                           crossAxisCount: 2,
                           crossAxisSpacing: AppSpacing.md,
                           mainAxisSpacing: AppSpacing.md,
-                          mainAxisExtent: 112,
+                          mainAxisExtent: 120,
                         ),
                         itemBuilder: (context, index) {
                           final appliance = ApplianceKind.featured[index];
@@ -466,7 +466,7 @@ class _CarbonCommandHero extends StatelessWidget {
           KineticButton(
             label: 'Start photo triage',
             icon: AppIcons.camera,
-            variant: KineticButtonVariant.orange,
+            variant: KineticButtonVariant.primary,
             onPressed: onStartPhotoTriage,
           ),
         ],
@@ -501,23 +501,15 @@ class _ApplianceLauncherTile extends StatelessWidget {
       appliance: appliance,
       originColor: bg,
       originRadius: t.radiusCard,
+      originLabel: appliance.shortLabel,
+      show3DLip: true,
+      pressedColor: isAccentFeatured ? t.accentPressed : t.surfaceRecessed,
+      lipColor: isAccentFeatured ? t.accentEdge : const Color(0xFFC5CCD6),
+      borderColor: border,
+      borderWidth: 1.5,
       destinationBuilder: (_) => ApplianceGuidesScreen(appliance: appliance),
-      child: Container(
+      child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(t.radiusCard),
-          border: Border.all(color: border, width: 1.5),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: isAccentFeatured
-                  ? t.accentEdge
-                  : t.ambientShadowColor,
-              blurRadius: 0,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -680,13 +672,16 @@ class _ResumeDraftStrip extends StatelessWidget {
       appliance: ApplianceKind.fromGuide(guide),
       originColor: t.surface,
       originRadius: t.radiusButton,
+      originLabel: guide.title,
+      show3DLip: true,
+      pressedColor: t.surfaceRecessed,
+      lipColor: t.carbonEdge.withValues(alpha: 0.25),
+      borderColor: t.borderInteractive,
+      borderWidth: 1.5,
       destinationBuilder: (_) =>
           DiagnosticTreeScreen(guide: guide, initialDraft: draft),
-      child: LedgerCard(
+      child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
-        selected: true,
-        elevated: true,
-        borderRadius: t.radiusButton,
         child: Row(
           children: <Widget>[
             Container(
@@ -752,6 +747,7 @@ class _GuideManualRow extends StatelessWidget {
       appliance: appliance,
       originColor: t.surface,
       originRadius: 0,
+      originLabel: guide.title,
       borderRadius: BorderRadius.zero,
       enablePressScale: false,
       destinationBuilder: (_) => DiagnosticTreeScreen(guide: guide),

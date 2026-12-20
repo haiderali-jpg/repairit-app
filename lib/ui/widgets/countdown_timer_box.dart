@@ -10,8 +10,8 @@ import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 import 'kinetic_button.dart';
 
-/// Bold Carbon Black (`#111114`) Instrument Timer Dial with an Electric Orange
-/// (`#FF5500`) circular countdown ring driven purely by remaining seconds
+/// Bold Deep Ink (`#111318`) Instrument Timer Dial with a Cobalt Blue
+/// (`#0175C2`) circular countdown ring driven purely by remaining seconds
 /// (zero infinite animation tickers so `tester.pumpAndSettle()` terminates).
 class CountdownTimerBox extends StatefulWidget {
   /// Creates a wait timer counting down from [totalSeconds].
@@ -230,7 +230,7 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
                       _isRunning ? Offset.zero : const Offset(1.5, 0),
                   variant: _isRunning
                       ? KineticButtonVariant.carbon
-                      : KineticButtonVariant.orange,
+                      : KineticButtonVariant.primary,
                   fullWidth: false,
                   compact: true,
                   onPressed: _toggleStartPause,

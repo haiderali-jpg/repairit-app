@@ -71,7 +71,7 @@ class EmptyStateCard extends StatelessWidget {
               label: actionLabel!,
               onPressed: onAction,
               variant: primaryAction
-                  ? KineticButtonVariant.orange
+                  ? KineticButtonVariant.primary
                   : KineticButtonVariant.surface,
               fullWidth: false,
             ),

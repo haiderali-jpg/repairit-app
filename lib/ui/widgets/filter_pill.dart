@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
-import 'tactile_pressable.dart';
+import 'kinetic_press_shell.dart';
 
-/// High-contrast `10px`-radius, `>= 44px`-height filter pill: crisp `#FFFFFF`
-/// resting surface with `1.5px` border, snapping to bold Carbon Black
-/// (`#111114`) with an Electric Orange indicator dot when selected.
+/// Physical `3px`-lipped filter pill (`>= 44px` height, `10px` radius): crisp
+/// `#FFFFFF` resting surface snapping to bold Deep Ink (`#111318`) with a
+/// Cobalt Blue (`#0175C2`) indicator dot when selected.
 class FilterPill extends StatelessWidget {
-  /// Creates a crisp filter pill.
+  /// Creates a physical press-down filter pill.
   const FilterPill({
     super.key,
     required this.label,
@@ -25,7 +25,7 @@ class FilterPill extends StatelessWidget {
   /// Whether this filter is currently active.
   final bool selected;
 
-  /// Tap callback (selection haptic fires automatically).
+  /// Tap callback.
   final VoidCallback onTap;
 
   /// Optional leading icon.
@@ -39,76 +39,74 @@ class FilterPill extends StatelessWidget {
     final t = context.tokens;
     final text = context.appText;
     final radius = BorderRadius.circular(t.radiusControl);
-    final duration = AppTheme.motionDuration(
-      context,
-      const Duration(milliseconds: 140),
-    );
 
-    return TactilePressable(
+    return KineticPressShell(
       onTap: onTap,
+      faceColor: selected ? t.inkPrimary : t.surface,
+      pressedFaceColor: selected ? t.instrumentWell : t.surfaceRecessed,
+      lipColor: selected ? t.carbonEdge : const Color(0xFFC5CCD6),
+      border: BorderSide(
+        color: selected ? t.inkPrimary : t.hairline,
+        width: 1.5,
+      ),
       borderRadius: radius,
-      haptic: TactileHaptic.selection,
-      child: AnimatedContainer(
-        duration: duration,
-        curve: Curves.easeOutCubic,
+      lipHeight: 3.0,
+      splashColor: selected
+          ? t.accent.withValues(alpha: 0.22)
+          : t.accent.withValues(alpha: 0.10),
+      child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSpacing.minTapTarget),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? t.inkPrimary : t.surface,
-          borderRadius: radius,
-          border: Border.all(
-            color: selected ? t.inkPrimary : t.hairline,
-            width: 1.5,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (selected && icon == null) ...<Widget>[
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  color: t.accent,
-                  shape: BoxShape.circle,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (selected && icon == null) ...<Widget>[
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: t.accent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ] else if (icon != null) ...<Widget>[
+                Icon(
+                  icon,
+                  size: 16,
+                  color: selected ? t.accent : t.inkSecondary,
+                ),
+                const SizedBox(width: 6),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: selected
+                      ? text.bodyCompactBold
+                          .copyWith(color: t.instrumentInkPrimary)
+                      : text.bodyCompactBold.copyWith(
+                          color: t.inkPrimary,
+                          fontWeight: FontWeight.w500,
+                        ),
                 ),
               ),
-              const SizedBox(width: 6),
-            ] else if (icon != null) ...<Widget>[
-              Icon(
-                icon,
-                size: 16,
-                color: selected ? t.accent : t.inkSecondary,
-              ),
-              const SizedBox(width: 6),
-            ],
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: selected
-                    ? text.bodyCompactBold
-                        .copyWith(color: t.instrumentInkPrimary)
-                    : text.bodyCompactBold.copyWith(
-                        color: t.inkPrimary,
-                        fontWeight: FontWeight.w500,
-                      ),
-              ),
-            ),
-            if (trailingCount != null) ...<Widget>[
-              const SizedBox(width: 6),
-              Text(
-                '$trailingCount',
-                style: text.monoCaptionBold.copyWith(
-                  color: selected ? t.accent : t.inkMuted,
+              if (trailingCount != null) ...<Widget>[
+                const SizedBox(width: 6),
+                Text(
+                  '$trailingCount',
+                  style: text.monoCaptionBold.copyWith(
+                    color: selected ? t.accent : t.inkMuted,
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

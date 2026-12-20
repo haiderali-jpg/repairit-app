@@ -16,8 +16,8 @@ import 'diagnose_tab.dart';
 import 'log_tab.dart';
 import 'settings_tab.dart';
 
-/// Root 4-tab navigation shell featuring a floating Carbon Black (`#111114`)
-/// dock with a sliding Electric Orange (`#FF5500`) active pill.
+/// Root 4-tab navigation shell featuring a floating Deep Ink (`#111318`)
+/// dock with a sliding Cobalt Blue (`#0175C2`) active pill.
 class HomeShell extends StatefulWidget {
   /// Creates the home shell.
   const HomeShell({super.key});
@@ -78,7 +78,7 @@ class _HomeShellState extends State<HomeShell> {
       body: AnimatedSwitcher(
         duration: AppTheme.motionDuration(
           context,
-          const Duration(milliseconds: 160),
+          const Duration(milliseconds: 260),
         ),
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeOutCubic,
@@ -110,7 +110,7 @@ class _FloatingCarbonDock extends StatelessWidget {
     final text = context.appText;
     final duration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 220),
+      const Duration(milliseconds: 340),
     );
 
     const items = <({String label, IconData icon})>[

@@ -282,9 +282,12 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
                       spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.xs,
                       children: <Widget>[
-                        OutlinedButton(
+                        KineticButton(
+                          label: 'Run Offline Demo Mode',
+                          variant: KineticButtonVariant.surface,
+                          fullWidth: false,
+                          compact: true,
                           onPressed: () => _runDemoScenario('demo_ac_e6'),
-                          child: const Text('Run Offline Demo Mode'),
                         ),
                         TextButton(
                           onPressed: widget.onOpenSettings,
@@ -334,18 +337,24 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
                         runSpacing: AppSpacing.xs,
                         children: <Widget>[
                           if (_lastCaptureFromCamera != null)
-                            OutlinedButton.icon(
+                            KineticButton(
+                              label: 'Retry',
+                              icon: AppIcons.refresh,
+                              variant: KineticButtonVariant.surface,
+                              fullWidth: false,
+                              compact: true,
                               onPressed: _isAnalyzing
                                   ? null
                                   : () => _pickAndAnalyze(
                                         _lastCaptureFromCamera!,
                                       ),
-                              icon: const Icon(AppIcons.refresh, size: 16),
-                              label: const Text('Retry'),
                             ),
-                          OutlinedButton(
+                          KineticButton(
+                            label: 'Run Offline Demo Mode',
+                            variant: KineticButtonVariant.surface,
+                            fullWidth: false,
+                            compact: true,
                             onPressed: () => _runDemoScenario('demo_ac_e6'),
-                            child: const Text('Run Offline Demo Mode'),
                           ),
                         ],
                       ),
@@ -370,14 +379,14 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
                   if (hasMatches)
                     KineticButton(
                       label: 'Open top match',
-                      variant: KineticButtonVariant.orange,
+                      variant: KineticButtonVariant.primary,
                       onPressed: () => _openMatch(_result!.matches.first),
                     )
                   else
                     KineticButton(
                       label: _isAnalyzing ? 'Analyzing...' : 'Take photo',
                       icon: AppIcons.camera,
-                      variant: KineticButtonVariant.orange,
+                      variant: KineticButtonVariant.primary,
                       onPressed:
                           _isAnalyzing ? null : () => _pickAndAnalyze(true),
                     ),
@@ -794,7 +803,7 @@ class _ViewfinderFrame extends StatelessWidget {
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
-                painter: _OrangeReticlesPainter(color: t.accent),
+                painter: _AccentReticlesPainter(color: t.accent),
               ),
             ),
           ),
@@ -804,8 +813,8 @@ class _ViewfinderFrame extends StatelessWidget {
   }
 }
 
-class _OrangeReticlesPainter extends CustomPainter {
-  const _OrangeReticlesPainter({required this.color});
+class _AccentReticlesPainter extends CustomPainter {
+  const _AccentReticlesPainter({required this.color});
 
   final Color color;
 
@@ -847,6 +856,6 @@ class _OrangeReticlesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _OrangeReticlesPainter oldDelegate) =>
+  bool shouldRepaint(covariant _AccentReticlesPainter oldDelegate) =>
       oldDelegate.color != color;
 }

@@ -137,10 +137,15 @@ class ApplianceGuidesScreen extends StatelessWidget {
                       appliance: ApplianceKind.fromGuide(guide),
                       originColor: t.surface,
                       originRadius: t.radiusCard,
+                      originLabel: guide.title,
+                      show3DLip: true,
+                      pressedColor: t.surfaceRecessed,
+                      lipColor: const Color(0xFFC5CCD6),
+                      borderColor: t.hairline,
+                      borderWidth: 1.5,
                       destinationBuilder: (_) =>
                           DiagnosticTreeScreen(guide: guide),
-                      child: LedgerCard(
-                        elevated: true,
+                      child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.lg),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,

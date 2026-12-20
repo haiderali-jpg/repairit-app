@@ -2,9 +2,9 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
-/// Single source of truth for RepairIt's high-contrast Electric Orange
-/// (`#FF5500`), Carbon Black (`#111114`), and Crisp White (`#FFFFFF`)
-/// hardware-tactile design tokens.
+/// Single source of truth for RepairIt's Cobalt Blue (`#0175C2`), Deep Ink
+/// (`#111318`), and Crisp White (`#FFFFFF`) hardware-tactile design tokens,
+/// harmonized with the CI-generated Flutter Cobalt/Sky Blue launcher icon.
 ///
 /// Wired into [ThemeData.extensions] via [AppTheme.light] and read anywhere via
 /// `context.tokens`.
@@ -51,40 +51,40 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
     required this.radiusSheet,
   });
 
-  /// Canonical high-contrast Electric Orange / Carbon Black / Crisp White theme.
+  /// Canonical Cobalt Blue / Deep Ink / Crisp White theme matching RepairIt's icon.
   static const RepairItTokens light = RepairItTokens(
     // Crisp Cool Light Gray Canvas
-    canvas: Color(0xFFF3F4F6),
+    canvas: Color(0xFFF4F5F7),
     // Pure White Elevated Surfaces
     surface: Color(0xFFFFFFFF),
-    // Floating Carbon Black Bottom Dock
-    navBar: Color(0xFF111114),
+    // Floating Deep Ink Bottom Dock
+    navBar: Color(0xFF111318),
     surfaceRecessed: Color(0xFFE5E7EB),
     surfacePressed: Color(0xFFD1D5DB),
-    // High-Contrast Carbon Typography
-    inkPrimary: Color(0xFF111114),
-    inkSecondary: Color(0xFF3F3F46),
-    inkMuted: Color(0xFF71717A),
+    // High-Contrast Deep Ink Typography
+    inkPrimary: Color(0xFF111318),
+    inkSecondary: Color(0xFF3F4550),
+    inkMuted: Color(0xFF6B7280),
     // Sharp Structural Borders & Hard-Edged Offset Shadow
-    hairline: Color(0xFFE5E7EB),
-    borderInteractive: Color(0xFF111114),
-    ambientShadowColor: Color(0x16111114),
-    // Signature Electric Orange Action Accent
-    accent: Color(0xFFFF5500),
-    accentPressed: Color(0xFFE04800),
-    accentEdge: Color(0xFFC94200),
-    carbonEdge: Color(0xFF000000),
+    hairline: Color(0xFFE2E6EC),
+    borderInteractive: Color(0xFF111318),
+    ambientShadowColor: Color(0x16111318),
+    // Signature Cobalt Blue Action Accent (from app launcher icon)
+    accent: Color(0xFF0175C2),
+    accentPressed: Color(0xFF0166AB),
+    accentEdge: Color(0xFF015CA0),
+    carbonEdge: Color(0xFF05070A),
     onAccent: Color(0xFFFFFFFF),
-    accentWash: Color(0xFFFFF0E8),
-    accentBorder: Color(0xFFFF5500),
-    // Carbon Black Hero / Timer Dial / Viewfinder Surfaces
-    instrumentSurface: Color(0xFF111114),
-    instrumentWell: Color(0xFF1A1A1F),
+    accentWash: Color(0xFFE8F4FC),
+    accentBorder: Color(0xFF0175C2),
+    // Deep Ink Hero / Timer Dial / Viewfinder Surfaces
+    instrumentSurface: Color(0xFF111318),
+    instrumentWell: Color(0xFF1B1F27),
     instrumentInkPrimary: Color(0xFFFFFFFF),
-    instrumentInkMuted: Color(0xFFA1A1AA),
-    instrumentBorder: Color(0xFF2C2C34),
-    dockInactive: Color(0xFF8E8E93),
-    // Semantic Status Accents (Hard Safety Stop Crimson kept distinct from orange)
+    instrumentInkMuted: Color(0xFF9CA3AF),
+    instrumentBorder: Color(0xFF2B313D),
+    dockInactive: Color(0xFF8B93A1),
+    // Semantic Status Accents (Hard Safety Stop Crimson kept distinct from brand blue)
     danger: Color(0xFFDC2626),
     dangerWash: Color(0xFFFEF2F2),
     dangerBorder: Color(0xFFDC2626),
@@ -134,25 +134,25 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
   /// Hard-edged offset card shadow color (`Color(0x16111114)`).
   final Color ambientShadowColor;
 
-  /// Signature Electric Orange accent (`#FF5500`).
+  /// Signature Cobalt Blue accent (`#0175C2`).
   final Color accent;
 
-  /// Pressed Electric Orange fill (`#E04800`).
+  /// Pressed Cobalt Blue fill (`#0166AB`).
   final Color accentPressed;
 
-  /// 3px physical bottom bevel on orange buttons (`#C94200`).
+  /// 4px physical bottom lip on Cobalt Blue buttons (`#015CA0`).
   final Color accentEdge;
 
-  /// 3px physical bottom bevel on carbon buttons (`#000000`).
+  /// 4px physical bottom lip on Deep Ink buttons (`#05070A`).
   final Color carbonEdge;
 
-  /// Foreground ink on orange/carbon buttons (`#FFFFFF`).
+  /// Foreground ink on primary/dark buttons (`#FFFFFF`).
   final Color onAccent;
 
-  /// Soft orange highlight tint (`#FFF0E8`).
+  /// Soft Cobalt Blue highlight tint (`#E8F4FC`).
   final Color accentWash;
 
-  /// High-contrast orange border (`#FF5500`).
+  /// High-contrast Cobalt Blue border (`#0175C2`).
   final Color accentBorder;
 
   /// Carbon Black focal card / timer dial / viewfinder background (`#111114`).
