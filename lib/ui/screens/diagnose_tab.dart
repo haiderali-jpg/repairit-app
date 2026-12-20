@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../engine/engine.dart';
 import '../../state/repair_provider.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../theme/repairit_tokens.dart';
 import '../widgets/empty_state_card.dart';
+import '../widgets/filter_pill.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/status_badge.dart';
+import '../widgets/tactile_pressable.dart';
 import 'diagnostic_tree_screen.dart';
 import 'photo_triage_screen.dart';
 
-/// Primary landing tab: safety notice, draft resume, photo triage CTA,
-/// English + Roman Urdu search, skill filters, 6-category grid, and guides.
+/// Primary Home / Triage tab anchored by a focal Instrument Dark lookup hero,
+/// compact inline safety strip, tactile filter pills, and hairline manual rows.
 class DiagnoseTab extends StatefulWidget {
   /// Creates the Diagnose tab.
   const DiagnoseTab({
@@ -41,6 +44,15 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
     'Dispensers & Stabilizers',
   ];
 
+  static const Set<String> _mains220VCategories = <String>{
+    'Cooling & AC',
+    'Electrical & UPS',
+    'Fans & Lighting',
+    'Kitchen & Geyser',
+    'Washing Machines',
+    'Dispensers & Stabilizers',
+  };
+
   late final TextEditingController _searchController;
 
   @override
@@ -57,16 +69,17 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
 
   void _openGuide(RepairGuide guide, {DiagnosticDraft? draft}) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DiagnosticTreeScreen(guide: guide, initialDraft: draft),
+      AppTheme.route<void>(
+        (_) => DiagnosticTreeScreen(guide: guide, initialDraft: draft),
       ),
     );
   }
 
   void _openPhotoTriage() {
+    HapticFeedback.lightImpact();
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PhotoTriageScreen(
+      AppTheme.route<void>(
+        (_) => PhotoTriageScreen(
           onOpenSettings: () {
             Navigator.of(context).pop();
             widget.onOpenSettings();
@@ -79,6 +92,7 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
   @override
   Widget build(BuildContext context) {
     final repair = context.watch<RepairProvider>();
+    final t = context.tokens;
     final text = context.appText;
 
     if (_searchController.text != repair.searchQuery) {
@@ -89,315 +103,432 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('RepairIt'),
-      ),
-      body: repair.isLoadingAssets
-          ? const _LoadingView()
-          : repair.assetLoadError != null
-              ? Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: EmptyStateCard(
-                    icon: AppIcons.danger,
-                    title: 'Could not load repair guides',
-                    message: repair.assetLoadError!,
-                    actionLabel: 'Retry',
-                    onAction: () => repair.initialize(),
-                  ),
-                )
-              : ListView(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  children: <Widget>[
-                    if (!repair.dismissedSafetyNotice) ...<Widget>[
-                      _SafetyNoticeBanner(
-                        onDismiss: () => repair.dismissSafetyNotice(),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    if (repair.activeDraftGuide != null &&
-                        repair.activeDraft != null) ...<Widget>[
-                      _ResumeDraftBanner(
-                        guide: repair.activeDraftGuide!,
-                        onResume: () => _openGuide(
-                          repair.activeDraftGuide!,
-                          draft: repair.activeDraft,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: _openPhotoTriage,
-                        icon: const Icon(AppIcons.camera, size: AppIcons.size),
-                        label: const Text(
-                          'Start photo triage',
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+      body: SafeArea(
+        bottom: false,
+        child: repair.isLoadingAssets
+            ? const _LoadingView()
+            : repair.assetLoadError != null
+                ? Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: EmptyStateCard(
+                      icon: AppIcons.danger,
+                      title: 'Could not load repair guides',
+                      message: repair.assetLoadError!,
+                      actionLabel: 'Retry',
+                      primaryAction: true,
+                      onAction: () => repair.initialize(),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    TextField(
-                      controller: _searchController,
-                      onChanged: repair.setSearchQuery,
-                      textInputAction: TextInputAction.search,
-                      decoration: InputDecoration(
-                        hintText: 'Search symptom (e.g., pankha, bijli, AC)',
-                        prefixIcon: const Icon(
-                          AppIcons.search,
-                          size: AppIcons.size,
-                          color: AppColors.inkMuted,
-                        ),
-                        suffixIcon: repair.searchQuery.isNotEmpty
-                            ? IconButton(
-                                constraints: const BoxConstraints(
-                                  minWidth: AppSpacing.minTapTarget,
-                                  minHeight: AppSpacing.minTapTarget,
-                                ),
-                                tooltip: 'Clear search',
-                                onPressed: () {
-                                  _searchController.clear();
-                                  repair.setSearchQuery('');
-                                },
-                                icon: const Icon(
-                                  AppIcons.close,
-                                  size: AppIcons.size,
-                                  color: AppColors.inkMuted,
-                                ),
-                              )
-                            : null,
-                      ),
+                  )
+                : ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.md,
+                      AppSpacing.lg,
+                      AppSpacing.xl,
                     ),
-                    const SizedBox(height: AppSpacing.md),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
-                      children: <Widget>[
-                        _SelectableChip(
-                          label: 'All skills',
-                          selected: repair.selectedSkillTag == null,
-                          onTap: () => repair.setSkillTagFilter(null),
+                    children: <Widget>[
+                      _EditorialHeader(guideCount: repair.guides.length),
+                      const SizedBox(height: AppSpacing.lg),
+                      _InstrumentHeroCard(
+                        controller: _searchController,
+                        searchQuery: repair.searchQuery,
+                        onQueryChanged: repair.setSearchQuery,
+                        onClearQuery: () {
+                          HapticFeedback.selectionClick();
+                          _searchController.clear();
+                          repair.setSearchQuery('');
+                        },
+                        onStartPhotoTriage: _openPhotoTriage,
+                      ),
+                      if (!repair.dismissedSafetyNotice) ...<Widget>[
+                        const SizedBox(height: AppSpacing.md),
+                        _SafetyNoticeStrip(
+                          onDismiss: () {
+                            HapticFeedback.selectionClick();
+                            repair.dismissSafetyNotice();
+                          },
                         ),
-                        for (final tag in SkillTag.values)
-                          _SelectableChip(
-                            label: tag.label,
-                            selected: repair.selectedSkillTag == tag,
-                            onTap: () => repair.setSkillTagFilter(
-                              repair.selectedSkillTag == tag ? null : tag,
+                      ],
+                      if (repair.activeDraftGuide != null &&
+                          repair.activeDraft != null) ...<Widget>[
+                        const SizedBox(height: AppSpacing.md),
+                        _ResumeDraftStrip(
+                          guide: repair.activeDraftGuide!,
+                          onResume: () => _openGuide(
+                            repair.activeDraftGuide!,
+                            draft: repair.activeDraft,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.xl),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              'CATEGORIES',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.eyebrow,
                             ),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text('Categories', style: text.sectionHeading),
-                        ),
-                        if (repair.selectedCategory != null)
-                          TextButton(
-                            onPressed: () => repair.setCategoryFilter(null),
-                            child: const Text('Show all'),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _categories.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: AppSpacing.md,
-                        mainAxisSpacing: AppSpacing.md,
-                        mainAxisExtent: 120,
+                          if (repair.selectedCategory != null)
+                            TextButton(
+                              onPressed: () {
+                                HapticFeedback.selectionClick();
+                                repair.setCategoryFilter(null);
+                              },
+                              child: const Text('Show all'),
+                            ),
+                        ],
                       ),
-                      itemBuilder: (context, index) {
-                        final category = _categories[index];
-                        final count = repair.guides
-                            .where((g) => g.category == category)
-                            .length;
-                        final selected = repair.selectedCategory == category;
-
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(AppRadii.container),
-                          onTap: () => repair.setCategoryFilter(
-                            selected ? null : category,
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: _categories.map((category) {
+                          final count = repair.guides
+                              .where((g) => g.category == category)
+                              .length;
+                          final selected = repair.selectedCategory == category;
+                          return FilterPill(
+                            label: category,
+                            icon: AppIcons.forCategory(category),
+                            trailingCount: count,
+                            selected: selected,
+                            onTap: () => repair.setCategoryFilter(
+                              selected ? null : category,
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        'DIFFICULTY',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.eyebrow,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: <Widget>[
+                          FilterPill(
+                            label: 'All skills',
+                            selected: repair.selectedSkillTag == null,
+                            onTap: () => repair.setSkillTagFilter(null),
                           ),
-                          child: LedgerCard(
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            color: selected
-                                ? AppColors.positiveTint
-                                : AppColors.surface,
-                            borderColor:
-                                selected ? AppColors.accent : AppColors.divider,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                Icon(
-                                  AppIcons.forCategory(category),
-                                  size: AppIcons.size,
-                                  color: selected
-                                      ? AppColors.accent
-                                      : AppColors.inkPrimary,
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                          for (final tag in SkillTag.values)
+                            FilterPill(
+                              label: tag.label,
+                              selected: repair.selectedSkillTag == tag,
+                              onTap: () => repair.setSkillTagFilter(
+                                repair.selectedSkillTag == tag ? null : tag,
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              repair.selectedCategory ?? 'Repair guides',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.sectionHeading,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: t.surfaceRecessed,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '${repair.filteredGuides.length}',
+                              style: text.monoCaptionBold.copyWith(
+                                color: t.inkSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      if (repair.filteredGuides.isEmpty)
+                        EmptyStateCard(
+                          icon: AppIcons.search,
+                          title: 'No matching guides found',
+                          message:
+                              'Try another English or Roman Urdu keyword, or clear active filters.',
+                          actionLabel: 'Clear filters',
+                          onAction: () {
+                            _searchController.clear();
+                            repair.clearDiagnoseFilters();
+                          },
+                        )
+                      else
+                        LedgerCard(
+                          padding: EdgeInsets.zero,
+                          elevated: true,
+                          child: Column(
+                            children: List<Widget>.generate(
+                              repair.filteredGuides.length,
+                              (index) {
+                                final guide = repair.filteredGuides[index];
+                                final showVoltage = _mains220VCategories
+                                    .contains(guide.category);
+                                return Column(
                                   children: <Widget>[
-                                    Text(
-                                      category,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.bodyCompactBold.copyWith(
-                                        color: selected
-                                            ? AppColors.accent
-                                            : AppColors.inkPrimary,
-                                      ),
-                                    ),
-                                    Text(
-                                      '$count guides',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.monoCaption,
+                                    if (index > 0) const Divider(height: 1),
+                                    _GuideManualRow(
+                                      guide: guide,
+                                      showVoltageSpec: showVoltage,
+                                      onTap: () => _openGuide(guide),
                                     ),
                                   ],
-                                ),
-                              ],
+                                );
+                              },
                             ),
                           ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            repair.selectedCategory ?? 'Repair guides',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.sectionHeading,
-                          ),
                         ),
-                        Text(
-                          '${repair.filteredGuides.length}',
-                          style: text.monoCaptionBold,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    if (repair.filteredGuides.isEmpty)
-                      EmptyStateCard(
-                        icon: AppIcons.search,
-                        title: 'No matching guides found',
-                        message:
-                            'Try another English or Roman Urdu keyword, or clear active filters.',
-                        actionLabel: 'Clear filters',
-                        onAction: () {
-                          _searchController.clear();
-                          repair.clearDiagnoseFilters();
-                        },
-                      )
-                    else
-                      LedgerCard(
-                        padding: EdgeInsets.zero,
-                        child: Column(
-                          children: List<Widget>.generate(
-                            repair.filteredGuides.length,
-                            (index) {
-                              final guide = repair.filteredGuides[index];
-                              return Column(
-                                children: <Widget>[
-                                  if (index > 0) const Divider(height: 1),
-                                  _GuideLedgerRow(
-                                    guide: guide,
-                                    onTap: () => _openGuide(guide),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+                  ),
+      ),
     );
   }
 }
 
-class _LoadingView extends StatelessWidget {
-  const _LoadingView();
+class _EditorialHeader extends StatelessWidget {
+  const _EditorialHeader({required this.guideCount});
+
+  final int guideCount;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Center(
-        child: LedgerCard(
-          child: Row(
-            children: <Widget>[
-              const Icon(
-                AppIcons.clock,
-                size: AppIcons.size,
-                color: AppColors.inkMuted,
+    final t = context.tokens;
+    final text = context.appText;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: 4,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  'Loading repair guides...',
-                  style: context.appText.bodyCompact,
+              decoration: BoxDecoration(
+                color: t.accentWash,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: t.accentBorder, width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: t.accent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      'OFFLINE READY',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.eyebrow.copyWith(color: t.accent),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '220V · $guideCount MANUALS',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.eyebrow,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text('RepairIt', style: text.screenDisplay),
+      ],
+    );
+  }
+}
+
+class _InstrumentHeroCard extends StatelessWidget {
+  const _InstrumentHeroCard({
+    required this.controller,
+    required this.searchQuery,
+    required this.onQueryChanged,
+    required this.onClearQuery,
+    required this.onStartPhotoTriage,
+  });
+
+  final TextEditingController controller;
+  final String searchQuery;
+  final ValueChanged<String> onQueryChanged;
+  final VoidCallback onClearQuery;
+  final VoidCallback onStartPhotoTriage;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final text = context.appText;
+    final controlRadius = BorderRadius.circular(t.radiusControl);
+
+    return LedgerCard(
+      darkInstrument: true,
+      elevated: true,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'FIELD TRIAGE',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.eyebrow.copyWith(color: t.instrumentInkMuted),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Look up a fault or inspect by photo',
+            style: text.sectionHeading.copyWith(color: t.instrumentInkPrimary),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: controller,
+            onChanged: onQueryChanged,
+            textInputAction: TextInputAction.search,
+            cursorColor: t.instrumentInkPrimary,
+            style: text.body.copyWith(color: t.instrumentInkPrimary),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: t.instrumentWell,
+              hintText: 'Search symptom (e.g., pankha, bijli, AC)',
+              hintStyle: text.bodyCompact.copyWith(color: t.instrumentInkMuted),
+              prefixIcon: Icon(
+                AppIcons.search,
+                size: AppIcons.size,
+                color: t.instrumentInkMuted,
+              ),
+              suffixIcon: searchQuery.isNotEmpty
+                  ? IconButton(
+                      constraints: const BoxConstraints(
+                        minWidth: AppSpacing.minTapTarget,
+                        minHeight: AppSpacing.minTapTarget,
+                      ),
+                      tooltip: 'Clear search',
+                      onPressed: onClearQuery,
+                      icon: Icon(
+                        AppIcons.close,
+                        size: AppIcons.size,
+                        color: t.instrumentInkMuted,
+                      ),
+                    )
+                  : null,
+              border: OutlineInputBorder(
+                borderRadius: controlRadius,
+                borderSide: BorderSide(color: t.instrumentBorder, width: 1),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: controlRadius,
+                borderSide: BorderSide(color: t.instrumentBorder, width: 1),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: controlRadius,
+                borderSide: BorderSide(
+                  color: t.accentWash.withValues(alpha: 0.65),
+                  width: 1.5,
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(height: AppSpacing.md),
+          TactilePressable(
+            borderRadius: BorderRadius.circular(t.radiusButton),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onStartPhotoTriage,
+                icon: const Icon(AppIcons.camera, size: AppIcons.size),
+                label: const Text(
+                  'Start photo triage',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _SafetyNoticeBanner extends StatelessWidget {
-  const _SafetyNoticeBanner({required this.onDismiss});
+class _SafetyNoticeStrip extends StatelessWidget {
+  const _SafetyNoticeStrip({required this.onDismiss});
 
   final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
     final text = context.appText;
 
     return LedgerCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      color: AppColors.cautionTint,
-      borderColor: AppColors.caution,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.sm,
+      ),
+      color: t.cautionWash,
+      borderColor: t.cautionBorder,
+      borderRadius: t.radiusButton,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Padding(
-            padding: EdgeInsets.only(top: AppSpacing.xs),
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
             child: Icon(
-              AppIcons.shieldCheck,
-              size: AppIcons.size,
-              color: AppColors.caution,
+              AppIcons.shieldAlert,
+              size: 18,
+              color: t.caution,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'Safety first',
-                  style: text.bodyCompactBold.copyWith(color: AppColors.caution),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Switch off breakers before checking wiring. Stop for gas leaks, smoke, or sparks and call 1122 or 1199.',
-                  style: text.bodyCompact.copyWith(color: AppColors.inkPrimary),
-                ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Safety first',
+                    style: text.labelBold.copyWith(color: t.caution),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Cut 220V breakers before checking wiring. For gas leaks, smoke, or sparks call 1122 or 1199.',
+                    style: text.label.copyWith(color: t.inkPrimary),
+                  ),
+                ],
+              ),
             ),
           ),
           IconButton(
@@ -407,10 +538,10 @@ class _SafetyNoticeBanner extends StatelessWidget {
             ),
             tooltip: 'Dismiss safety notice',
             onPressed: onDismiss,
-            icon: const Icon(
+            icon: Icon(
               AppIcons.close,
-              size: AppIcons.size,
-              color: AppColors.inkSecondary,
+              size: 18,
+              color: t.inkSecondary,
             ),
           ),
         ],
@@ -419,8 +550,8 @@ class _SafetyNoticeBanner extends StatelessWidget {
   }
 }
 
-class _ResumeDraftBanner extends StatelessWidget {
-  const _ResumeDraftBanner({
+class _ResumeDraftStrip extends StatelessWidget {
+  const _ResumeDraftStrip({
     required this.guide,
     required this.onResume,
   });
@@ -430,21 +561,25 @@ class _ResumeDraftBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
     final text = context.appText;
+    final radius = BorderRadius.circular(t.radiusButton);
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadii.container),
+    return TactilePressable(
       onTap: onResume,
+      borderRadius: radius,
+      haptic: TactileHaptic.selection,
       child: LedgerCard(
         padding: const EdgeInsets.all(AppSpacing.md),
-        color: AppColors.positiveTint,
-        borderColor: AppColors.positive,
+        color: t.accentWash,
+        borderColor: t.accentBorder,
+        borderRadius: t.radiusButton,
         child: Row(
           children: <Widget>[
-            const Icon(
+            Icon(
               AppIcons.clock,
               size: AppIcons.size,
-              color: AppColors.positive,
+              color: t.accent,
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -452,9 +587,12 @@ class _ResumeDraftBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    'Resume check',
-                    style: text.labelBold.copyWith(color: AppColors.positive),
+                    'RESUME CHECK',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.eyebrow.copyWith(color: t.accent),
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     guide.title,
                     maxLines: 1,
@@ -464,10 +602,10 @@ class _ResumeDraftBanner extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               AppIcons.chevronRight,
               size: AppIcons.size,
-              color: AppColors.positive,
+              color: t.accent,
             ),
           ],
         ),
@@ -476,81 +614,52 @@ class _ResumeDraftBanner extends StatelessWidget {
   }
 }
 
-class _SelectableChip extends StatelessWidget {
-  const _SelectableChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = context.appText;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadii.control),
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: AppSpacing.minTapTarget),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.accent : AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadii.control),
-          border: Border.all(
-            color: selected ? AppColors.accent : AppColors.borderInteractive,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: selected
-                    ? text.bodyCompactBold.copyWith(color: AppColors.accentInk)
-                    : text.bodyCompact.copyWith(color: AppColors.inkPrimary),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _GuideLedgerRow extends StatelessWidget {
-  const _GuideLedgerRow({
+class _GuideManualRow extends StatelessWidget {
+  const _GuideManualRow({
     required this.guide,
+    required this.showVoltageSpec,
     required this.onTap,
   });
 
   final RepairGuide guide;
+  final bool showVoltageSpec;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
     final text = context.appText;
     final costLabel = CostSafetyEvaluator.formatPkrRange(
       guide.diyCostPkrMin,
       guide.diyCostPkrMax,
     );
 
-    return InkWell(
+    return TactilePressable(
       onTap: onTap,
+      borderRadius: BorderRadius.zero,
+      haptic: TactileHaptic.selection,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: t.surfaceRecessed,
+                borderRadius: BorderRadius.circular(t.radiusControl),
+                border: Border.all(color: t.hairline, width: 1),
+              ),
+              child: Center(
+                child: Icon(
+                  AppIcons.forCategory(guide.category),
+                  size: 18,
+                  color: t.inkPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,15 +668,17 @@ class _GuideLedgerRow extends StatelessWidget {
                     guide.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: text.sectionHeading,
+                    style: text.cardTitle,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
+                    spacing: 6,
+                    runSpacing: 6,
                     children: <Widget>[
                       StatusBadge.skill(guide.skillTag),
                       StatusBadge.safety(guide.safetyLevel),
+                      StatusBadge.spec('${guide.estimatedMinutes} min'),
+                      if (showVoltageSpec) StatusBadge.spec('220V'),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -581,15 +692,43 @@ class _GuideLedgerRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            const Padding(
-              padding: EdgeInsets.only(top: AppSpacing.xs),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Icon(
                 AppIcons.chevronRight,
-                size: AppIcons.size,
-                color: AppColors.inkMuted,
+                size: 18,
+                color: t.inkMuted,
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadingView extends StatelessWidget {
+  const _LoadingView();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Center(
+        child: LedgerCard(
+          child: Row(
+            children: <Widget>[
+              Icon(AppIcons.clock, size: AppIcons.size, color: t.inkMuted),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  'Loading repair guides...',
+                  style: context.appText.bodyCompact,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

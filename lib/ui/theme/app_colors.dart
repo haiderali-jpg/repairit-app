@@ -1,49 +1,42 @@
 import 'package:flutter/material.dart';
 
-/// Exact color tokens from `DESIGN.md`. Light mode only — no dark mode.
+import 'repairit_tokens.dart';
+
+/// Convenience static aliases backed by [RepairItTokens.light] so every
+/// palette value originates from a single source of truth.
 abstract final class AppColors {
-  /// App scaffold background.
-  static const Color canvas = Color(0xFFF6F4EF);
-
-  /// Flat surface for cards, bottom bar, bottom sheets, and input fills.
+  static const Color canvas = Color(0xFFF6F4EE);
   static const Color surface = Color(0xFFFFFFFF);
+  static const Color navBar = Color(0xFFFAF9F5);
+  static const Color surfaceRecessed = Color(0xFFECE8DF);
+  static const Color surfacePressed = Color(0xFFE3DED3);
 
-  /// 1px container border and internal hairline row divider.
-  static const Color divider = Color(0xFFE5E2DC);
+  static const Color divider = Color(0x16161614);
+  static const Color borderInteractive = Color(0x33161614);
 
-  /// 1px border for text inputs, unselected chips, and secondary buttons.
-  static const Color borderInteractive = Color(0xFFCFCBC2);
+  static const Color inkPrimary = Color(0xFF161614);
+  static const Color inkSecondary = Color(0xFF57554E);
+  static const Color inkMuted = Color(0xFF7D7A71);
 
-  /// Primary headings, body text, icons, and mono values.
-  static const Color inkPrimary = Color(0xFF141413);
-
-  /// Secondary descriptions, labels, and metadata.
-  static const Color inkSecondary = Color(0xFF5C5A54);
-
-  /// Hints, timestamps, inactive nav icons, and empty-state icons.
-  static const Color inkMuted = Color(0xFF6E6B63);
-
-  /// Single brand accent (primary CTA, active tab, active selector state).
   static const Color accent = Color(0xFF14532D);
+  static const Color accentPressed = Color(0xFF0F3F22);
+  static const Color accentInk = Color(0xFFFAF9F5);
+  static const Color positive = Color(0xFF14532D);
+  static const Color positiveTint = Color(0xFFE6F2EB);
 
-  /// Foreground ink displayed on [accent] surfaces.
-  static const Color accentInk = Color(0xFFFFFFFF);
+  static const Color instrumentSurface = Color(0xFF15201A);
+  static const Color instrumentWell = Color(0xFF1E2D24);
+  static const Color instrumentInkPrimary = Color(0xFFF6F4EE);
+  static const Color instrumentInkMuted = Color(0xFFA9B8AE);
+  static const Color instrumentBorder = Color(0xFF24362C);
 
-  /// Positive semantic status (`Safe`, `Fixed DIY`, verified key).
-  static const Color positive = Color(0xFF15803D);
+  static const Color caution = Color(0xFF9A5B13);
+  static const Color cautionTint = Color(0xFFFAF1E4);
 
-  /// Subtle tint surface for positive badges and banners.
-  static const Color positiveTint = Color(0xFFEDF7F0);
-
-  /// Caution semantic status (`Caution`, unverified AI suggestion, offline).
-  static const Color caution = Color(0xFFB45309);
-
-  /// Subtle tint surface for caution badges and unverified AI fallback boxes.
-  static const Color cautionTint = Color(0xFFFDF4E7);
-
-  /// Danger semantic status (`Danger`, Hard Safety Stop, API errors).
   static const Color negative = Color(0xFFB91C1C);
+  static const Color negativeTint = Color(0xFFFDF2F2);
+  static const Color negativeBorder = Color(0xFFF5C6C6);
 
-  /// Subtle tint surface for Hard Safety Stop gate and error banners.
-  static const Color negativeTint = Color(0xFFFCEEEE);
+  /// Reference to canonical [RepairItTokens.light].
+  static const RepairItTokens tokens = RepairItTokens.light;
 }

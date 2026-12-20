@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
-import '../theme/app_spacing.dart';
+import '../theme/repairit_tokens.dart';
 
-/// Displays a saved `48x48` repair thumbnail, falling back safely to a muted
-/// icon when [path] is null or the file no longer exists on disk.
+/// Displays a saved `48x48` repair thumbnail framed in a concentric `10px`
+/// recessed stone well, falling back safely to a muted Lucide icon when [path]
+/// is null or no longer on disk.
 class ThumbnailBox extends StatelessWidget {
   /// Creates a thumbnail preview box.
   const ThumbnailBox({
@@ -20,6 +20,7 @@ class ThumbnailBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
     final cleanPath = path?.trim();
     var fileExists = false;
     File? file;
@@ -39,9 +40,9 @@ class ThumbnailBox extends StatelessWidget {
       width: 48,
       height: 48,
       decoration: BoxDecoration(
-        color: AppColors.canvas,
-        borderRadius: BorderRadius.circular(AppRadii.control),
-        border: Border.all(color: AppColors.divider),
+        color: t.surfaceRecessed,
+        borderRadius: BorderRadius.circular(t.radiusControl),
+        border: Border.all(color: t.hairline, width: 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: fileExists && file != null
@@ -60,11 +61,12 @@ class _FallbackIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    final t = context.tokens;
+    return Center(
       child: Icon(
         AppIcons.imageOff,
         size: AppIcons.size,
-        color: AppColors.inkMuted,
+        color: t.inkMuted,
       ),
     );
   }

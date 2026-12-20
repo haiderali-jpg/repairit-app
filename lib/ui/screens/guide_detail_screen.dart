@@ -4,16 +4,21 @@ import 'package:provider/provider.dart';
 
 import '../../engine/engine.dart';
 import '../../state/repair_provider.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../theme/repairit_tokens.dart';
 import '../widgets/countdown_timer_box.dart';
+import '../widgets/filter_pill.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/repairit_toast.dart';
+import '../widgets/sheet_drag_handle.dart';
 import '../widgets/status_badge.dart';
+import '../widgets/tactile_pressable.dart';
 
-/// Full guide detail screen with PKR range strip, tools, checklist with
-/// selection haptics, inline wait timer, Copy summary, bookmark, and log sheet.
+/// Precision technician-sheet Guide Detail screen with a thin `3px` emerald
+/// progress rail, tabular metadata strip, tactile step checklist, recessed
+/// Instrument Timer Well, and thumb-friendly bottom-anchored action bar.
 class GuideDetailScreen extends StatefulWidget {
   /// Creates a guide detail screen.
   const GuideDetailScreen({
@@ -38,16 +43,33 @@ class GuideDetailScreen extends StatefulWidget {
 
 class _GuideDetailScreenState extends State<GuideDetailScreen> {
   static const CostSafetyEvaluator _evaluator = CostSafetyEvaluator();
+  static const Set<String> _mains220VCategories = <String>{
+    'Cooling & AC',
+    'Electrical & UPS',
+    'Fans & Lighting',
+    'Kitchen & Geyser',
+    'Washing Machines',
+    'Dispensers & Stabilizers',
+  };
+
   late final Set<int> _tickedSteps;
 
   @override
   void initState() {
     super.initState();
-    _tickedSteps = Set<int>.from(widget.existingEntry?.tickedSteps ?? const <int>[]);
+    _tickedSteps = Set<int>.from(
+      widget.existingEntry?.tickedSteps ?? const <int>[],
+    );
+  }
+
+  double get _completionRatio {
+    final total = widget.guide.repairSteps.length;
+    if (total <= 0) return 0.0;
+    return (_tickedSteps.length / total).clamp(0.0, 1.0);
   }
 
   void _toggleStep(int stepNumber) {
-    HapticFeedback.selectionClick();
+    HapticFeedback.lightImpact();
     setState(() {
       if (_tickedSteps.contains(stepNumber)) {
         _tickedSteps.remove(stepNumber);
@@ -58,6 +80,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
   }
 
   Future<void> _copySummary() async {
+    await HapticFeedback.lightImpact();
     final completed = widget.guide.repairSteps
         .where((s) => _tickedSteps.contains(s.stepNumber))
         .map((s) => 'Step ${s.stepNumber}: ${s.title}')
@@ -70,12 +93,17 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
     );
     await Clipboard.setData(ClipboardData(text: summary));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Summary copied to clipboard.')),
+    showRepairItToast(
+      context,
+      'Summary copied to clipboard.',
+      icon: AppIcons.copy,
     );
   }
 
   Future<void> _openSaveLogSheet() async {
+    await HapticFeedback.lightImpact();
+    if (!mounted) return;
+
     final repair = context.read<RepairProvider>();
     final notesController = TextEditingController(
       text: widget.existingEntry?.notes ?? '',
@@ -89,98 +117,85 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (modalContext, setSheetState) {
+            final t = modalContext.tokens;
             final text = modalContext.appText;
             final bottomInset = MediaQuery.of(modalContext).viewInsets.bottom;
 
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.lg + bottomInset,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      widget.existingEntry != null
-                          ? 'Update repair log'
-                          : 'Save to repair log',
-                      style: text.screenTitle,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text('Status', style: text.labelBold),
-                    const SizedBox(height: AppSpacing.sm),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.sm,
-                      children: RepairLogStatus.values.map((status) {
-                        final active = selectedStatus == status;
-                        return InkWell(
-                          borderRadius:
-                              BorderRadius.circular(AppRadii.control),
-                          onTap: () =>
-                              setSheetState(() => selectedStatus = status),
-                          child: Container(
-                            constraints: const BoxConstraints(
-                              minHeight: AppSpacing.minTapTarget,
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.sm,
-                            ),
-                            decoration: BoxDecoration(
-                              color: active
-                                  ? AppColors.accent
-                                  : AppColors.surface,
-                              borderRadius:
-                                  BorderRadius.circular(AppRadii.control),
-                              border: Border.all(
-                                color: active
-                                    ? AppColors.accent
-                                    : AppColors.borderInteractive,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Text(
-                                  status.label,
-                                  style: active
-                                      ? text.bodyCompactBold.copyWith(
-                                          color: AppColors.accentInk,
-                                        )
-                                      : text.bodyCompact.copyWith(
-                                          color: AppColors.inkPrimary,
-                                        ),
-                                ),
-                              ],
-                            ),
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  0,
+                  AppSpacing.lg,
+                  AppSpacing.lg + bottomInset,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const SheetDragHandle(),
+                      Text(
+                        widget.existingEntry != null
+                            ? 'Update repair log'
+                            : 'Log repair outcome',
+                        style: text.screenTitle,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text('OUTCOME STATUS', style: text.eyebrow),
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: RepairLogStatus.values.map((status) {
+                          return FilterPill(
+                            label: status.label,
+                            selected: selectedStatus == status,
+                            onTap: () =>
+                                setSheetState(() => selectedStatus = status),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text('FIELD NOTES', style: text.eyebrow),
+                      const SizedBox(height: AppSpacing.sm),
+                      TextField(
+                        controller: notesController,
+                        minLines: 2,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          hintText: 'Optional note (part bought, tech quote)',
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      TactilePressable(
+                        borderRadius: BorderRadius.circular(t.radiusButton),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: () {
+                              HapticFeedback.lightImpact();
+                              Navigator.of(modalContext).pop(true);
+                            },
+                            child: const Text('Save entry'),
                           ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    TextField(
-                      controller: notesController,
-                      minLines: 2,
-                      maxLines: 3,
-                      decoration: const InputDecoration(
-                        hintText: 'Optional note (part bought, tech quote)',
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () =>
-                            Navigator.of(modalContext).pop(true),
-                        child: const Text('Save entry'),
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.of(modalContext).pop(false);
+                            _copySummary();
+                          },
+                          icon: const Icon(AppIcons.copy, size: 18),
+                          label: const Text('Copy summary'),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
@@ -210,8 +225,10 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
       await repair.saveOrUpdateLogEntry(entry);
       await HapticFeedback.mediumImpact();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Saved as "${selectedStatus.label}".')),
+      showRepairItToast(
+        context,
+        'Saved as "${selectedStatus.label}".',
+        icon: AppIcons.check,
       );
     }
   }
@@ -219,9 +236,13 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final repair = context.watch<RepairProvider>();
+    final t = context.tokens;
     final text = context.appText;
     final cost = _evaluator.evaluateGuideCost(widget.guide);
     final bookmarked = repair.isBookmarked(widget.guide.id);
+    final totalSteps = widget.guide.repairSteps.length;
+    final showVoltage = _mains220VCategories.contains(widget.guide.category);
+    final progressDuration = AppTheme.motionDuration(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -242,11 +263,14 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
               minHeight: AppSpacing.minTapTarget,
             ),
             tooltip: bookmarked ? 'Remove bookmark' : 'Bookmark guide',
-            onPressed: () => repair.toggleBookmark(widget.guide.id),
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              repair.toggleBookmark(widget.guide.id);
+            },
             icon: Icon(
               bookmarked ? AppIcons.bookmarkActive : AppIcons.bookmark,
               size: AppIcons.size,
-              color: bookmarked ? AppColors.accent : AppColors.inkPrimary,
+              color: bookmarked ? t.accent : t.inkPrimary,
             ),
           ),
           IconButton(
@@ -260,225 +284,432 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+      body: Column(
         children: <Widget>[
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: <Widget>[
-              StatusBadge.skill(widget.guide.skillTag),
-              StatusBadge.safety(widget.guide.safetyLevel),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return Container(
+                height: 3,
+                width: double.infinity,
+                color: t.hairline,
+                alignment: Alignment.centerLeft,
+                child: AnimatedContainer(
+                  duration: progressDuration,
+                  curve: Curves.easeOutCubic,
+                  height: 3,
+                  width: constraints.maxWidth * _completionRatio,
+                  color: t.accent,
+                ),
+              );
+            },
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(widget.guide.title, style: text.screenTitle),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            '${widget.guide.category} - ${widget.guide.estimatedMinutes} min',
-            style: text.label,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          LedgerCard(
-            child: Row(
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.xl,
+              ),
               children: <Widget>[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        widget.guide.category.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.eyebrow,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      '${_tickedSteps.length}/$totalSteps STEPS',
+                      style: text.eyebrow.copyWith(
+                        color: _tickedSteps.length == totalSteps &&
+                                totalSteps > 0
+                            ? t.accent
+                            : t.inkSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(widget.guide.title, style: text.screenTitle),
+                const SizedBox(height: AppSpacing.md),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: t.surfaceRecessed,
+                    borderRadius: BorderRadius.circular(t.radiusButton),
+                    border: Border.all(color: t.hairline, width: 1),
+                  ),
+                  child: Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
-                      Text('DIY range', style: text.label),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(cost.diyRangeLabel, style: text.monoDataBold),
+                      StatusBadge.skill(widget.guide.skillTag),
+                      StatusBadge.safety(widget.guide.safetyLevel),
+                      StatusBadge.spec(
+                        '${widget.guide.estimatedMinutes} min',
+                        icon: AppIcons.clock,
+                      ),
+                      StatusBadge.spec(
+                        '${widget.guide.toolsNeeded.length} ${widget.guide.toolsNeeded.length == 1 ? 'tool' : 'tools'}',
+                        icon: AppIcons.diagnose,
+                      ),
+                      if (showVoltage) StatusBadge.spec('220V', icon: AppIcons.electrical),
                     ],
                   ),
                 ),
-                Container(
-                  width: 1,
-                  height: 36,
-                  color: AppColors.divider,
-                ),
-                const SizedBox(width: AppSpacing.lg),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: AppSpacing.md),
+                LedgerCard(
+                  elevated: true,
+                  child: Row(
                     children: <Widget>[
-                      Text('Technician range', style: text.label),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(cost.techRangeLabel, style: text.monoDataBold),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text('DIY RANGE', style: text.eyebrow),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(cost.diyRangeLabel, style: text.monoDataBold),
+                          ],
+                        ),
+                      ),
+                      Container(width: 1, height: 36, color: t.hairline),
+                      const SizedBox(width: AppSpacing.lg),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text('TECHNICIAN RANGE', style: text.eyebrow),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(cost.techRangeLabel, style: text.monoDataBold),
+                          ],
+                        ),
+                      ),
                     ],
+                  ),
+                ),
+                if (widget.guide.safetyWarning.trim().isNotEmpty) ...<Widget>[
+                  const SizedBox(height: AppSpacing.md),
+                  LedgerCard(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    borderRadius: t.radiusButton,
+                    color: widget.guide.safetyLevel == SafetyLevel.danger
+                        ? t.dangerWash
+                        : t.cautionWash,
+                    borderColor: widget.guide.safetyLevel == SafetyLevel.danger
+                        ? t.dangerBorder
+                        : t.cautionBorder,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Icon(
+                            widget.guide.safetyLevel == SafetyLevel.danger
+                                ? AppIcons.shieldAlert
+                                : AppIcons.danger,
+                            size: 18,
+                            color:
+                                widget.guide.safetyLevel == SafetyLevel.danger
+                                    ? t.danger
+                                    : t.caution,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            widget.guide.safetyWarning,
+                            style: text.bodyCompact
+                                .copyWith(color: t.inkPrimary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (widget.guide.toolsNeeded.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: AppSpacing.xl),
+                  Text('TOOLS NEEDED', style: text.eyebrow),
+                  const SizedBox(height: AppSpacing.sm),
+                  LedgerCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: List<Widget>.generate(
+                        widget.guide.toolsNeeded.length,
+                        (index) {
+                          final tool = widget.guide.toolsNeeded[index];
+                          return Padding(
+                            padding: EdgeInsets.only(
+                              top: index == 0 ? 0 : 6,
+                              bottom:
+                                  index == widget.guide.toolsNeeded.length - 1
+                                      ? 0
+                                      : 6,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 7),
+                                  child: Container(
+                                    width: 5,
+                                    height: 5,
+                                    decoration: BoxDecoration(
+                                      color: t.inkMuted,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Text(
+                                    tool,
+                                    style: text.bodyCompact
+                                        .copyWith(color: t.inkPrimary),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        'Repair steps',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.sectionHeading,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: t.surfaceRecessed,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${_tickedSteps.length}/$totalSteps',
+                        style: text.monoCaptionBold.copyWith(
+                          color: t.inkSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                LedgerCard(
+                  padding: EdgeInsets.zero,
+                  elevated: true,
+                  child: Column(
+                    children: List<Widget>.generate(
+                      widget.guide.repairSteps.length,
+                      (index) {
+                        final step = widget.guide.repairSteps[index];
+                        final checked = _tickedSteps.contains(step.stepNumber);
+
+                        return Column(
+                          children: <Widget>[
+                            if (index > 0) const Divider(height: 1),
+                            _RepairStepRow(
+                              step: step,
+                              checked: checked,
+                              onToggle: () => _toggleStep(step.stepNumber),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          if (widget.guide.safetyWarning.trim().isNotEmpty) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            LedgerCard(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              color: widget.guide.safetyLevel == SafetyLevel.danger
-                  ? AppColors.negativeTint
-                  : AppColors.cautionTint,
-              borderColor: widget.guide.safetyLevel == SafetyLevel.danger
-                  ? AppColors.negative
-                  : AppColors.caution,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Icon(
-                    AppIcons.danger,
-                    size: AppIcons.size,
-                    color: widget.guide.safetyLevel == SafetyLevel.danger
-                        ? AppColors.negative
-                        : AppColors.caution,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      widget.guide.safetyWarning,
-                      style: text.bodyCompact
-                          .copyWith(color: AppColors.inkPrimary),
+        ],
+      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: t.navBar,
+          border: Border(top: BorderSide(color: t.hairline, width: 1)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: TactilePressable(
+                    borderRadius: BorderRadius.circular(t.radiusButton),
+                    child: FilledButton(
+                      onPressed: _openSaveLogSheet,
+                      child: Text(
+                        widget.existingEntry != null
+                            ? 'Update repair log'
+                            : 'Save to repair log',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ],
-          if (widget.guide.toolsNeeded.isNotEmpty) ...<Widget>[
-            const SizedBox(height: AppSpacing.xl),
-            Text('Tools needed', style: text.sectionHeading),
-            const SizedBox(height: AppSpacing.sm),
-            LedgerCard(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: widget.guide.toolsNeeded
-                    .map(
-                      (tool) => Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.xs,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                TactilePressable(
+                  onTap: _copySummary,
+                  borderRadius: BorderRadius.circular(t.radiusButton),
+                  child: Tooltip(
+                    message: 'Copy summary',
+                    child: Container(
+                      width: AppSpacing.buttonHeight,
+                      height: AppSpacing.buttonHeight,
+                      decoration: BoxDecoration(
+                        color: t.surface,
+                        borderRadius: BorderRadius.circular(t.radiusButton),
+                        border: Border.all(
+                          color: t.borderInteractive,
+                          width: 1,
                         ),
-                        child: Text('- $tool', style: text.bodyCompact),
                       ),
-                    )
-                    .toList(),
-              ),
+                      child: Center(
+                        child: Icon(
+                          AppIcons.copy,
+                          size: AppIcons.size,
+                          color: t.inkPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-          const SizedBox(height: AppSpacing.xl),
-          Text('Repair steps', style: text.sectionHeading),
-          const SizedBox(height: AppSpacing.sm),
-          LedgerCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: List<Widget>.generate(
-                widget.guide.repairSteps.length,
-                (index) {
-                  final step = widget.guide.repairSteps[index];
-                  final checked = _tickedSteps.contains(step.stepNumber);
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-                  return Column(
-                    children: <Widget>[
-                      if (index > 0) const Divider(height: 1),
-                      InkWell(
-                        onTap: () => _toggleStep(step.stepNumber),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Container(
-                                    width: 24,
-                                    height: 24,
-                                    decoration: BoxDecoration(
-                                      color: checked
-                                          ? AppColors.accent
-                                          : AppColors.surface,
-                                      borderRadius: BorderRadius.circular(
-                                        AppRadii.control,
-                                      ),
-                                      border: Border.all(
-                                        color: checked
-                                            ? AppColors.accent
-                                            : AppColors.borderInteractive,
-                                      ),
-                                    ),
-                                    child: checked
-                                        ? const Icon(
-                                            AppIcons.check,
-                                            size: AppIcons.size,
-                                            color: AppColors.accentInk,
-                                          )
-                                        : null,
-                                  ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Text(
-                                          '${step.stepNumber}. ${step.title}',
-                                          style: text.sectionHeading.copyWith(
-                                            color: checked
-                                                ? AppColors.inkMuted
-                                                : AppColors.inkPrimary,
-                                          ),
-                                        ),
-                                        const SizedBox(height: AppSpacing.xs),
-                                        Text(
-                                          step.instruction,
-                                          style: text.bodyCompact.copyWith(
-                                            color: checked
-                                                ? AppColors.inkMuted
-                                                : AppColors.inkSecondary,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (step.hasTimer)
-                                CountdownTimerBox(
-                                  totalSeconds: step.timerSeconds!,
-                                  label: 'Wait timer (${step.stepNumber})',
-                                ),
-                            ],
+class _RepairStepRow extends StatelessWidget {
+  const _RepairStepRow({
+    required this.step,
+    required this.checked,
+    required this.onToggle,
+  });
+
+  final RepairStep step;
+  final bool checked;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final text = context.appText;
+    final duration = AppTheme.motionDuration(
+      context,
+      const Duration(milliseconds: 140),
+    );
+
+    return TactilePressable(
+      onTap: onToggle,
+      borderRadius: BorderRadius.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                AnimatedContainer(
+                  duration: duration,
+                  curve: Curves.easeOutCubic,
+                  width: 26,
+                  height: 26,
+                  margin: const EdgeInsets.only(top: 1),
+                  decoration: BoxDecoration(
+                    color: checked ? t.accent : t.surface,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: checked ? t.accent : t.borderInteractive,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: checked
+                      ? Center(
+                          child: Icon(
+                            AppIcons.check,
+                            size: 16,
+                            color: t.onAccent,
                           ),
+                        )
+                      : Center(
+                          child: Text(
+                            step.stepNumber.toString().padLeft(2, '0'),
+                            style: text.monoCaptionBold.copyWith(
+                              fontSize: 10,
+                              color: t.inkMuted,
+                            ),
+                          ),
+                        ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        '${step.stepNumber}. ${step.title}',
+                        style: text.cardTitle.copyWith(
+                          color: checked ? t.inkMuted : t.inkPrimary,
+                          decoration: checked
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                          decorationColor: t.inkMuted,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        step.instruction,
+                        style: text.body.copyWith(
+                          color: checked ? t.inkMuted : t.inkSecondary,
                         ),
                       ),
                     ],
-                  );
-                },
+                  ),
+                ),
+              ],
+            ),
+            if (step.hasTimer)
+              CountdownTimerBox(
+                totalSeconds: step.timerSeconds!,
+                label: 'Wait timer · Step ${step.stepNumber}',
               ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: _openSaveLogSheet,
-              child: Text(
-                widget.existingEntry != null
-                    ? 'Update repair log'
-                    : 'Save to repair log',
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: _copySummary,
-              icon: const Icon(AppIcons.copy, size: AppIcons.size),
-              label: const Text('Copy summary'),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
+          ],
+        ),
       ),
     );
   }

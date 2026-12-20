@@ -1,62 +1,68 @@
-import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
-/// Centralized `flutter_lucide` icon registry for RepairIt.
+/// Uniform 1.5px stroke (`LucideIcons300`) icon registry for RepairIt.
 ///
-/// This is the ONLY file importing `package:flutter_lucide` so any future
-/// icon rename only requires editing one place. Zero sparkle/AI-magic icons.
+/// Centralized so every tab, card, button, and empty state shares a single
+/// optical weight with zero Material/Lucide icon mixing.
 abstract final class AppIcons {
-  /// Uniform icon size enforced across the entire UI.
+  /// Standard UI icon size.
   static const double size = 20.0;
 
+  /// Compact icon size for inline chips and metadata strips.
+  static const double sizeCompact = 16.0;
+
   // Navigation tabs
-  static const IconData diagnose = LucideIcons.wrench;
-  static const IconData codes = LucideIcons.hash;
-  static const IconData log = LucideIcons.clipboard_list;
-  static const IconData settings = LucideIcons.sliders_horizontal;
+  static const IconData diagnose = LucideIcons300.wrench;
+  static const IconData codes = LucideIcons300.hash;
+  static const IconData log = LucideIcons300.clipboardList;
+  static const IconData settings = LucideIcons300.slidersHorizontal;
 
   // Common actions
-  static const IconData camera = LucideIcons.camera;
-  static const IconData gallery = LucideIcons.image;
-  static const IconData imageOff = LucideIcons.image_off;
-  static const IconData search = LucideIcons.search;
-  static const IconData close = LucideIcons.x;
-  static const IconData back = LucideIcons.arrow_left;
-  static const IconData chevronRight = LucideIcons.chevron_right;
-  static const IconData check = LucideIcons.check;
-  static const IconData copy = LucideIcons.copy;
-  static const IconData delete = Icons.delete_outline;
-  static const IconData bookmark = LucideIcons.bookmark;
-  static const IconData bookmarkActive = LucideIcons.bookmark_check;
-  static const IconData phone = LucideIcons.phone;
-  static const IconData eye = LucideIcons.eye;
-  static const IconData eyeOff = LucideIcons.eye_off;
-  static const IconData fileText = LucideIcons.file_text;
-  static const IconData database = LucideIcons.database;
-  static const IconData refresh = LucideIcons.rotate_ccw;
-  static const IconData play = LucideIcons.play;
-  static const IconData pause = LucideIcons.pause;
-  static const IconData clock = LucideIcons.clock;
+  static const IconData camera = LucideIcons300.camera;
+  static const IconData gallery = LucideIcons300.image;
+  static const IconData imageOff = LucideIcons300.imageOff;
+  static const IconData search = LucideIcons300.search;
+  static const IconData close = LucideIcons300.x;
+  static const IconData back = LucideIcons300.arrowLeft;
+  static const IconData chevronRight = LucideIcons300.chevronRight;
+  static const IconData chevronDown = LucideIcons300.chevronDown;
+  static const IconData check = LucideIcons300.check;
+  static const IconData copy = LucideIcons300.copy;
+  static const IconData delete = LucideIcons300.trash2;
+  static const IconData bookmark = LucideIcons300.bookmark;
+  static const IconData bookmarkActive = LucideIcons300.bookmarkCheck;
+  static const IconData bookOpen = LucideIcons300.bookOpen;
+  static const IconData phone = LucideIcons300.phoneCall;
+  static const IconData eye = LucideIcons300.eye;
+  static const IconData eyeOff = LucideIcons300.eyeOff;
+  static const IconData fileText = LucideIcons300.fileText;
+  static const IconData database = LucideIcons300.database;
+  static const IconData refresh = LucideIcons300.rotateCcw;
+  static const IconData play = LucideIcons300.play;
+  static const IconData pause = LucideIcons300.pause;
+  static const IconData timer = LucideIcons300.timer;
+  static const IconData clock = LucideIcons300.clock;
 
   // Status & safety
-  static const IconData danger = Icons.warning_amber_rounded;
-  static const IconData info = LucideIcons.info;
-  static const IconData shieldCheck = LucideIcons.shield_check;
-  static const IconData wifiOff = LucideIcons.wifi_off;
-  static const IconData key = LucideIcons.key_round;
+  static const IconData danger = LucideIcons300.triangleAlert;
+  static const IconData shieldAlert = LucideIcons300.shieldAlert;
+  static const IconData shieldCheck = LucideIcons300.shieldCheck;
+  static const IconData info = LucideIcons300.info;
+  static const IconData wifiOff = LucideIcons300.wifiOff;
+  static const IconData key = LucideIcons300.keyRound;
 
   // Categories (8)
-  static const IconData cooling = LucideIcons.snowflake;
-  static const IconData electrical = LucideIcons.zap;
-  static const IconData internet = LucideIcons.router;
-  static const IconData plumbing = LucideIcons.droplets;
-  static const IconData fans = LucideIcons.fan;
-  static const IconData kitchen = LucideIcons.flame;
-  static const IconData washing = Icons.local_laundry_service_outlined;
-  static const IconData stabilizer = Icons.tune;
+  static const IconData cooling = LucideIcons300.thermometer;
+  static const IconData electrical = LucideIcons300.zap;
+  static const IconData internet = LucideIcons300.router;
+  static const IconData plumbing = LucideIcons300.droplets;
+  static const IconData fans = LucideIcons300.wind;
+  static const IconData kitchen = LucideIcons300.flame;
+  static const IconData washing = LucideIcons300.washingMachine;
+  static const IconData stabilizer = LucideIcons300.gauge;
 
-  /// Returns the matching utilitarian `20px` icon for a bundled category.
+  /// Returns the matching 1.5px stroke icon for a bundled appliance category.
   static IconData forCategory(String category) {
     switch (category) {
       case 'Cooling & AC':

@@ -1,157 +1,300 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
+import 'repairit_tokens.dart';
 
-/// Daylight-first flat Material 3 light theme implementing `DESIGN.md`.
+/// Field-instrument Material 3 light theme wiring [RepairItTokens] with zero
+/// Material purple surface tints or cold gray defaults.
 ///
-/// Strictly avoids `ThemeData.cardTheme` / `dialogTheme` to remain compatible
-/// across Flutter 3.22 through 3.29+ without type conflicts.
+/// Avoids `ThemeData.cardTheme` / `dialogTheme` to remain compatible across
+/// Flutter 3.22 through 3.35+ without `CardTheme` vs `CardThemeData` conflicts.
 abstract final class AppTheme {
-  /// Duration for subtle opacity/content fades (`<= 200ms`).
+  /// Standard finite micro-transition duration (`180ms`).
   static const Duration fadeDuration = Duration(milliseconds: 180);
 
-  /// Returns the effective fade duration respecting `disableAnimations`.
-  static Duration motionDuration(BuildContext context) {
-    return MediaQuery.of(context).disableAnimations
-        ? Duration.zero
-        : fadeDuration;
+  /// Fast press/toggle micro-interaction duration (`90ms`).
+  static const Duration pressDuration = Duration(milliseconds: 90);
+
+  /// Edge-to-edge Android system bar style blending seamlessly with `#F6F4EE`.
+  static const SystemUiOverlayStyle systemUiOverlayStyle = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+    systemNavigationBarColor: Color(0xFFFAF9F5),
+    systemNavigationBarIconBrightness: Brightness.dark,
+    systemNavigationBarDividerColor: Color(0x16161614),
+  );
+
+  /// Returns the effective finite motion duration respecting `disableAnimations`.
+  static Duration motionDuration(
+    BuildContext context, [
+    Duration base = fadeDuration,
+  ]) {
+    return MediaQuery.of(context).disableAnimations ? Duration.zero : base;
   }
 
-  /// Builds the RepairIt light [ThemeData].
+  /// Shared fast scale-and-fade route transition (`170ms` forward / `140ms`
+  /// reverse, `Curves.easeOutCubic`, `scale: 0.97 -> 1.0`).
+  static PageRoute<T> route<T>(WidgetBuilder builder) {
+    return PageRouteBuilder<T>(
+      transitionDuration: const Duration(milliseconds: 170),
+      reverseTransitionDuration: const Duration(milliseconds: 140),
+      pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        if (MediaQuery.of(context).disableAnimations) {
+          return child;
+        }
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeOutCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.97, end: 1.0).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
+  /// Builds the RepairIt light [ThemeData] with [RepairItTokens.light].
   static ThemeData light({bool useGoogleFonts = true}) {
+    const t = RepairItTokens.light;
     final typography = AppTypography(useGoogleFonts: useGoogleFonts);
 
-    const colorScheme = ColorScheme.light(
-      primary: AppColors.accent,
-      onPrimary: AppColors.accentInk,
-      secondary: AppColors.inkPrimary,
-      onSecondary: AppColors.surface,
-      error: AppColors.negative,
-      onError: AppColors.accentInk,
-      surface: AppColors.surface,
-      onSurface: AppColors.inkPrimary,
-      outline: AppColors.borderInteractive,
-      outlineVariant: AppColors.divider,
+    final colorScheme = ColorScheme.light(
+      primary: t.accent,
+      onPrimary: t.onAccent,
+      primaryContainer: t.accentWash,
+      onPrimaryContainer: t.accent,
+      secondary: t.inkPrimary,
+      onSecondary: t.surface,
+      secondaryContainer: t.surfaceRecessed,
+      onSecondaryContainer: t.inkPrimary,
+      error: t.danger,
+      onError: t.onAccent,
+      errorContainer: t.dangerWash,
+      onErrorContainer: t.danger,
+      surface: t.surface,
+      onSurface: t.inkPrimary,
+      surfaceContainerLowest: t.surface,
+      surfaceContainerLow: t.navBar,
+      surfaceContainer: t.canvas,
+      surfaceContainerHigh: t.surfaceRecessed,
+      surfaceContainerHighest: t.surfacePressed,
+      onSurfaceVariant: t.inkSecondary,
+      outline: t.borderInteractive,
+      outlineVariant: t.hairline,
+      surfaceTint: Colors.transparent,
     );
 
-    final controlBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadii.control),
-      borderSide: const BorderSide(color: AppColors.borderInteractive),
+    final inputBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(t.radiusButton),
+      borderSide: BorderSide(color: t.hairline, width: 1),
     );
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.canvas,
-      canvasColor: AppColors.canvas,
-      dividerColor: AppColors.divider,
+      extensions: const <ThemeExtension<dynamic>>[RepairItTokens.light],
+      scaffoldBackgroundColor: t.canvas,
+      canvasColor: t.canvas,
+      dividerColor: t.hairline,
+      splashColor: t.inkPrimary.withValues(alpha: 0.05),
+      highlightColor: t.inkPrimary.withValues(alpha: 0.04),
       textTheme: typography.textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.inkPrimary,
+        backgroundColor: t.canvas,
+        foregroundColor: t.inkPrimary,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         shadowColor: Colors.transparent,
         centerTitle: false,
-        titleTextStyle: typography.screenTitle,
-        shape: const Border(
-          bottom: BorderSide(color: AppColors.divider),
+        systemOverlayStyle: systemUiOverlayStyle,
+        titleTextStyle: typography.sectionHeading.copyWith(
+          fontSize: 18,
+          color: t.inkPrimary,
+        ),
+        shape: Border(
+          bottom: BorderSide(color: t.hairline, width: 1),
         ),
       ),
-      dividerTheme: const DividerThemeData(
-        color: AppColors.divider,
+      dividerTheme: DividerThemeData(
+        color: t.hairline,
         thickness: 1,
         space: 1,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surface,
+        fillColor: t.surfaceRecessed,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.md,
         ),
-        hintStyle: typography.bodyCompact.copyWith(color: AppColors.inkMuted),
+        hintStyle: typography.bodyCompact.copyWith(color: t.inkMuted),
         labelStyle: typography.bodyCompact,
-        border: controlBorder,
-        enabledBorder: controlBorder,
+        border: inputBorder,
+        enabledBorder: inputBorder,
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.control),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+          borderRadius: BorderRadius.circular(t.radiusButton),
+          borderSide: BorderSide(color: t.accent, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.control),
-          borderSide: const BorderSide(color: AppColors.negative),
+          borderRadius: BorderRadius.circular(t.radiusButton),
+          borderSide: BorderSide(color: t.danger, width: 1),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.control),
-          borderSide: const BorderSide(color: AppColors.negative, width: 1.5),
+          borderRadius: BorderRadius.circular(t.radiusButton),
+          borderSide: BorderSide(color: t.danger, width: 1.5),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: AppColors.accentInk,
-          elevation: 0,
-          shadowColor: Colors.transparent,
-          minimumSize: const Size(AppSpacing.minTapTarget, AppSpacing.buttonHeight),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith<Color>((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return t.surfacePressed;
+            }
+            if (states.contains(WidgetState.pressed)) {
+              return t.accentPressed;
+            }
+            return t.accent;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith<Color>((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return t.inkMuted;
+            }
+            return t.onAccent;
+          }),
+          overlayColor: WidgetStatePropertyAll<Color>(
+            t.onAccent.withValues(alpha: 0.08),
           ),
-          textStyle: typography.sectionHeading.copyWith(color: AppColors.accentInk),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.container),
+          elevation: const WidgetStatePropertyAll<double>(0),
+          shadowColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
+          minimumSize: const WidgetStatePropertyAll<Size>(
+            Size(AppSpacing.minTapTarget, AppSpacing.buttonHeight),
+          ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+          ),
+          textStyle: WidgetStatePropertyAll<TextStyle>(
+            typography.cardTitle.copyWith(color: t.onAccent),
+          ),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(t.radiusButton),
+            ),
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.inkPrimary,
-          elevation: 0,
-          shadowColor: Colors.transparent,
-          side: const BorderSide(color: AppColors.borderInteractive),
-          minimumSize: const Size(AppSpacing.minTapTarget, AppSpacing.buttonHeight),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith<Color>((states) {
+            if (states.contains(WidgetState.pressed)) {
+              return t.surfacePressed;
+            }
+            return t.surface;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith<Color>((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return t.inkMuted;
+            }
+            return t.inkPrimary;
+          }),
+          overlayColor: WidgetStatePropertyAll<Color>(
+            t.inkPrimary.withValues(alpha: 0.04),
           ),
-          textStyle: typography.bodyCompactBold,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.container),
+          side: WidgetStatePropertyAll<BorderSide>(
+            BorderSide(color: t.borderInteractive, width: 1),
+          ),
+          elevation: const WidgetStatePropertyAll<double>(0),
+          shadowColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
+          minimumSize: const WidgetStatePropertyAll<Size>(
+            Size(AppSpacing.minTapTarget, AppSpacing.buttonHeight),
+          ),
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+          ),
+          textStyle: WidgetStatePropertyAll<TextStyle>(
+            typography.bodyCompactBold.copyWith(color: t.inkPrimary),
+          ),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(t.radiusButton),
+            ),
           ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.accent,
-          minimumSize: const Size(AppSpacing.minTapTarget, AppSpacing.minTapTarget),
+          foregroundColor: t.accent,
+          minimumSize: const Size(
+            AppSpacing.minTapTarget,
+            AppSpacing.minTapTarget,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
           textStyle: typography.bodyCompactBold,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.control),
+            borderRadius: BorderRadius.circular(t.radiusControl),
           ),
         ),
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
+          if (states.contains(WidgetState.selected)) return t.onAccent;
+          return t.surface;
+        }),
+        trackColor: WidgetStateProperty.resolveWith<Color>((states) {
+          if (states.contains(WidgetState.selected)) return t.accent;
+          return t.surfaceRecessed;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith<Color>((states) {
+          if (states.contains(WidgetState.selected)) return Colors.transparent;
+          return t.borderInteractive;
+        }),
+        trackOutlineWidth: const WidgetStatePropertyAll<double>(1),
+      ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.inkPrimary,
-        contentTextStyle:
-            typography.bodyCompact.copyWith(color: AppColors.surface),
-        actionTextColor: AppColors.positiveTint,
+        backgroundColor: t.inkPrimary,
+        contentTextStyle: typography.bodyCompact.copyWith(
+          color: t.canvas,
+          fontWeight: FontWeight.w500,
+        ),
+        actionTextColor: t.accentWash,
         behavior: SnackBarBehavior.floating,
         elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.control),
+          borderRadius: BorderRadius.circular(t.radiusButton),
+          side: BorderSide(color: t.surface.withValues(alpha: 0.08), width: 1),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.surface,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: t.surface,
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        modalElevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadii.container),
+            top: Radius.circular(t.radiusSheet),
           ),
         ),
       ),
@@ -171,7 +314,7 @@ class AppTextScope extends InheritedWidget {
   /// Active typography instance matching [AppTheme.light].
   final AppTypography typography;
 
-  /// Reads the nearest [AppTypography], falling back to bundled fonts.
+  /// Reads the nearest [AppTypography], falling back to test-safe styles.
   static AppTypography of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppTextScope>();
     return scope?.typography ?? const AppTypography(useGoogleFonts: false);
@@ -185,6 +328,6 @@ class AppTextScope extends InheritedWidget {
 
 /// Helper extension so widgets read [AppTypography] concisely.
 extension AppTypographyContext on BuildContext {
-  /// Active [AppTypography] scale from `DESIGN.md`.
+  /// Active [AppTypography] scale.
   AppTypography get appText => AppTextScope.of(this);
 }

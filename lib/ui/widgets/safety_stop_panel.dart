@@ -3,16 +3,19 @@ import 'package:flutter/services.dart';
 
 import '../../engine/engine.dart';
 import '../../services/services.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../theme/repairit_tokens.dart';
 import 'ledger_card.dart';
+import 'repairit_toast.dart';
+import 'tactile_pressable.dart';
 
-/// Hard red Safety Stop gate rendered whenever a `danger` hazard is detected.
+/// Unmistakable crimson Hard Safety Stop gate rendered whenever a `danger`
+/// hazard is detected.
 ///
 /// Triggers [HapticFeedback.heavyImpact] on display, hides DIY steps in parent
-/// screens, and provides tap-to-call buttons for Rescue `1122` and Gas `1199`
+/// screens, and exposes tap-to-call buttons for Rescue `1122` and Gas `1199`
 /// (SNGPL / SSGC 24/7) with automatic clipboard fallback.
 class SafetyStopPanel extends StatefulWidget {
   /// Creates a Hard Safety Stop panel.
@@ -48,100 +51,140 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
   }
 
   Future<void> _call(String number) async {
+    await HapticFeedback.heavyImpact();
     final result = await widget.emergencyCallService.callNumber(number);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(result.message)),
-    );
+    showRepairItToast(context, result.message, icon: AppIcons.phone);
   }
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
     final text = context.appText;
 
     return LedgerCard(
-      color: AppColors.negativeTint,
-      borderColor: AppColors.negative,
+      color: t.dangerWash,
+      borderColor: t.dangerBorder,
+      elevated: true,
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              const Padding(
-                padding: EdgeInsets.only(top: AppSpacing.xs),
-                child: Icon(
-                  AppIcons.danger,
-                  size: AppIcons.size,
-                  color: AppColors.negative,
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: t.danger,
+                  borderRadius: BorderRadius.circular(t.radiusControl),
+                ),
+                child: Center(
+                  child: Icon(
+                    AppIcons.shieldAlert,
+                    size: AppIcons.size,
+                    color: t.onAccent,
+                  ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Text(
-                  'Stop — safety hazard detected',
-                  style: text.screenTitle.copyWith(color: AppColors.negative),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'HARD SAFETY STOP',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.eyebrow.copyWith(color: t.danger),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Stop — safety hazard detected',
+                      style: text.sectionHeading.copyWith(color: t.danger),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
+          Divider(height: 1, color: t.dangerBorder),
+          const SizedBox(height: AppSpacing.md),
           Text(
             widget.reason,
-            style: text.body.copyWith(color: AppColors.inkPrimary),
+            style: text.body.copyWith(
+              color: t.inkPrimary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           if (widget.warningText != null &&
               widget.warningText!.trim().isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.sm),
             Text(
               widget.warningText!.trim(),
-              style: text.bodyCompact.copyWith(color: AppColors.inkPrimary),
+              style: text.bodyCompact.copyWith(color: t.inkPrimary),
             ),
           ],
           const SizedBox(height: AppSpacing.sm),
           Text(
             'Do not attempt DIY repairs. Switch off the main breaker or gas valve only if safe to reach.',
-            style: text.bodyCompact.copyWith(color: AppColors.negative),
+            style: text.bodyCompact.copyWith(
+              color: t.danger,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: () => _call(SafetyConstants.rescueEmergencyNumber),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.negative,
-                foregroundColor: AppColors.accentInk,
-              ),
-              icon: const Icon(AppIcons.phone, size: AppIcons.size),
-              label: const Text(
-                'Call Rescue ${SafetyConstants.rescueEmergencyNumber}',
-                overflow: TextOverflow.ellipsis,
+          TactilePressable(
+            borderRadius: BorderRadius.circular(t.radiusButton),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => _call(SafetyConstants.rescueEmergencyNumber),
+                style: FilledButton.styleFrom(
+                  backgroundColor: t.danger,
+                  foregroundColor: t.onAccent,
+                ),
+                icon: const Icon(AppIcons.phone, size: AppIcons.size),
+                label: const Text(
+                  'Call Rescue ${SafetyConstants.rescueEmergencyNumber}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => _call(SafetyConstants.gasEmergencyNumber),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.surface,
-                foregroundColor: AppColors.negative,
-                side: const BorderSide(color: AppColors.negative),
-              ),
-              icon: const Icon(AppIcons.phone, size: AppIcons.size),
-              label: const Text(
-                'Call Gas ${SafetyConstants.gasEmergencyNumber} (SNGPL / SSGC)',
-                overflow: TextOverflow.ellipsis,
+          TactilePressable(
+            borderRadius: BorderRadius.circular(t.radiusButton),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _call(SafetyConstants.gasEmergencyNumber),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: t.surface,
+                  foregroundColor: t.danger,
+                  side: BorderSide(color: t.dangerBorder, width: 1),
+                ),
+                icon: const Icon(AppIcons.phone, size: AppIcons.size),
+                label: const Text(
+                  'Call Gas ${SafetyConstants.gasEmergencyNumber} (SNGPL / SSGC)',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ),
           if (widget.onCopySummary != null) ...<Widget>[
             const SizedBox(height: AppSpacing.sm),
             TextButton.icon(
-              onPressed: widget.onCopySummary,
-              style: TextButton.styleFrom(foregroundColor: AppColors.negative),
-              icon: const Icon(AppIcons.copy, size: AppIcons.size),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                widget.onCopySummary!();
+              },
+              style: TextButton.styleFrom(foregroundColor: t.danger),
+              icon: const Icon(AppIcons.copy, size: 18),
               label: const Text('Copy summary'),
             ),
           ],

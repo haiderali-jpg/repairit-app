@@ -1,20 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../engine/engine.dart';
 import '../../state/repair_provider.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../theme/repairit_tokens.dart';
 import '../widgets/empty_state_card.dart';
+import '../widgets/filter_pill.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/repairit_toast.dart';
 import '../widgets/status_badge.dart';
+import '../widgets/tactile_pressable.dart';
 import '../widgets/thumbnail_box.dart';
 import 'diagnostic_tree_screen.dart';
 import 'guide_detail_screen.dart';
 
-/// Repair history ledger tab displaying PKR saved, bookmarks, and Undo deletes.
+/// Maintenance ledger tab displaying estimated PKR saved, bookmarks, and
+/// chronological repair history cards with Undo delete.
 class LogTab extends StatelessWidget {
   /// Creates the Log tab.
   const LogTab({
@@ -27,8 +34,8 @@ class LogTab extends StatelessWidget {
 
   void _openBookmark(BuildContext context, RepairGuide guide) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DiagnosticTreeScreen(guide: guide),
+      AppTheme.route<void>(
+        (_) => DiagnosticTreeScreen(guide: guide),
       ),
     );
   }
@@ -41,8 +48,8 @@ class LogTab extends StatelessWidget {
     final guide = repair.guideById(entry.guideId);
     if (guide == null) return;
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => GuideDetailScreen(
+      AppTheme.route<void>(
+        (_) => GuideDetailScreen(
           guide: guide,
           existingEntry: entry,
         ),
@@ -55,21 +62,19 @@ class LogTab extends StatelessWidget {
     RepairProvider repair,
     RepairLogEntry entry,
   ) async {
+    await HapticFeedback.lightImpact();
     final removed = await repair.deleteLogEntryForUndo(entry.id);
     if (removed == null || !context.mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    final controller = messenger.showSnackBar(
-      SnackBar(
-        content: Text('Removed "${removed.guideTitle}".'),
-        duration: const Duration(seconds: 4),
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () {
-            repair.undoLastDelete();
-          },
-        ),
+    final controller = showRepairItToast(
+      context,
+      'Removed "${removed.guideTitle}".',
+      duration: const Duration(seconds: 4),
+      action: SnackBarAction(
+        label: 'Undo',
+        onPressed: () {
+          unawaited(repair.undoLastDelete());
+        },
       ),
     );
 
@@ -82,246 +87,359 @@ class LogTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final repair = context.watch<RepairProvider>();
+    final t = context.tokens;
     final text = context.appText;
     final savings = repair.savingsSummary;
     final bookmarks = repair.bookmarkedGuides;
     final entries = repair.filteredLogEntries;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Repair log'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: <Widget>[
-          LedgerCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'Estimated PKR saved',
-                  style: text.labelBold.copyWith(
-                    color: AppColors.inkSecondary,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          children: <Widget>[
+            Text(
+              'MAINTENANCE LEDGER',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.eyebrow,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text('Repair log', style: text.screenDisplay),
+            const SizedBox(height: AppSpacing.lg),
+            LedgerCard(
+              elevated: true,
+              grain: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Estimated PKR saved',
+                    style: text.labelBold.copyWith(color: t.inkSecondary),
                   ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    CostSafetyEvaluator.formatPkr(savings.totalSavedPkr),
+                    style: text.metricDisplay.copyWith(
+                      color: savings.totalSavedPkr > 0
+                          ? t.accent
+                          : t.inkPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.md,
+                    ),
+                    decoration: BoxDecoration(
+                      color: t.surfaceRecessed,
+                      borderRadius: BorderRadius.circular(t.radiusControl),
+                      border: Border.all(color: t.hairline, width: 1),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: _LedgerMetric(
+                            label: 'Fixed DIY',
+                            count: savings.fixedDiyCount,
+                            color: t.accent,
+                          ),
+                        ),
+                        Container(width: 1, height: 32, color: t.hairline),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: _LedgerMetric(
+                            label: 'Called tech',
+                            count: savings.calledTechCount,
+                            color: t.caution,
+                          ),
+                        ),
+                        Container(width: 1, height: 32, color: t.hairline),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: _LedgerMetric(
+                            label: 'In progress',
+                            count: savings.inProgressCount,
+                            color: t.inkSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text('Bookmarks', style: text.sectionHeading),
                 ),
-                const SizedBox(height: AppSpacing.xs),
                 Text(
-                  CostSafetyEvaluator.formatPkr(savings.totalSavedPkr),
-                  style: text.metricDisplay,
+                  '${bookmarks.length}',
+                  style: text.monoCaptionBold.copyWith(color: t.inkMuted),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                const Divider(height: 1),
-                const SizedBox(height: AppSpacing.md),
-                Row(
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (bookmarks.isEmpty)
+              LedgerCard(
+                recessed: true,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Row(
                   children: <Widget>[
-                    Expanded(
-                      child: _LedgerCount(
-                        label: 'Fixed DIY',
-                        count: savings.fixedDiyCount,
-                        color: AppColors.positive,
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: t.surface,
+                        borderRadius: BorderRadius.circular(t.radiusControl),
+                        border: Border.all(color: t.hairline, width: 1),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          AppIcons.bookmark,
+                          size: 18,
+                          color: t.inkMuted,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: AppSpacing.md),
                     Expanded(
-                      child: _LedgerCount(
-                        label: 'Called tech',
-                        count: savings.calledTechCount,
-                        color: AppColors.caution,
-                      ),
-                    ),
-                    Expanded(
-                      child: _LedgerCount(
-                        label: 'In progress',
-                        count: savings.inProgressCount,
-                        color: AppColors.inkSecondary,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text('No bookmarked guides', style: text.bodyCompactBold),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Pin a manual from its top bar for instant offline recall.',
+                            style: text.label,
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Text('Bookmarks', style: text.sectionHeading),
-          const SizedBox(height: AppSpacing.sm),
-          if (bookmarks.isEmpty)
-            EmptyStateCard(
-              icon: AppIcons.bookmark,
-              title: 'No bookmarked guides',
-              message: 'Save any repair guide from its top bar for quick access.',
-              actionLabel: 'Browse guides',
-              onAction: onBrowseGuides,
-            )
-          else
-            LedgerCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: List<Widget>.generate(bookmarks.length, (index) {
-                  final guide = bookmarks[index];
-                  return Column(
-                    children: <Widget>[
-                      if (index > 0) const Divider(height: 1),
-                      InkWell(
-                        onTap: () => _openBookmark(context, guide),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: Row(
-                            children: <Widget>[
-                              const Icon(
-                                AppIcons.bookmarkActive,
-                                size: AppIcons.size,
-                                color: AppColors.accent,
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              Expanded(
-                                child: Text(
-                                  guide.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.bodyCompactBold,
+              )
+            else
+              LedgerCard(
+                padding: EdgeInsets.zero,
+                elevated: true,
+                child: Column(
+                  children: List<Widget>.generate(bookmarks.length, (index) {
+                    final guide = bookmarks[index];
+                    return Column(
+                      children: <Widget>[
+                        if (index > 0) const Divider(height: 1),
+                        TactilePressable(
+                          onTap: () => _openBookmark(context, guide),
+                          borderRadius: BorderRadius.zero,
+                          haptic: TactileHaptic.selection,
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            child: Row(
+                              children: <Widget>[
+                                Icon(
+                                  AppIcons.bookmarkActive,
+                                  size: AppIcons.size,
+                                  color: t.accent,
                                 ),
-                              ),
-                              const Icon(
-                                AppIcons.chevronRight,
-                                size: AppIcons.size,
-                                color: AppColors.inkMuted,
-                              ),
-                            ],
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Text(
+                                    guide.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.bodyCompactBold,
+                                  ),
+                                ),
+                                Icon(
+                                  AppIcons.chevronRight,
+                                  size: 18,
+                                  color: t.inkMuted,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                }),
-              ),
-            ),
-          const SizedBox(height: AppSpacing.xl),
-          Text('Repair history', style: text.sectionHeading),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: <Widget>[
-              _LogFilterChip(
-                label: 'All',
-                selected: repair.logStatusFilter == null,
-                onTap: () => repair.setLogStatusFilter(null),
-              ),
-              for (final status in RepairLogStatus.values)
-                _LogFilterChip(
-                  label: status.label,
-                  selected: repair.logStatusFilter == status,
-                  onTap: () => repair.setLogStatusFilter(
-                    repair.logStatusFilter == status ? null : status,
-                  ),
+                      ],
+                    );
+                  }),
                 ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (entries.isEmpty)
-            EmptyStateCard(
-              icon: AppIcons.log,
-              title: repair.logEntries.isEmpty
-                  ? 'No repairs logged yet'
-                  : 'No entries for this status',
-              message: repair.logEntries.isEmpty
-                  ? 'Complete or save a guide checklist to track fixes and estimated PKR saved.'
-                  : 'Choose another status filter to view saved repairs.',
-              actionLabel:
-                  repair.logEntries.isEmpty ? 'Browse guides' : 'Show all',
-              onAction: repair.logEntries.isEmpty
-                  ? onBrowseGuides
-                  : () => repair.setLogStatusFilter(null),
-            )
-          else
-            LedgerCard(
-              padding: EdgeInsets.zero,
-              child: Column(
+              ),
+            const SizedBox(height: AppSpacing.xl),
+            Text('Repair history', style: text.sectionHeading),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[
+                FilterPill(
+                  label: 'All',
+                  selected: repair.logStatusFilter == null,
+                  onTap: () => repair.setLogStatusFilter(null),
+                ),
+                for (final status in RepairLogStatus.values)
+                  FilterPill(
+                    label: status.label,
+                    selected: repair.logStatusFilter == status,
+                    onTap: () => repair.setLogStatusFilter(
+                      repair.logStatusFilter == status ? null : status,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (entries.isEmpty)
+              EmptyStateCard(
+                icon: AppIcons.log,
+                title: repair.logEntries.isEmpty
+                    ? 'No repairs logged yet'
+                    : 'No entries for this status',
+                message: repair.logEntries.isEmpty
+                    ? 'Save a completed checklist or technician quote to build your household repair ledger.'
+                    : 'Switch the filter above to inspect other logged repairs.',
+                actionLabel:
+                    repair.logEntries.isEmpty ? 'Browse guides' : 'Show all',
+                primaryAction: repair.logEntries.isEmpty,
+                onAction: repair.logEntries.isEmpty
+                    ? onBrowseGuides
+                    : () => repair.setLogStatusFilter(null),
+              )
+            else
+              Column(
                 children: List<Widget>.generate(entries.length, (index) {
                   final entry = entries[index];
                   final guide = repair.guideById(entry.guideId);
                   final totalSteps = guide?.repairSteps.length ?? 0;
 
-                  return Column(
-                    children: <Widget>[
-                      if (index > 0) const Divider(height: 1),
-                      InkWell(
-                        onTap: () => _openLogEntry(context, repair, entry),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              ThumbnailBox(path: entry.thumbnailPath),
-                              const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      entry.guideTitle,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.bodyCompactBold,
-                                    ),
-                                    const SizedBox(height: AppSpacing.xs),
-                                    Wrap(
-                                      spacing: AppSpacing.sm,
-                                      runSpacing: AppSpacing.xs,
-                                      crossAxisAlignment:
-                                          WrapCrossAlignment.center,
-                                      children: <Widget>[
-                                        StatusBadge.logStatus(entry.status),
-                                        if (totalSteps > 0)
-                                          Text(
-                                            '${entry.tickedSteps.length}/$totalSteps steps',
-                                            style: text.monoCaption,
-                                          ),
-                                      ],
-                                    ),
-                                    if (entry.notes.trim().isNotEmpty) ...<Widget>[
-                                      const SizedBox(height: AppSpacing.xs),
-                                      Text(
-                                        entry.notes,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: text.label,
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                constraints: const BoxConstraints(
-                                  minWidth: AppSpacing.minTapTarget,
-                                  minHeight: AppSpacing.minTapTarget,
-                                ),
-                                tooltip: 'Delete entry',
-                                onPressed: () =>
-                                    _deleteWithUndo(context, repair, entry),
-                                icon: const Icon(
-                                  AppIcons.delete,
-                                  size: AppIcons.size,
-                                  color: AppColors.inkMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      bottom: index == entries.length - 1 ? 0 : AppSpacing.md,
+                    ),
+                    child: _LedgerEntryCard(
+                      entry: entry,
+                      totalSteps: totalSteps,
+                      onTap: () => _openLogEntry(context, repair, entry),
+                      onDelete: () => _deleteWithUndo(context, repair, entry),
+                    ),
                   );
                 }),
               ),
-            ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _LedgerCount extends StatelessWidget {
-  const _LedgerCount({
+class _LedgerEntryCard extends StatelessWidget {
+  const _LedgerEntryCard({
+    required this.entry,
+    required this.totalSteps,
+    required this.onTap,
+    required this.onDelete,
+  });
+
+  final RepairLogEntry entry;
+  final int totalSteps;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+
+  String _formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    return '$day/$month/${date.year}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final text = context.appText;
+
+    return LedgerCard(
+      padding: EdgeInsets.zero,
+      elevated: true,
+      child: TactilePressable(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(t.radiusCard),
+        haptic: TactileHaptic.selection,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              ThumbnailBox(path: entry.thumbnailPath),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      entry.guideTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.cardTitle,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
+                        StatusBadge.logStatus(entry.status),
+                        if (totalSteps > 0)
+                          StatusBadge.spec(
+                            '${entry.tickedSteps.length}/$totalSteps steps',
+                          ),
+                        Text(
+                          _formatDate(entry.savedAt),
+                          style: text.monoCaption.copyWith(color: t.inkMuted),
+                        ),
+                      ],
+                    ),
+                    if (entry.notes.trim().isNotEmpty) ...<Widget>[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        entry.notes,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyCompact,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              IconButton(
+                constraints: const BoxConstraints(
+                  minWidth: AppSpacing.minTapTarget,
+                  minHeight: AppSpacing.minTapTarget,
+                ),
+                tooltip: 'Delete entry',
+                onPressed: onDelete,
+                icon: Icon(
+                  AppIcons.delete,
+                  size: 18,
+                  color: t.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LedgerMetric extends StatelessWidget {
+  const _LedgerMetric({
     required this.label,
     required this.count,
     required this.color,
@@ -340,8 +458,9 @@ class _LedgerCount extends StatelessWidget {
       children: <Widget>[
         Text(
           '$count',
-          style: text.monoDataBold.copyWith(color: color),
+          style: text.monoDataBold.copyWith(fontSize: 16, color: color),
         ),
+        const SizedBox(height: 2),
         Text(
           label,
           maxLines: 1,
@@ -349,55 +468,6 @@ class _LedgerCount extends StatelessWidget {
           style: text.label,
         ),
       ],
-    );
-  }
-}
-
-class _LogFilterChip extends StatelessWidget {
-  const _LogFilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = context.appText;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadii.control),
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: AppSpacing.minTapTarget),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.accent : AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadii.control),
-          border: Border.all(
-            color: selected ? AppColors.accent : AppColors.borderInteractive,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: selected
-                  ? text.bodyCompactBold.copyWith(color: AppColors.accentInk)
-                  : text.bodyCompact.copyWith(color: AppColors.inkPrimary),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

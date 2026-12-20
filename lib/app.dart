@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'services/services.dart';
@@ -8,10 +9,10 @@ import 'ui/screens/home_shell.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/theme/app_typography.dart';
 
-/// Root Material 3 light-only application widget for RepairIt.
+/// Root Material 3 daylight field-instrument application widget for RepairIt.
 ///
-/// Accepts optional injected providers/services and [useGoogleFonts] for
-/// reliable offline widget testing before static `.ttf` files are installed.
+/// Accepts injected providers/services and [useGoogleFonts] for deterministic
+/// offline widget tests.
 class RepairItApp extends StatelessWidget {
   /// Creates the RepairIt app widget.
   const RepairItApp({
@@ -56,12 +57,15 @@ class RepairItApp extends StatelessWidget {
       ],
       child: AppTextScope(
         typography: typography,
-        child: MaterialApp(
-          title: 'RepairIt',
-          debugShowCheckedModeBanner: false,
-          themeMode: ThemeMode.light,
-          theme: AppTheme.light(useGoogleFonts: useGoogleFonts),
-          home: const HomeShell(),
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.systemUiOverlayStyle,
+          child: MaterialApp(
+            title: 'RepairIt',
+            debugShowCheckedModeBanner: false,
+            themeMode: ThemeMode.light,
+            theme: AppTheme.light(useGoogleFonts: useGoogleFonts),
+            home: const HomeShell(),
+          ),
         ),
       ),
     );

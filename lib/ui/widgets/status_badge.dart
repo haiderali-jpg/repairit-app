@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../engine/engine.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../theme/repairit_tokens.dart';
 
-/// Compact `6px`-radius badge used for safety levels, skill tags, log statuses,
-/// and monospaced appliance error codes.
+/// Compact concentric badge used for safety levels, difficulty tags, log
+/// statuses, voltage indicators, and monospaced appliance error codes.
 class StatusBadge extends StatelessWidget {
   /// Creates a custom status badge.
   const StatusBadge({
@@ -16,97 +16,113 @@ class StatusBadge extends StatelessWidget {
     required this.foregroundColor,
     this.borderColor,
     this.useMono = false,
+    this.icon,
   });
 
-  /// Badge for [SafetyLevel] (`Safe`, `Caution`, `Danger`).
+  /// Semantic badge for [SafetyLevel] (`Safe`, `Caution`, `Danger`).
   factory StatusBadge.safety(SafetyLevel level, {Key? key}) {
+    const t = RepairItTokens.light;
     switch (level) {
       case SafetyLevel.safe:
         return StatusBadge(
           key: key,
           label: level.label,
-          backgroundColor: AppColors.positiveTint,
-          foregroundColor: AppColors.positive,
+          backgroundColor: t.accentWash,
+          foregroundColor: t.accent,
         );
       case SafetyLevel.caution:
         return StatusBadge(
           key: key,
           label: level.label,
-          backgroundColor: AppColors.cautionTint,
-          foregroundColor: AppColors.caution,
+          backgroundColor: t.cautionWash,
+          foregroundColor: t.caution,
         );
       case SafetyLevel.danger:
         return StatusBadge(
           key: key,
           label: level.label,
-          backgroundColor: AppColors.negativeTint,
-          foregroundColor: AppColors.negative,
+          backgroundColor: t.dangerWash,
+          foregroundColor: t.danger,
+          borderColor: t.dangerBorder,
         );
     }
   }
 
-  /// Neutral badge for [SkillTag].
+  /// Warm stone badge for [SkillTag].
   factory StatusBadge.skill(SkillTag tag, {Key? key}) {
+    const t = RepairItTokens.light;
     return StatusBadge(
       key: key,
       label: tag.label,
-      backgroundColor: AppColors.canvas,
-      foregroundColor: AppColors.inkSecondary,
-      borderColor: AppColors.divider,
+      backgroundColor: t.surfaceRecessed,
+      foregroundColor: t.inkSecondary,
     );
   }
 
-  /// Badge for [RepairLogStatus].
+  /// Semantic badge for [RepairLogStatus].
   factory StatusBadge.logStatus(RepairLogStatus status, {Key? key}) {
+    const t = RepairItTokens.light;
     switch (status) {
       case RepairLogStatus.fixedDiy:
         return StatusBadge(
           key: key,
           label: status.label,
-          backgroundColor: AppColors.positiveTint,
-          foregroundColor: AppColors.positive,
+          backgroundColor: t.accentWash,
+          foregroundColor: t.accent,
         );
       case RepairLogStatus.calledTech:
         return StatusBadge(
           key: key,
           label: status.label,
-          backgroundColor: AppColors.cautionTint,
-          foregroundColor: AppColors.caution,
+          backgroundColor: t.cautionWash,
+          foregroundColor: t.caution,
         );
       case RepairLogStatus.inProgress:
         return StatusBadge(
           key: key,
           label: status.label,
-          backgroundColor: AppColors.canvas,
-          foregroundColor: AppColors.inkSecondary,
-          borderColor: AppColors.divider,
+          backgroundColor: t.surfaceRecessed,
+          foregroundColor: t.inkSecondary,
         );
     }
   }
 
   /// Monospaced error code badge (for example, `E6`, `RED LOS`).
   factory StatusBadge.code(String code, {SafetyLevel? severity, Key? key}) {
+    const t = RepairItTokens.light;
     final isDanger = severity == SafetyLevel.danger;
     return StatusBadge(
       key: key,
       label: code,
       useMono: true,
-      backgroundColor:
-          isDanger ? AppColors.negativeTint : AppColors.canvas,
-      foregroundColor:
-          isDanger ? AppColors.negative : AppColors.inkPrimary,
-      borderColor: isDanger ? AppColors.negative : AppColors.divider,
+      backgroundColor: isDanger ? t.dangerWash : t.surfaceRecessed,
+      foregroundColor: isDanger ? t.danger : t.inkPrimary,
+      borderColor: isDanger ? t.dangerBorder : t.hairline,
     );
   }
 
   /// Caution label badge (for example, `"Unverified AI suggestion"`).
   factory StatusBadge.caution(String label, {Key? key}) {
+    const t = RepairItTokens.light;
     return StatusBadge(
       key: key,
       label: label,
-      backgroundColor: AppColors.cautionTint,
-      foregroundColor: AppColors.caution,
-      borderColor: AppColors.caution,
+      backgroundColor: t.cautionWash,
+      foregroundColor: t.caution,
+      borderColor: t.cautionBorder,
+    );
+  }
+
+  /// Monospaced technical telemetry chip (e.g., `220V`, `15 min`).
+  factory StatusBadge.spec(String label, {IconData? icon, Key? key}) {
+    const t = RepairItTokens.light;
+    return StatusBadge(
+      key: key,
+      label: label,
+      useMono: true,
+      icon: icon,
+      backgroundColor: t.surfaceRecessed,
+      foregroundColor: t.inkSecondary,
     );
   }
 
@@ -116,7 +132,7 @@ class StatusBadge extends StatelessWidget {
   /// Background fill color.
   final Color backgroundColor;
 
-  /// Text foreground color.
+  /// Text and icon foreground color.
   final Color foregroundColor;
 
   /// Optional 1px border color.
@@ -124,6 +140,9 @@ class StatusBadge extends StatelessWidget {
 
   /// Uses `IBM Plex Mono` tabular figures when true.
   final bool useMono;
+
+  /// Optional leading 1.5px icon.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -138,14 +157,27 @@ class StatusBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppRadii.control),
-        border: borderColor != null ? Border.all(color: borderColor!) : null,
+        borderRadius: BorderRadius.circular(8),
+        border: borderColor != null
+            ? Border.all(color: borderColor!, width: 1)
+            : null,
       ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: textStyle,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (icon != null) ...<Widget>[
+            Icon(icon, size: 13, color: foregroundColor),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textStyle,
+            ),
+          ),
+        ],
       ),
     );
   }

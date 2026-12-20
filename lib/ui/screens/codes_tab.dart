@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../engine/engine.dart';
 import '../../state/repair_provider.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../theme/repairit_tokens.dart';
 import '../widgets/empty_state_card.dart';
+import '../widgets/filter_pill.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/status_badge.dart';
+import '../widgets/tactile_pressable.dart';
 import 'diagnostic_tree_screen.dart';
 
-/// Instant offline brand and normalized error-code lookup tab.
+/// Instant offline brand and normalized error-code directory tab.
 class CodesTab extends StatefulWidget {
   /// Creates the Codes tab.
   const CodesTab({super.key});
@@ -41,6 +44,7 @@ class _CodesTabState extends State<CodesTab> {
   }
 
   void _clearFilters() {
+    HapticFeedback.selectionClick();
     _queryController.clear();
     setState(() {
       _query = '';
@@ -52,8 +56,8 @@ class _CodesTabState extends State<CodesTab> {
     final guide = repair.guideById(code.linkedGuideId);
     if (guide == null) return;
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DiagnosticTreeScreen(
+      AppTheme.route<void>(
+        (_) => DiagnosticTreeScreen(
           guide: guide,
           errorCodeLabel: '${code.brand} ${code.code}',
         ),
@@ -64,6 +68,7 @@ class _CodesTabState extends State<CodesTab> {
   @override
   Widget build(BuildContext context) {
     final repair = context.watch<RepairProvider>();
+    final t = context.tokens;
     final text = context.appText;
 
     final brands = <String>[
@@ -78,188 +83,204 @@ class _CodesTabState extends State<CodesTab> {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Error codes'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: <Widget>[
-          TextField(
-            controller: _queryController,
-            onChanged: (value) => setState(() => _query = value),
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: 'Enter code or LED (e.g., e-06, E01, RED LOS)',
-              prefixIcon: const Icon(
-                AppIcons.search,
-                size: AppIcons.size,
-                color: AppColors.inkMuted,
-              ),
-              suffixIcon: _query.isNotEmpty
-                  ? IconButton(
-                      constraints: const BoxConstraints(
-                        minWidth: AppSpacing.minTapTarget,
-                        minHeight: AppSpacing.minTapTarget,
-                      ),
-                      tooltip: 'Clear code search',
-                      onPressed: () {
-                        _queryController.clear();
-                        setState(() => _query = '');
-                      },
-                      icon: const Icon(
-                        AppIcons.close,
-                        size: AppIcons.size,
-                        color: AppColors.inkMuted,
-                      ),
-                    )
-                  : null,
-            ),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xl,
           ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: brands.map((brand) {
-              final selected = _selectedBrand == brand;
-              return InkWell(
-                borderRadius: BorderRadius.circular(AppRadii.control),
-                onTap: () => setState(() => _selectedBrand = brand),
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minHeight: AppSpacing.minTapTarget,
-                  ),
+          children: <Widget>[
+            Text(
+              'OFFLINE CODE INDEX · ${repair.errorCodes.length} ENTRIES',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.eyebrow,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text('Error codes', style: text.screenDisplay),
+            const SizedBox(height: AppSpacing.lg),
+            TextField(
+              controller: _queryController,
+              onChanged: (value) => setState(() => _query = value),
+              textInputAction: TextInputAction.search,
+              style: text.monoData.copyWith(color: t.inkPrimary),
+              decoration: InputDecoration(
+                hintText: 'Enter code or LED (e.g., e-06, E01, RED LOS)',
+                prefixIcon: Icon(
+                  AppIcons.search,
+                  size: AppIcons.size,
+                  color: t.inkMuted,
+                ),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        constraints: const BoxConstraints(
+                          minWidth: AppSpacing.minTapTarget,
+                          minHeight: AppSpacing.minTapTarget,
+                        ),
+                        tooltip: 'Clear code search',
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          _queryController.clear();
+                          setState(() => _query = '');
+                        },
+                        icon: Icon(
+                          AppIcons.close,
+                          size: AppIcons.size,
+                          color: t.inkMuted,
+                        ),
+                      )
+                    : null,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'BRAND FILTER',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.eyebrow,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: brands.map((brand) {
+                return FilterPill(
+                  label: brand,
+                  selected: _selectedBrand == brand,
+                  onTap: () => setState(() => _selectedBrand = brand),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text('Matches', style: text.sectionHeading),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm,
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: selected ? AppColors.accent : AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadii.control),
-                    border: Border.all(
-                      color: selected
-                          ? AppColors.accent
-                          : AppColors.borderInteractive,
-                    ),
+                    color: t.surfaceRecessed,
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        brand,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: selected
-                            ? text.bodyCompactBold
-                                .copyWith(color: AppColors.accentInk)
-                            : text.bodyCompact
-                                .copyWith(color: AppColors.inkPrimary),
-                      ),
-                    ],
+                  child: Text(
+                    '${matches.length}',
+                    style: text.monoCaptionBold.copyWith(color: t.inkSecondary),
                   ),
                 ),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text('Matches', style: text.sectionHeading),
-              ),
-              Text('${matches.length}', style: text.monoCaptionBold),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          if (matches.isEmpty)
-            EmptyStateCard(
-              icon: AppIcons.codes,
-              title: 'No matching error codes',
-              message:
-                  'Try removing hyphens or spaces, or clear the brand filter.',
-              actionLabel: 'Clear filters',
-              onAction: _clearFilters,
-            )
-          else
-            LedgerCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: List<Widget>.generate(matches.length, (index) {
-                  final match = matches[index];
-                  final code = match.errorCode;
-
-                  return Column(
-                    children: <Widget>[
-                      if (index > 0) const Divider(height: 1),
-                      InkWell(
-                        onTap: () => _openLinkedGuide(repair, code),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Wrap(
-                                      spacing: AppSpacing.sm,
-                                      runSpacing: AppSpacing.xs,
-                                      crossAxisAlignment:
-                                          WrapCrossAlignment.center,
-                                      children: <Widget>[
-                                        StatusBadge.code(
-                                          code.code,
-                                          severity: code.severity,
-                                        ),
-                                        StatusBadge.safety(code.severity),
-                                      ],
-                                    ),
-                                    const SizedBox(height: AppSpacing.sm),
-                                    Text(
-                                      '${code.brand} - ${code.applianceType}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.labelBold.copyWith(
-                                        color: AppColors.inkSecondary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: AppSpacing.xs),
-                                    Text(
-                                      code.meaning,
-                                      style: text.body,
-                                    ),
-                                    if (code.isModelDependent) ...<Widget>[
-                                      const SizedBox(height: AppSpacing.xs),
-                                      Text(
-                                        'Typical meaning — check unit manual',
-                                        style: text.label.copyWith(
-                                          color: AppColors.caution,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              const Padding(
-                                padding: EdgeInsets.only(top: AppSpacing.xs),
-                                child: Icon(
-                                  AppIcons.chevronRight,
-                                  size: AppIcons.size,
-                                  color: AppColors.inkMuted,
-                                ),
-                              ),
-                            ],
-                          ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (matches.isEmpty)
+              EmptyStateCard(
+                icon: AppIcons.codes,
+                title: 'No matching error codes',
+                message:
+                    'Try removing hyphens or spaces, or clear the brand filter.',
+                actionLabel: 'Clear filters',
+                onAction: _clearFilters,
+              )
+            else
+              LedgerCard(
+                padding: EdgeInsets.zero,
+                elevated: true,
+                child: Column(
+                  children: List<Widget>.generate(matches.length, (index) {
+                    final code = matches[index].errorCode;
+                    return Column(
+                      children: <Widget>[
+                        if (index > 0) const Divider(height: 1),
+                        _CodeDirectoryRow(
+                          code: code,
+                          onTap: () => _openLinkedGuide(repair, code),
                         ),
+                      ],
+                    );
+                  }),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CodeDirectoryRow extends StatelessWidget {
+  const _CodeDirectoryRow({
+    required this.code,
+    required this.onTap,
+  });
+
+  final ApplianceErrorCode code;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final text = context.appText;
+
+    return TactilePressable(
+      onTap: onTap,
+      borderRadius: BorderRadius.zero,
+      haptic: TactileHaptic.selection,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      StatusBadge.code(code.code, severity: code.severity),
+                      StatusBadge.safety(code.severity),
+                      Text(
+                        '${code.brand} · ${code.applianceType}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.labelBold.copyWith(color: t.inkSecondary),
                       ),
                     ],
-                  );
-                }),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    code.meaning,
+                    style: text.body.copyWith(color: t.inkPrimary),
+                  ),
+                  if (code.isModelDependent) ...<Widget>[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Typical meaning — confirm against unit label',
+                      style: text.label.copyWith(color: t.caution),
+                    ),
+                  ],
+                ],
               ),
             ),
-          const SizedBox(height: AppSpacing.lg),
-        ],
+            const SizedBox(width: AppSpacing.sm),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Icon(
+                AppIcons.chevronRight,
+                size: 18,
+                color: t.inkMuted,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

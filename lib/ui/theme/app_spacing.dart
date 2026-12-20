@@ -1,4 +1,4 @@
-/// Strict 8px grid spacing tokens from `DESIGN.md`.
+/// Strict 4px/8px Gestalt spacing scale.
 abstract final class AppSpacing {
   static const double xs = 4.0;
   static const double sm = 8.0;
@@ -14,11 +14,20 @@ abstract final class AppSpacing {
   static const double buttonHeight = 48.0;
 }
 
-/// Strict 2-radius scale from `DESIGN.md` (never pill/stadium shapes).
+/// Concentric corner-radius hierarchy.
+///
+/// Outer cards (`16px`) hold inner controls/chips (`10px`) for a `6px`
+/// concentric inset delta. Standalone buttons use `12px`; modal sheets `20px`.
 abstract final class AppRadii {
-  /// Flat containers, category tiles, buttons, bottom sheets, alert cards.
-  static const double container = 12.0;
+  /// Outer elevated/grouped containers (`16px`).
+  static const double container = 16.0;
 
-  /// Text fields, filter chips, badges, thumbnail boxes.
-  static const double control = 6.0;
+  /// Standalone primary and secondary buttons (`12px`).
+  static const double button = 12.0;
+
+  /// Inner controls, filter pills, recessed timer wells, badges (`10px`).
+  static const double control = 10.0;
+
+  /// Modal bottom sheet top corners (`20px`).
+  static const double sheet = 20.0;
 }
