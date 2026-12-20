@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,14 +8,11 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
-import 'tactile_pressable.dart';
+import 'kinetic_button.dart';
 
-/// Recessed Instrument Timer Well rendered inline inside a repair step.
-///
-/// Features large tabular countdown figures, a finite `3px` progress rail,
-/// optically offset (`+1.5px` right) circular play glyph, and tactile controls
-/// with `HapticFeedback.lightImpact()` on interactions and
-/// `HapticFeedback.mediumImpact()` upon reaching `00:00`.
+/// Bold Carbon Black (`#111114`) Instrument Timer Dial with an Electric Orange
+/// (`#FF5500`) circular countdown ring driven purely by remaining seconds
+/// (zero infinite animation tickers so `tester.pumpAndSettle()` terminates).
 class CountdownTimerBox extends StatefulWidget {
   /// Creates a wait timer counting down from [totalSeconds].
   const CountdownTimerBox({
@@ -26,7 +24,7 @@ class CountdownTimerBox extends StatefulWidget {
   /// Starting countdown duration in seconds.
   final int totalSeconds;
 
-  /// Short descriptive label above the readout.
+  /// Short descriptive label above the dial.
   final String label;
 
   @override
@@ -53,7 +51,6 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
   }
 
   void _toggleStartPause() {
-    HapticFeedback.lightImpact();
     if (_isRunning) {
       _pause();
     } else {
@@ -81,7 +78,7 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
       if (_remainingSeconds <= 1) {
         timer.cancel();
         _timer = null;
-        HapticFeedback.mediumImpact();
+        unawaited(HapticFeedback.mediumImpact());
         setState(() {
           _remainingSeconds = 0;
           _isRunning = false;
@@ -104,7 +101,6 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
   }
 
   void _reset() {
-    HapticFeedback.lightImpact();
     _timer?.cancel();
     _timer = null;
     setState(() {
@@ -120,40 +116,37 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
     return '$mins:$secs';
   }
 
-  double get _elapsedFraction {
-    if (widget.totalSeconds <= 0) return 1.0;
-    final elapsed = widget.totalSeconds - _remainingSeconds;
-    return (elapsed / widget.totalSeconds).clamp(0.0, 1.0);
+  double get _remainingFraction {
+    if (widget.totalSeconds <= 0) return 0.0;
+    return (_remainingSeconds / widget.totalSeconds).clamp(0.0, 1.0);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final text = context.appText;
-    final radius = BorderRadius.circular(t.radiusControl);
+    final ringColor = _isComplete ? t.safe : t.accent;
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: _isComplete ? t.accentWash : t.surfaceRecessed,
-          borderRadius: radius,
-          border: Border.all(
-            color: _isComplete || _isRunning ? t.accentBorder : t.hairline,
-            width: 1,
-          ),
+          color: t.instrumentSurface,
+          borderRadius: BorderRadius.circular(t.radiusCard),
+          border: Border.all(color: t.instrumentBorder, width: 1.5),
+          boxShadow: t.ambientShadow,
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             Row(
               children: <Widget>[
                 Icon(
                   _isComplete ? AppIcons.check : AppIcons.timer,
-                  size: AppIcons.sizeCompact,
-                  color: _isComplete || _isRunning ? t.accent : t.inkMuted,
+                  size: 16,
+                  color: ringColor,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -164,130 +157,91 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
                     overflow: TextOverflow.ellipsis,
                     style: text.eyebrow.copyWith(
                       color:
-                          _isComplete || _isRunning ? t.accent : t.inkSecondary,
+                          _isComplete ? t.safeWash : t.instrumentInkMuted,
                     ),
+                  ),
+                ),
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _isRunning
+                        ? t.accent
+                        : _isComplete
+                            ? t.safe
+                            : t.instrumentBorder,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              _formatMmSs(_remainingSeconds),
-              style: text.metricDisplay.copyWith(
-                color: _isComplete ? t.accent : t.inkPrimary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: Container(
-                height: 3,
-                width: double.infinity,
-                color: t.hairline,
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: _isComplete ? 1.0 : _elapsedFraction,
-                  child: Container(
-                    height: 3,
-                    color: t.accent,
+            const SizedBox(height: AppSpacing.lg),
+            SizedBox(
+              width: 152,
+              height: 152,
+              child: CustomPaint(
+                painter: _TimerRingPainter(
+                  progress: _isComplete ? 1.0 : _remainingFraction,
+                  trackColor: t.instrumentBorder,
+                  progressColor: ringColor,
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        _formatMmSs(_remainingSeconds),
+                        style: text.metricDisplay.copyWith(
+                          color: _isComplete
+                              ? t.safeWash
+                              : t.instrumentInkPrimary,
+                          fontSize: 30,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _isComplete
+                            ? 'DONE'
+                            : _isRunning
+                                ? 'RUNNING'
+                                : 'READY',
+                        style: text.eyebrow.copyWith(
+                          fontSize: 10,
+                          color: _isRunning
+                              ? t.accent
+                              : t.instrumentInkMuted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
+              alignment: WrapAlignment.center,
               children: <Widget>[
-                TactilePressable(
-                  onTap: _toggleStartPause,
-                  borderRadius: radius,
-                  child: Container(
-                    constraints: const BoxConstraints(
-                      minHeight: AppSpacing.minTapTarget,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _isRunning ? t.surface : t.accent,
-                      borderRadius: radius,
-                      border: Border.all(
-                        color: _isRunning ? t.borderInteractive : t.accent,
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: _isRunning
-                                ? t.surfaceRecessed
-                                : t.onAccent.withValues(alpha: 0.16),
-                          ),
-                          child: Center(
-                            child: Transform.translate(
-                              offset: _isRunning
-                                  ? Offset.zero
-                                  : const Offset(1.5, 0),
-                              child: Icon(
-                                _isRunning ? AppIcons.pause : AppIcons.play,
-                                size: 13,
-                                color: _isRunning ? t.inkPrimary : t.onAccent,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Text(
-                          _isRunning ? 'Pause' : 'Start',
-                          style: text.bodyCompactBold.copyWith(
-                            color: _isRunning ? t.inkPrimary : t.onAccent,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                KineticButton(
+                  label: _isRunning ? 'Pause' : 'Start',
+                  icon: _isRunning ? AppIcons.pause : AppIcons.play,
+                  iconOffset:
+                      _isRunning ? Offset.zero : const Offset(1.5, 0),
+                  variant: _isRunning
+                      ? KineticButtonVariant.carbon
+                      : KineticButtonVariant.orange,
+                  fullWidth: false,
+                  compact: true,
+                  onPressed: _toggleStartPause,
                 ),
-                TactilePressable(
-                  onTap: _reset,
-                  borderRadius: radius,
-                  child: Container(
-                    constraints: const BoxConstraints(
-                      minHeight: AppSpacing.minTapTarget,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: t.surface,
-                      borderRadius: radius,
-                      border: Border.all(color: t.borderInteractive, width: 1),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Icon(
-                          AppIcons.refresh,
-                          size: 16,
-                          color: t.inkSecondary,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Reset',
-                          style: text.bodyCompactBold.copyWith(
-                            color: t.inkPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                KineticButton(
+                  label: 'Reset',
+                  icon: AppIcons.refresh,
+                  variant: KineticButtonVariant.surface,
+                  fullWidth: false,
+                  compact: true,
+                  onPressed: _reset,
                 ),
               ],
             ),
@@ -295,5 +249,73 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
         ),
       ),
     );
+  }
+}
+
+class _TimerRingPainter extends CustomPainter {
+  const _TimerRingPainter({
+    required this.progress,
+    required this.trackColor,
+    required this.progressColor,
+  });
+
+  final double progress;
+  final Color trackColor;
+  final Color progressColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.shortestSide - 14) / 2;
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 9
+      ..strokeCap = StrokeCap.round;
+
+    final progressPaint = Paint()
+      ..color = progressColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 9
+      ..strokeCap = StrokeCap.round;
+
+    // Subtle 12-tick instrument dial bezel
+    final tickPaint = Paint()
+      ..color = trackColor
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 12; i++) {
+      final angle = -math.pi / 2 + (i * math.pi * 2 / 12);
+      final outer = Offset(
+        center.dx + math.cos(angle) * (radius - 9),
+        center.dy + math.sin(angle) * (radius - 9),
+      );
+      final inner = Offset(
+        center.dx + math.cos(angle) * (radius - 13),
+        center.dy + math.sin(angle) * (radius - 13),
+      );
+      canvas.drawLine(inner, outer, tickPaint);
+    }
+
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (progress > 0) {
+      final sweep = math.pi * 2 * progress.clamp(0.0, 1.0);
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -math.pi / 2,
+        sweep,
+        false,
+        progressPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TimerRingPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.progressColor != progressColor;
   }
 }

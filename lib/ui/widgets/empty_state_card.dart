@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import 'kinetic_button.dart';
 import 'ledger_card.dart';
-import 'tactile_pressable.dart';
 
-/// Editorial left-aligned empty or no-match card with a `48px` recessed stone
-/// icon badge, calm concrete copy, and optional primary or secondary CTA.
+/// Bold high-contrast empty or no-match state featuring a `48x48` Carbon Black
+/// icon squircle with Electric Orange accent icon and mechanical CTA.
 class EmptyStateCard extends StatelessWidget {
   /// Creates an empty state card.
   const EmptyStateCard({
@@ -28,7 +27,7 @@ class EmptyStateCard extends StatelessWidget {
   /// Plain-English left-aligned explanation or next step.
   final String message;
 
-  /// Uniform 1.5px Lucide icon displayed inside the 48px recessed stone badge.
+  /// Uniform Lucide icon rendered inside the Carbon Black squircle.
   final IconData icon;
 
   /// Optional recovery button label.
@@ -37,7 +36,7 @@ class EmptyStateCard extends StatelessWidget {
   /// Optional recovery action handler.
   final VoidCallback? onAction;
 
-  /// Renders the single solid emerald primary CTA when true; otherwise hairline.
+  /// Renders Electric Orange [KineticButton] when true; otherwise surface bevel.
   final bool primaryAction;
 
   @override
@@ -46,6 +45,7 @@ class EmptyStateCard extends StatelessWidget {
     final text = context.appText;
 
     return LedgerCard(
+      elevated: true,
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,12 +54,11 @@ class EmptyStateCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: t.surfaceRecessed,
-              borderRadius: BorderRadius.circular(t.radiusButton),
-              border: Border.all(color: t.hairline, width: 1),
+              color: t.inkPrimary,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Center(
-              child: Icon(icon, size: AppIcons.size, color: t.inkSecondary),
+              child: Icon(icon, size: 22, color: t.accent),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -68,23 +67,13 @@ class EmptyStateCard extends StatelessWidget {
           Text(message, style: text.bodyCompact),
           if (actionLabel != null && onAction != null) ...<Widget>[
             const SizedBox(height: AppSpacing.lg),
-            TactilePressable(
-              borderRadius: BorderRadius.circular(t.radiusButton),
-              child: primaryAction
-                  ? FilledButton(
-                      onPressed: () {
-                        HapticFeedback.lightImpact();
-                        onAction!();
-                      },
-                      child: Text(actionLabel!),
-                    )
-                  : OutlinedButton(
-                      onPressed: () {
-                        HapticFeedback.selectionClick();
-                        onAction!();
-                      },
-                      child: Text(actionLabel!),
-                    ),
+            KineticButton(
+              label: actionLabel!,
+              onPressed: onAction,
+              variant: primaryAction
+                  ? KineticButtonVariant.orange
+                  : KineticButtonVariant.surface,
+              fullWidth: false,
             ),
           ],
         ],

@@ -5,9 +5,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_icons.dart';
 import '../theme/repairit_tokens.dart';
 
-/// Displays a saved `48x48` repair thumbnail framed in a concentric `10px`
-/// recessed stone well, falling back safely to a muted Lucide icon when [path]
-/// is null or no longer on disk.
+/// Displays a saved `48x48` repair thumbnail inside a sharp `1.5px` bordered
+/// frame, falling back safely to a muted Lucide icon when missing.
 class ThumbnailBox extends StatelessWidget {
   /// Creates a thumbnail preview box.
   const ThumbnailBox({
@@ -40,9 +39,9 @@ class ThumbnailBox extends StatelessWidget {
       width: 48,
       height: 48,
       decoration: BoxDecoration(
-        color: t.surfaceRecessed,
+        color: t.canvas,
         borderRadius: BorderRadius.circular(t.radiusControl),
-        border: Border.all(color: t.hairline, width: 1),
+        border: Border.all(color: t.hairline, width: 1.5),
       ),
       clipBehavior: Clip.antiAlias,
       child: fileExists && file != null

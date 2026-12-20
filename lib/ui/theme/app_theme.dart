@@ -5,8 +5,8 @@ import 'app_spacing.dart';
 import 'app_typography.dart';
 import 'repairit_tokens.dart';
 
-/// Field-instrument Material 3 light theme wiring [RepairItTokens] with zero
-/// Material purple surface tints or cold gray defaults.
+/// High-contrast Electric Orange, Carbon Black, and Crisp White Material 3
+/// theme wiring [RepairItTokens] with zero Material purple surface tints.
 ///
 /// Avoids `ThemeData.cardTheme` / `dialogTheme` to remain compatible across
 /// Flutter 3.22 through 3.35+ without `CardTheme` vs `CardThemeData` conflicts.
@@ -14,17 +14,17 @@ abstract final class AppTheme {
   /// Standard finite micro-transition duration (`180ms`).
   static const Duration fadeDuration = Duration(milliseconds: 180);
 
-  /// Fast press/toggle micro-interaction duration (`90ms`).
-  static const Duration pressDuration = Duration(milliseconds: 90);
+  /// Fast press/toggle micro-interaction duration (`80ms`).
+  static const Duration pressDuration = Duration(milliseconds: 80);
 
-  /// Edge-to-edge Android system bar style blending seamlessly with `#F6F4EE`.
+  /// Edge-to-edge Android system bar style synced to the `#F3F4F6` canvas.
   static const SystemUiOverlayStyle systemUiOverlayStyle = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     statusBarBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFFFAF9F5),
+    systemNavigationBarColor: Color(0xFFF3F4F6),
     systemNavigationBarIconBrightness: Brightness.dark,
-    systemNavigationBarDividerColor: Color(0x16161614),
+    systemNavigationBarDividerColor: Color(0xFFE5E7EB),
   );
 
   /// Returns the effective finite motion duration respecting `disableAnimations`.
@@ -83,7 +83,7 @@ abstract final class AppTheme {
       surface: t.surface,
       onSurface: t.inkPrimary,
       surfaceContainerLowest: t.surface,
-      surfaceContainerLow: t.navBar,
+      surfaceContainerLow: t.canvas,
       surfaceContainer: t.canvas,
       surfaceContainerHigh: t.surfaceRecessed,
       surfaceContainerHighest: t.surfacePressed,
@@ -95,7 +95,7 @@ abstract final class AppTheme {
 
     final inputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(t.radiusButton),
-      borderSide: BorderSide(color: t.hairline, width: 1),
+      borderSide: BorderSide(color: t.hairline, width: 1.5),
     );
 
     return ThemeData(
@@ -106,7 +106,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: t.canvas,
       canvasColor: t.canvas,
       dividerColor: t.hairline,
-      splashColor: t.inkPrimary.withValues(alpha: 0.05),
+      splashColor: t.accent.withValues(alpha: 0.08),
       highlightColor: t.inkPrimary.withValues(alpha: 0.04),
       textTheme: typography.textTheme,
       appBarTheme: AppBarTheme(
@@ -123,17 +123,17 @@ abstract final class AppTheme {
           color: t.inkPrimary,
         ),
         shape: Border(
-          bottom: BorderSide(color: t.hairline, width: 1),
+          bottom: BorderSide(color: t.hairline, width: 1.5),
         ),
       ),
       dividerTheme: DividerThemeData(
         color: t.hairline,
-        thickness: 1,
-        space: 1,
+        thickness: 1.5,
+        space: 1.5,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: t.surfaceRecessed,
+        fillColor: t.surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.md,
@@ -144,15 +144,15 @@ abstract final class AppTheme {
         enabledBorder: inputBorder,
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(t.radiusButton),
-          borderSide: BorderSide(color: t.accent, width: 1.5),
+          borderSide: BorderSide(color: t.borderInteractive, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(t.radiusButton),
-          borderSide: BorderSide(color: t.danger, width: 1),
+          borderSide: BorderSide(color: t.danger, width: 1.5),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(t.radiusButton),
-          borderSide: BorderSide(color: t.danger, width: 1.5),
+          borderSide: BorderSide(color: t.danger, width: 2.0),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -173,7 +173,7 @@ abstract final class AppTheme {
             return t.onAccent;
           }),
           overlayColor: WidgetStatePropertyAll<Color>(
-            t.onAccent.withValues(alpha: 0.08),
+            t.onAccent.withValues(alpha: 0.12),
           ),
           elevation: const WidgetStatePropertyAll<double>(0),
           shadowColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
@@ -200,7 +200,7 @@ abstract final class AppTheme {
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith<Color>((states) {
             if (states.contains(WidgetState.pressed)) {
-              return t.surfacePressed;
+              return t.surfaceRecessed;
             }
             return t.surface;
           }),
@@ -211,10 +211,10 @@ abstract final class AppTheme {
             return t.inkPrimary;
           }),
           overlayColor: WidgetStatePropertyAll<Color>(
-            t.inkPrimary.withValues(alpha: 0.04),
+            t.inkPrimary.withValues(alpha: 0.05),
           ),
           side: WidgetStatePropertyAll<BorderSide>(
-            BorderSide(color: t.borderInteractive, width: 1),
+            BorderSide(color: t.borderInteractive, width: 1.5),
           ),
           elevation: const WidgetStatePropertyAll<double>(0),
           shadowColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
@@ -257,25 +257,25 @@ abstract final class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
           if (states.contains(WidgetState.selected)) return t.onAccent;
-          return t.surface;
+          return t.inkPrimary;
         }),
         trackColor: WidgetStateProperty.resolveWith<Color>((states) {
           if (states.contains(WidgetState.selected)) return t.accent;
           return t.surfaceRecessed;
         }),
         trackOutlineColor: WidgetStateProperty.resolveWith<Color>((states) {
-          if (states.contains(WidgetState.selected)) return Colors.transparent;
+          if (states.contains(WidgetState.selected)) return t.accent;
           return t.borderInteractive;
         }),
-        trackOutlineWidth: const WidgetStatePropertyAll<double>(1),
+        trackOutlineWidth: const WidgetStatePropertyAll<double>(1.5),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: t.inkPrimary,
         contentTextStyle: typography.bodyCompact.copyWith(
-          color: t.canvas,
+          color: t.instrumentInkPrimary,
           fontWeight: FontWeight.w500,
         ),
-        actionTextColor: t.accentWash,
+        actionTextColor: t.accent,
         behavior: SnackBarBehavior.floating,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(
@@ -284,7 +284,7 @@ abstract final class AppTheme {
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(t.radiusButton),
-          side: BorderSide(color: t.surface.withValues(alpha: 0.08), width: 1),
+          side: BorderSide(color: t.instrumentBorder, width: 1.5),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(

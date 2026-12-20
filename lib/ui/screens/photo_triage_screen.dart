@@ -13,18 +13,19 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import '../widgets/appliance_glyph.dart';
+import '../widgets/appliance_morph_route.dart';
 import '../widgets/empty_state_card.dart';
-import '../widgets/grain_overlay.dart';
+import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/repairit_toast.dart';
 import '../widgets/safety_stop_panel.dart';
 import '../widgets/status_badge.dart';
-import '../widgets/tactile_pressable.dart';
 import 'diagnostic_tree_screen.dart';
 
-/// Multimodal triage screen featuring a viewfinder framing card with corner
-/// registration brackets, offline text triage, quick demo fault scenarios,
-/// calm offline/AI fallback recovery, and instant handoff to safety stops.
+/// High-contrast multimodal triage screen with a Carbon Black viewfinder frame,
+/// Electric Orange `2.5px` corner reticles, offline text symptom check, demo
+/// scenarios, and morphing handoff to diagnostic trees.
 class PhotoTriageScreen extends StatefulWidget {
   /// Creates the Photo Triage screen.
   const PhotoTriageScreen({
@@ -146,7 +147,6 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
   }
 
   void _runTextTriage() {
-    HapticFeedback.lightImpact();
     final query = _symptomController.text.trim();
     if (query.isEmpty) {
       setState(() {
@@ -167,7 +167,7 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
   }
 
   void _runDemoScenario(String scenarioId) {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final repair = context.read<RepairProvider>();
     final triage =
         _demoService.runScenario(scenarioId, repair.guides, repair.errorCodes);
@@ -179,10 +179,12 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
   }
 
   void _openMatch(TriageMatch match) {
-    HapticFeedback.lightImpact();
     Navigator.of(context).push(
-      AppTheme.route<void>(
-        (_) => DiagnosticTreeScreen(
+      ApplianceMorphRoute<void>(
+        appliance: ApplianceKind.fromGuide(match.guide),
+        originColor: context.tokens.accent,
+        originRadius: context.tokens.radiusButton,
+        builder: (_) => DiagnosticTreeScreen(
           guide: match.guide,
           errorCodeLabel: match.matchedErrorCode != null
               ? '${match.matchedErrorCode!.brand} ${match.matchedErrorCode!.code}'
@@ -238,315 +240,294 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.xl,
-        ),
-        children: <Widget>[
-          if (!settings.demoModeEnabled &&
-              settings.activeKeySource == ApiKeySource.none) ...<Widget>[
-            LedgerCard(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              borderRadius: t.radiusButton,
-              color: t.cautionWash,
-              borderColor: t.cautionBorder,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Icon(
-                          AppIcons.wifiOff,
-                          size: 18,
-                          color: t.caution,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          children: <Widget>[
+            if (!settings.demoModeEnabled &&
+                settings.activeKeySource == ApiKeySource.none) ...<Widget>[
+              LedgerCard(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                borderRadius: t.radiusButton,
+                color: t.accentWash,
+                borderColor: t.accentBorder,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Icon(
+                            AppIcons.wifiOff,
+                            size: 18,
+                            color: t.accentPressed,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          'Photo AI needs a Gemini key and internet. Text symptom triage and Demo Mode work fully offline.',
-                          style: text.bodyCompact.copyWith(color: t.inkPrimary),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            'Photo AI needs a Gemini key and internet. Text symptom triage and Demo Mode work fully offline.',
+                            style:
+                                text.bodyCompact.copyWith(color: t.inkPrimary),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    children: <Widget>[
-                      OutlinedButton(
-                        onPressed: () => _runDemoScenario('demo_ac_e6'),
-                        child: const Text('Run Offline Demo Mode'),
-                      ),
-                      TextButton(
-                        onPressed: widget.onOpenSettings,
-                        child: const Text('Open Settings'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          if (_statusBannerMessage != null) ...<Widget>[
-            LedgerCard(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              borderRadius: t.radiusButton,
-              color: _isErrorBanner ? t.dangerWash : t.cautionWash,
-              borderColor: _isErrorBanner ? t.dangerBorder : t.cautionBorder,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Icon(
-                          _isErrorBanner ? AppIcons.danger : AppIcons.info,
-                          size: 18,
-                          color: _isErrorBanner ? t.danger : t.caution,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          _statusBannerMessage!,
-                          style: text.bodyCompact.copyWith(color: t.inkPrimary),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (_isErrorBanner) ...<Widget>[
+                      ],
+                    ),
                     const SizedBox(height: AppSpacing.sm),
                     Wrap(
                       spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.xs,
                       children: <Widget>[
-                        if (_lastCaptureFromCamera != null)
-                          OutlinedButton.icon(
-                            onPressed: _isAnalyzing
-                                ? null
-                                : () => _pickAndAnalyze(_lastCaptureFromCamera!),
-                            icon: const Icon(AppIcons.refresh, size: 16),
-                            label: const Text('Retry'),
-                          ),
                         OutlinedButton(
                           onPressed: () => _runDemoScenario('demo_ac_e6'),
                           child: const Text('Run Offline Demo Mode'),
                         ),
+                        TextButton(
+                          onPressed: widget.onOpenSettings,
+                          child: const Text('Open Settings'),
+                        ),
                       ],
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            if (_statusBannerMessage != null) ...<Widget>[
+              LedgerCard(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                borderRadius: t.radiusButton,
+                color: _isErrorBanner ? t.dangerWash : t.accentWash,
+                borderColor: _isErrorBanner ? t.dangerBorder : t.accentBorder,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Icon(
+                            _isErrorBanner ? AppIcons.danger : AppIcons.info,
+                            size: 18,
+                            color: _isErrorBanner ? t.danger : t.accentPressed,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            _statusBannerMessage!,
+                            style:
+                                text.bodyCompact.copyWith(color: t.inkPrimary),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_isErrorBanner) ...<Widget>[
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        children: <Widget>[
+                          if (_lastCaptureFromCamera != null)
+                            OutlinedButton.icon(
+                              onPressed: _isAnalyzing
+                                  ? null
+                                  : () => _pickAndAnalyze(
+                                        _lastCaptureFromCamera!,
+                                      ),
+                              icon: const Icon(AppIcons.refresh, size: 16),
+                              label: const Text('Retry'),
+                            ),
+                          OutlinedButton(
+                            onPressed: () => _runDemoScenario('demo_ac_e6'),
+                            child: const Text('Run Offline Demo Mode'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            // Viewfinder + primary action block
+            LedgerCard(
+              elevated: true,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _ViewfinderFrame(
+                    photoPath: _lastPhotoPath,
+                    isAnalyzing: _isAnalyzing,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (hasMatches)
+                    KineticButton(
+                      label: 'Open top match',
+                      variant: KineticButtonVariant.orange,
+                      onPressed: () => _openMatch(_result!.matches.first),
+                    )
+                  else
+                    KineticButton(
+                      label: _isAnalyzing ? 'Analyzing...' : 'Take photo',
+                      icon: AppIcons.camera,
+                      variant: KineticButtonVariant.orange,
+                      onPressed:
+                          _isAnalyzing ? null : () => _pickAndAnalyze(true),
+                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  KineticButton(
+                    label: 'Choose from gallery',
+                    icon: AppIcons.gallery,
+                    variant: KineticButtonVariant.surface,
+                    onPressed:
+                        _isAnalyzing ? null : () => _pickAndAnalyze(false),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          LedgerCard(
-            elevated: true,
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _ViewfinderFrame(
-                  photoPath: _lastPhotoPath,
-                  isAnalyzing: _isAnalyzing,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                if (hasMatches)
-                  TactilePressable(
-                    borderRadius: BorderRadius.circular(t.radiusButton),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () => _openMatch(_result!.matches.first),
-                        child: const Text(
-                          'Open top match',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  TactilePressable(
-                    borderRadius: BorderRadius.circular(t.radiusButton),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed:
-                            _isAnalyzing ? null : () => _pickAndAnalyze(true),
-                        icon: const Icon(AppIcons.camera, size: AppIcons.size),
-                        label: Text(
-                          _isAnalyzing ? 'Analyzing...' : 'Take photo',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+            const SizedBox(height: AppSpacing.xl),
+            Text('OFFLINE TEXT SYMPTOM CHECK', style: text.eyebrow),
+            const SizedBox(height: AppSpacing.sm),
+            LedgerCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  TextField(
+                    controller: _symptomController,
+                    minLines: 2,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      hintText:
+                          'e.g., Gree AC E6, pankha slow hum, burnt DB smell',
                     ),
                   ),
-                const SizedBox(height: AppSpacing.sm),
-                TactilePressable(
-                  borderRadius: BorderRadius.circular(t.radiusButton),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed:
-                          _isAnalyzing ? null : () => _pickAndAnalyze(false),
-                      icon: const Icon(AppIcons.gallery, size: AppIcons.size),
-                      label: const Text(
-                        'Choose from gallery',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Text('OFFLINE TEXT SYMPTOM CHECK', style: text.eyebrow),
-          const SizedBox(height: AppSpacing.sm),
-          LedgerCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                TextField(
-                  controller: _symptomController,
-                  minLines: 2,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    hintText:
-                        'e.g., Gree AC E6, pankha slow hum, burnt DB smell',
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
+                  const SizedBox(height: AppSpacing.md),
+                  KineticButton(
+                    label: 'Search symptom',
+                    icon: AppIcons.search,
+                    variant: KineticButtonVariant.carbon,
                     onPressed: _runTextTriage,
-                    icon: const Icon(AppIcons.search, size: AppIcons.size),
-                    label: const Text('Search symptom'),
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text('QUICK DEMO FAULTS', style: text.eyebrow),
+                ),
+                Text(
+                  'OFFLINE',
+                  style: text.eyebrow.copyWith(color: t.accent),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text('QUICK DEMO FAULTS', style: text.eyebrow),
-              ),
-              Text('OFFLINE', style: text.eyebrow.copyWith(color: t.accent)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          LedgerCard(
-            padding: EdgeInsets.zero,
-            elevated: true,
-            child: Column(
-              children: List<Widget>.generate(
-                _demoService.scenarios.length,
-                (index) {
-                  final scenario = _demoService.scenarios[index];
-                  final isHazardDemo = scenario.payload.safetyHazard;
-                  return Column(
-                    children: <Widget>[
-                      if (index > 0) const Divider(height: 1),
-                      TactilePressable(
-                        onTap: () => _runDemoScenario(scenario.id),
-                        borderRadius: BorderRadius.zero,
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: Row(
-                            children: <Widget>[
-                              Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: isHazardDemo
-                                      ? t.dangerWash
-                                      : t.surfaceRecessed,
-                                  borderRadius:
-                                      BorderRadius.circular(t.radiusControl),
-                                  border: Border.all(
-                                    color: isHazardDemo
-                                        ? t.dangerBorder
-                                        : t.hairline,
-                                    width: 1,
+            const SizedBox(height: AppSpacing.sm),
+            LedgerCard(
+              padding: EdgeInsets.zero,
+              elevated: true,
+              child: Column(
+                children: List<Widget>.generate(
+                  _demoService.scenarios.length,
+                  (index) {
+                    final scenario = _demoService.scenarios[index];
+                    final isHazardDemo = scenario.payload.safetyHazard;
+                    return Column(
+                      children: <Widget>[
+                        if (index > 0) const Divider(height: 1.5),
+                        Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            onTap: () => _runDemoScenario(scenario.id),
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Row(
+                                children: <Widget>[
+                                  Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: isHazardDemo
+                                          ? t.danger
+                                          : t.inkPrimary,
+                                      borderRadius: BorderRadius.circular(11),
+                                    ),
+                                    child: Center(
+                                      child: isHazardDemo
+                                          ? Icon(
+                                              AppIcons.shieldAlert,
+                                              size: 19,
+                                              color: t.onAccent,
+                                            )
+                                          : ApplianceGlyph(
+                                              kind: ApplianceKind.fromCategory(
+                                                scenario.category,
+                                              ),
+                                              size: 24,
+                                              color: t.onAccent,
+                                              accentColor: t.accent,
+                                              strokeWidth: 2.3,
+                                            ),
+                                    ),
                                   ),
-                                ),
-                                child: Center(
-                                  child: Icon(
-                                    isHazardDemo
-                                        ? AppIcons.shieldAlert
-                                        : AppIcons.forCategory(
-                                            scenario.category,
+                                  const SizedBox(width: AppSpacing.md),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          scenario.title,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: text.bodyCompactBold.copyWith(
+                                            color: isHazardDemo
+                                                ? t.danger
+                                                : t.inkPrimary,
                                           ),
-                                    size: 18,
-                                    color: isHazardDemo
-                                        ? t.danger
-                                        : t.inkPrimary,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          scenario.subtitle,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: text.label,
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Icon(
+                                    AppIcons.chevronRight,
+                                    size: 18,
+                                    color: t.inkPrimary,
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      scenario.title,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.bodyCompactBold.copyWith(
-                                        color: isHazardDemo
-                                            ? t.danger
-                                            : t.inkPrimary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      scenario.subtitle,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.label,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Icon(
-                                AppIcons.chevronRight,
-                                size: 18,
-                                color: t.inkMuted,
-                              ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-          if (_result != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.xl),
-            Text('Triage result', style: text.sectionHeading),
-            const SizedBox(height: AppSpacing.sm),
-            _buildResultSection(_result!, emergencyCall),
+            if (_result != null) ...<Widget>[
+              const SizedBox(height: AppSpacing.xl),
+              Text('Triage result', style: text.sectionHeading),
+              const SizedBox(height: AppSpacing.sm),
+              _buildResultSection(_result!, emergencyCall),
+            ],
           ],
-        ],
         ),
       ),
     );
@@ -574,16 +555,27 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
       return LedgerCard(
         padding: EdgeInsets.zero,
         elevated: true,
+        selected: true,
         child: Column(
           children: List<Widget>.generate(result.matches.length, (index) {
             final match = result.matches[index];
             final pct = (match.score * 100).round().clamp(0, 100);
             return Column(
               children: <Widget>[
-                if (index > 0) const Divider(height: 1),
-                TactilePressable(
-                  onTap: () => _openMatch(match),
+                if (index > 0) const Divider(height: 1.5),
+                ApplianceMorphTile(
+                  appliance: ApplianceKind.fromGuide(match.guide),
+                  originColor: t.surface,
+                  originRadius: 0,
                   borderRadius: BorderRadius.zero,
+                  enablePressScale: false,
+                  destinationBuilder: (_) => DiagnosticTreeScreen(
+                    guide: match.guide,
+                    errorCodeLabel: match.matchedErrorCode != null
+                        ? '${match.matchedErrorCode!.brand} ${match.matchedErrorCode!.code}'
+                        : null,
+                    thumbnailPath: _lastPhotoPath,
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Row(
@@ -601,9 +593,8 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
                                   StatusBadge(
                                     label: '$pct%',
                                     useMono: true,
-                                    backgroundColor: t.accentWash,
-                                    foregroundColor: t.accent,
-                                    borderColor: t.accentBorder,
+                                    backgroundColor: t.accent,
+                                    foregroundColor: t.onAccent,
                                   ),
                                   StatusBadge.safety(match.guide.safetyLevel),
                                   Text(
@@ -632,7 +623,7 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
                           child: Icon(
                             AppIcons.chevronRight,
                             size: 18,
-                            color: t.inkMuted,
+                            color: t.inkPrimary,
                           ),
                         ),
                       ],
@@ -648,8 +639,8 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
 
     if (result.unverifiedFallbackSteps.isNotEmpty) {
       return LedgerCard(
-        color: t.cautionWash,
-        borderColor: t.cautionBorder,
+        color: t.accentWash,
+        borderColor: t.accentBorder,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -672,7 +663,7 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
                   children: <Widget>[
                     Text(
                       '${i + 1}.',
-                      style: text.monoDataBold.copyWith(color: t.caution),
+                      style: text.monoDataBold.copyWith(color: t.accent),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
@@ -731,7 +722,7 @@ class _ViewfinderFrame extends StatelessWidget {
       decoration: BoxDecoration(
         color: t.instrumentSurface,
         borderRadius: radius,
-        border: Border.all(color: t.instrumentBorder, width: 1),
+        border: Border.all(color: t.instrumentBorder, width: 1.5),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -755,21 +746,17 @@ class _ViewfinderFrame extends StatelessWidget {
                     Row(
                       children: <Widget>[
                         Container(
-                          width: 36,
-                          height: 36,
+                          width: 40,
+                          height: 40,
                           decoration: BoxDecoration(
-                            color: t.instrumentWell,
-                            borderRadius: BorderRadius.circular(t.radiusControl),
-                            border: Border.all(
-                              color: t.instrumentBorder,
-                              width: 1,
-                            ),
+                            color: t.accent,
+                            borderRadius: BorderRadius.circular(11),
                           ),
                           child: Center(
                             child: Icon(
                               AppIcons.camera,
-                              size: 18,
-                              color: t.instrumentInkPrimary,
+                              size: 20,
+                              color: t.onAccent,
                             ),
                           ),
                         ),
@@ -784,9 +771,7 @@ class _ViewfinderFrame extends StatelessWidget {
                                     : 'OPTICAL FAULT FRAME',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: text.eyebrow.copyWith(
-                                  color: t.instrumentInkMuted,
-                                ),
+                                style: text.eyebrow.copyWith(color: t.accent),
                               ),
                               const SizedBox(height: 2),
                               Text(
@@ -809,14 +794,9 @@ class _ViewfinderFrame extends StatelessWidget {
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
-                painter: _CornerBracketsPainter(
-                  color: t.instrumentInkMuted.withValues(alpha: 0.65),
-                ),
+                painter: _OrangeReticlesPainter(color: t.accent),
               ),
             ),
-          ),
-          Positioned.fill(
-            child: GrainOverlay.onDark(borderRadius: radius),
           ),
         ],
       ),
@@ -824,18 +804,18 @@ class _ViewfinderFrame extends StatelessWidget {
   }
 }
 
-class _CornerBracketsPainter extends CustomPainter {
-  const _CornerBracketsPainter({required this.color});
+class _OrangeReticlesPainter extends CustomPainter {
+  const _OrangeReticlesPainter({required this.color});
 
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     const inset = 12.0;
-    const arm = 16.0;
+    const arm = 18.0;
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 1.5
+      ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.square;
 
@@ -867,6 +847,6 @@ class _CornerBracketsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CornerBracketsPainter oldDelegate) =>
+  bool shouldRepaint(covariant _OrangeReticlesPainter oldDelegate) =>
       oldDelegate.color != color;
 }

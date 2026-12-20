@@ -11,18 +11,16 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/repairit_toast.dart';
 import '../widgets/safety_stop_panel.dart';
 import '../widgets/status_badge.dart';
-import '../widgets/tactile_pressable.dart';
 import 'guide_detail_screen.dart';
 
-/// Calm progressive-disclosure Yes / No / Not sure diagnostic decision tree.
-///
-/// Smoothly transitions between focal cards via [AnimatedSwitcher] (`180ms`),
-/// exposes a collapsible visual hint drawer via [AnimatedSize], auto-saves
-/// mid-tree progress, and enforces the crimson [SafetyStopPanel] on hazards.
+/// Card-deck diagnostic decision tree screen with horizontal slide transitions,
+/// chunky `6px` Electric Orange progress bar, mechanical `KineticButton` choices,
+/// collapsible orange-accented hint drawer, and stark crimson/black safety stop.
 class DiagnosticTreeScreen extends StatefulWidget {
   /// Creates a diagnostic tree screen for [guide].
   const DiagnosticTreeScreen({
@@ -54,6 +52,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
   late DiagnosticSession _session;
   bool _hasInteracted = false;
   bool _hintExpanded = false;
+  bool _isForward = true;
 
   @override
   void initState() {
@@ -79,14 +78,10 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
   }
 
   void _answer(DiagnosticChoice choice) {
-    if (choice == DiagnosticChoice.yes) {
-      HapticFeedback.lightImpact();
-    } else {
-      HapticFeedback.selectionClick();
-    }
     setState(() {
       _hasInteracted = true;
       _hintExpanded = false;
+      _isForward = true;
       switch (choice) {
         case DiagnosticChoice.yes:
           _session.answerYes();
@@ -99,27 +94,29 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
           break;
       }
     });
-    _persistDraftState();
+    unawaited(_persistDraftState());
   }
 
   void _goBack() {
     if (!_session.canGoBack) return;
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     setState(() {
       _hintExpanded = false;
+      _isForward = false;
       _session.goBack();
     });
-    _persistDraftState();
+    unawaited(_persistDraftState());
   }
 
   void _reset() {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     setState(() {
       _hasInteracted = false;
       _hintExpanded = false;
+      _isForward = false;
       _session.reset();
     });
-    _persistDraftState();
+    unawaited(_persistDraftState());
   }
 
   Future<void> _copySummary() async {
@@ -146,7 +143,6 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
   }
 
   void _openGuideSteps() {
-    HapticFeedback.lightImpact();
     Navigator.of(context).pushReplacement(
       AppTheme.route<void>(
         (_) => GuideDetailScreen(
@@ -163,7 +159,14 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
     final text = context.appText;
     final node = _session.currentNode;
     final emergencyCall = context.read<EmergencyCallService>();
-    final motionDuration = AppTheme.motionDuration(context);
+    final slideDuration = AppTheme.motionDuration(
+      context,
+      const Duration(milliseconds: 220),
+    );
+    final hintDuration = AppTheme.motionDuration(
+      context,
+      const Duration(milliseconds: 200),
+    );
     final stepNumber = (_session.history.length + 1).toString().padLeft(2, '0');
 
     return Scaffold(
@@ -194,155 +197,178 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
         top: false,
         child: Column(
           children: <Widget>[
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return Container(
-                height: 3,
-                width: double.infinity,
-                color: t.hairline,
+            // Chunky 6px Electric Orange / Crimson progress bar
+            Container(
+              height: 6,
+              width: double.infinity,
+              color: t.surfaceRecessed,
+              child: AnimatedFractionallySizedBox(
+                duration: slideDuration,
+                curve: Curves.easeOutCubic,
                 alignment: Alignment.centerLeft,
-                child: AnimatedContainer(
-                  duration: motionDuration,
-                  curve: Curves.easeOutCubic,
-                  height: 3,
-                  width: constraints.maxWidth * _session.progressRatio,
+                widthFactor: _session.progressRatio.clamp(0.0, 1.0),
+                child: ColoredBox(
                   color: _session.isDangerStopped ? t.danger : t.accent,
                 ),
-              );
-            },
-          ),
-          Expanded(
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.xl,
               ),
-              children: <Widget>[
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    StatusBadge.skill(widget.guide.skillTag),
-                    if (widget.errorCodeLabel != null)
-                      StatusBadge.code(widget.errorCodeLabel!),
-                    StatusBadge.spec(
-                      _session.isDangerStopped
-                          ? 'SAFETY STOP'
-                          : _session.isTerminal
-                              ? 'COMPLETE'
-                              : 'CHECK $stepNumber',
-                    ),
-                  ],
+            ),
+            Expanded(
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(widget.guide.title, style: text.screenTitle),
-                const SizedBox(height: AppSpacing.lg),
-                AnimatedSize(
-                  duration: motionDuration,
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: (_session.activeNotSureHint != null &&
-                          !_session.isDangerStopped)
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                          child: LedgerCard(
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            borderRadius: t.radiusButton,
-                            color: t.cautionWash,
-                            borderColor: t.cautionBorder,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Icon(
-                                    AppIcons.info,
-                                    size: 18,
-                                    color: t.caution,
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: <Widget>[
-                                      Text(
-                                        'VISUAL CHECK HINT',
-                                        style: text.eyebrow
-                                            .copyWith(color: t.caution),
-                                      ),
-                                      const SizedBox(height: AppSpacing.xs),
-                                      Text(
-                                        _session.activeNotSureHint!,
-                                        style: text.bodyCompact
-                                            .copyWith(color: t.inkPrimary),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-                AnimatedSwitcher(
-                  duration: motionDuration,
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeOutCubic,
-                  transitionBuilder: (child, animation) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: ScaleTransition(
-                        scale: Tween<double>(begin: 0.985, end: 1.0)
-                            .animate(animation),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: KeyedSubtree(
-                    key: ValueKey<String>(
-                      '${node.id}_${_session.isDangerStopped}_${_session.isTerminal}',
-                    ),
-                    child: _buildFocalCard(
-                      context: context,
-                      node: node,
-                      stepNumber: stepNumber,
-                      emergencyCall: emergencyCall,
-                      motionDuration: motionDuration,
-                    ),
-                  ),
-                ),
-                if (_session.canGoBack || _hasInteracted) ...<Widget>[
-                  const SizedBox(height: AppSpacing.md),
+                children: <Widget>[
                   Wrap(
                     spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
-                      if (_session.canGoBack)
-                        TextButton.icon(
-                          onPressed: _goBack,
-                          icon: const Icon(AppIcons.back, size: 18),
-                          label: const Text('Back'),
-                        ),
-                      if (_hasInteracted)
-                        TextButton.icon(
-                          onPressed: _reset,
-                          icon: const Icon(AppIcons.refresh, size: 18),
-                          label: const Text('Restart check'),
-                        ),
+                      StatusBadge.skill(widget.guide.skillTag),
+                      if (widget.errorCodeLabel != null)
+                        StatusBadge.code(widget.errorCodeLabel!),
+                      StatusBadge(
+                        label: _session.isDangerStopped
+                            ? 'SAFETY STOP'
+                            : _session.isTerminal
+                                ? 'COMPLETE'
+                                : 'CHECK $stepNumber',
+                        useMono: true,
+                        backgroundColor: _session.isDangerStopped
+                            ? t.danger
+                            : t.inkPrimary,
+                        foregroundColor: t.onAccent,
+                      ),
                     ],
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(widget.guide.title, style: text.screenTitle),
+                  const SizedBox(height: AppSpacing.lg),
+                  AnimatedSize(
+                    duration: hintDuration,
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: (_session.activeNotSureHint != null &&
+                            !_session.isDangerStopped)
+                        ? Padding(
+                            padding:
+                                const EdgeInsets.only(bottom: AppSpacing.md),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: t.accentWash,
+                                borderRadius:
+                                    BorderRadius.circular(t.radiusButton),
+                                border: Border.all(
+                                  color: t.accentBorder,
+                                  width: 1.5,
+                                ),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: <Widget>[
+                                    Container(width: 4, color: t.accent),
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(
+                                          AppSpacing.md,
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: <Widget>[
+                                            Text(
+                                              'VISUAL CHECK HINT',
+                                              style: text.eyebrow
+                                                  .copyWith(color: t.accent),
+                                            ),
+                                            const SizedBox(
+                                              height: AppSpacing.xs,
+                                            ),
+                                            Text(
+                                              _session.activeNotSureHint!,
+                                              style: text.bodyCompact.copyWith(
+                                                color: t.inkPrimary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                  // Horizontal card-deck slide transition
+                  AnimatedSwitcher(
+                    duration: slideDuration,
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeOutCubic,
+                    transitionBuilder: (child, animation) {
+                      final isIncoming = child.key ==
+                          ValueKey<String>(
+                            '${node.id}_${_session.isDangerStopped}_${_session.isTerminal}',
+                          );
+                      final beginOffset = isIncoming
+                          ? Offset(_isForward ? 0.14 : -0.14, 0)
+                          : Offset(_isForward ? -0.14 : 0.14, 0);
+                      return SlideTransition(
+                        position: Tween<Offset>(
+                          begin: beginOffset,
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: FadeTransition(
+                          opacity: animation,
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: KeyedSubtree(
+                      key: ValueKey<String>(
+                        '${node.id}_${_session.isDangerStopped}_${_session.isTerminal}',
+                      ),
+                      child: _buildFocalCard(
+                        context: context,
+                        node: node,
+                        stepNumber: stepNumber,
+                        emergencyCall: emergencyCall,
+                        hintDuration: hintDuration,
+                      ),
+                    ),
+                  ),
+                  if (_session.canGoBack || _hasInteracted) ...<Widget>[
+                    const SizedBox(height: AppSpacing.md),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: <Widget>[
+                        if (_session.canGoBack)
+                          TextButton.icon(
+                            onPressed: _goBack,
+                            icon: const Icon(AppIcons.back, size: 18),
+                            label: const Text('Back'),
+                          ),
+                        if (_hasInteracted)
+                          TextButton.icon(
+                            onPressed: _reset,
+                            icon: const Icon(AppIcons.refresh, size: 18),
+                            label: const Text('Restart check'),
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );
@@ -353,7 +379,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
     required DiagnosticNode node,
     required String stepNumber,
     required EmergencyCallService emergencyCall,
-    required Duration motionDuration,
+    required Duration hintDuration,
   }) {
     final t = context.tokens;
     final text = context.appText;
@@ -372,9 +398,8 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
       final isSafe = node.terminalSeverity == SafetyLevel.safe;
       return LedgerCard(
         elevated: true,
-        grain: true,
-        color: isSafe ? t.accentWash : t.cautionWash,
-        borderColor: isSafe ? t.accentBorder : t.cautionBorder,
+        color: isSafe ? t.safeWash : t.accentWash,
+        borderColor: isSafe ? t.safe : t.accent,
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -389,24 +414,17 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            TactilePressable(
-              borderRadius: BorderRadius.circular(t.radiusButton),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _openGuideSteps,
-                  child: const Text('View repair steps'),
-                ),
-              ),
+            KineticButton(
+              label: 'View repair steps',
+              variant: KineticButtonVariant.orange,
+              onPressed: _openGuideSteps,
             ),
             const SizedBox(height: AppSpacing.sm),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: _copySummary,
-                icon: const Icon(AppIcons.copy, size: 18),
-                label: const Text('Copy summary'),
-              ),
+            KineticButton(
+              label: 'Copy summary',
+              icon: AppIcons.copy,
+              variant: KineticButtonVariant.surface,
+              onPressed: _copySummary,
             ),
           ],
         ),
@@ -415,65 +433,88 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
 
     return LedgerCard(
       elevated: true,
-      grain: true,
+      selected: true,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('DIAGNOSTIC CHECK · STEP $stepNumber', style: text.eyebrow),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'DIAGNOSTIC CHECK · STEP $stepNumber',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.eyebrow.copyWith(color: t.accent),
+                ),
+              ),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: t.accent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.sm),
           Text(node.question, style: text.sectionHeading),
           if (node.notSureHint.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
-            TactilePressable(
-              onTap: () {
-                setState(() => _hintExpanded = !_hintExpanded);
-              },
-              borderRadius: BorderRadius.circular(t.radiusControl),
-              haptic: TactileHaptic.selection,
-              child: Container(
-                constraints: const BoxConstraints(
-                  minHeight: AppSpacing.minTapTarget,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: BoxDecoration(
-                  color: t.surfaceRecessed,
-                  borderRadius: BorderRadius.circular(t.radiusControl),
-                  border: Border.all(color: t.hairline, width: 1),
-                ),
-                child: Row(
-                  children: <Widget>[
-                    Icon(AppIcons.info, size: 16, color: t.inkSecondary),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        _hintExpanded
-                            ? 'Hide visual inspection hint'
-                            : 'How to inspect safely',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.labelBold.copyWith(color: t.inkSecondary),
-                      ),
+            Material(
+              color: t.canvas,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(t.radiusControl),
+                side: BorderSide(color: t.hairline, width: 1.5),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  unawaited(HapticFeedback.selectionClick());
+                  setState(() => _hintExpanded = !_hintExpanded);
+                },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppSpacing.minTapTarget,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
                     ),
-                    AnimatedRotation(
-                      turns: _hintExpanded ? 0.5 : 0.0,
-                      duration: motionDuration,
-                      curve: Curves.easeOutCubic,
-                      child: Icon(
-                        AppIcons.chevronDown,
-                        size: 16,
-                        color: t.inkMuted,
-                      ),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(AppIcons.info, size: 16, color: t.accent),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            _hintExpanded
+                                ? 'Hide visual inspection hint'
+                                : 'How to inspect safely',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.labelBold.copyWith(color: t.inkPrimary),
+                          ),
+                        ),
+                        AnimatedRotation(
+                          turns: _hintExpanded ? 0.5 : 0.0,
+                          duration: hintDuration,
+                          curve: Curves.easeOutCubic,
+                          child: Icon(
+                            AppIcons.chevronDown,
+                            size: 16,
+                            color: t.inkPrimary,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
             AnimatedSize(
-              duration: motionDuration,
+              duration: hintDuration,
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
               child: _hintExpanded
@@ -483,9 +524,12 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
-                          color: t.cautionWash,
+                          color: t.accentWash,
                           borderRadius: BorderRadius.circular(t.radiusControl),
-                          border: Border.all(color: t.cautionBorder, width: 1),
+                          border: Border.all(
+                            color: t.accentBorder,
+                            width: 1.5,
+                          ),
                         ),
                         child: Text(
                           node.notSureHint,
@@ -497,41 +541,22 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
-          TactilePressable(
-            borderRadius: BorderRadius.circular(t.radiusButton),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => _answer(DiagnosticChoice.yes),
-                child: const Text('Yes'),
-              ),
-            ),
+          KineticButton(
+            label: 'Yes',
+            variant: KineticButtonVariant.orange,
+            onPressed: () => _answer(DiagnosticChoice.yes),
           ),
           const SizedBox(height: AppSpacing.sm),
-          TactilePressable(
-            borderRadius: BorderRadius.circular(t.radiusButton),
-            child: SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () => _answer(DiagnosticChoice.no),
-                child: const Text('No'),
-              ),
-            ),
+          KineticButton(
+            label: 'No',
+            variant: KineticButtonVariant.carbon,
+            onPressed: () => _answer(DiagnosticChoice.no),
           ),
           const SizedBox(height: AppSpacing.sm),
-          TactilePressable(
-            borderRadius: BorderRadius.circular(t.radiusButton),
-            child: SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () => _answer(DiagnosticChoice.notSure),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: t.surfaceRecessed,
-                  side: BorderSide(color: t.hairline, width: 1),
-                ),
-                child: const Text('Not sure'),
-              ),
-            ),
+          KineticButton(
+            label: 'Not sure',
+            variant: KineticButtonVariant.surface,
+            onPressed: () => _answer(DiagnosticChoice.notSure),
           ),
         ],
       ),

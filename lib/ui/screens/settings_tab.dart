@@ -10,14 +10,15 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/repairit_toast.dart';
 import '../widgets/sheet_drag_handle.dart';
 import '../widgets/status_badge.dart';
-import '../widgets/tactile_pressable.dart';
 
-/// Things-3 style inset grouped Settings tab: Offline Demo Mode switch,
-/// masked Gemini API key configuration, and Viva Helper dataset controls.
+/// Bold crisp-white Settings tab with `1.5px` structural borders, Electric
+/// Orange active switches, mechanical `KineticButton` controls, and safe
+/// non-blocking haptics.
 class SettingsTab extends StatefulWidget {
   /// Creates the Settings tab.
   const SettingsTab({super.key});
@@ -78,7 +79,6 @@ class _SettingsTabState extends State<SettingsTab> {
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
       builder: (sheetContext) {
-        final t = sheetContext.tokens;
         final text = sheetContext.appText;
         return SafeArea(
           child: Padding(
@@ -100,30 +100,16 @@ class _SettingsTabState extends State<SettingsTab> {
                   style: text.bodyCompact,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                TactilePressable(
-                  borderRadius: BorderRadius.circular(t.radiusButton),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () {
-                        HapticFeedback.heavyImpact();
-                        Navigator.of(sheetContext).pop(true);
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: t.danger,
-                        foregroundColor: t.onAccent,
-                      ),
-                      child: const Text('Reset data'),
-                    ),
-                  ),
+                KineticButton(
+                  label: 'Reset data',
+                  variant: KineticButtonVariant.danger,
+                  onPressed: () => Navigator.of(sheetContext).pop(true),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(sheetContext).pop(false),
-                    child: const Text('Cancel'),
-                  ),
+                KineticButton(
+                  label: 'Cancel',
+                  variant: KineticButtonVariant.surface,
+                  onPressed: () => Navigator.of(sheetContext).pop(false),
                 ),
               ],
             ),
@@ -171,7 +157,7 @@ class _SettingsTabState extends State<SettingsTab> {
               overflow: TextOverflow.ellipsis,
               style: text.eyebrow,
             ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: 2),
             Text('Settings', style: text.screenDisplay),
             const SizedBox(height: AppSpacing.xl),
             Text(
@@ -199,7 +185,7 @@ class _SettingsTabState extends State<SettingsTab> {
                 ),
                 value: settings.demoModeEnabled,
                 onChanged: (value) {
-                  HapticFeedback.selectionClick();
+                  unawaited(HapticFeedback.selectionClick());
                   settings.setDemoMode(value);
                 },
               ),
@@ -230,16 +216,16 @@ class _SettingsTabState extends State<SettingsTab> {
                         label: settings.activeKeySourceLabel,
                         backgroundColor:
                             settings.activeKeySource == ApiKeySource.none
-                                ? t.cautionWash
-                                : t.accentWash,
+                                ? t.accentWash
+                                : t.inkPrimary,
                         foregroundColor:
                             settings.activeKeySource == ApiKeySource.none
-                                ? t.caution
-                                : t.accent,
+                                ? t.accentPressed
+                                : t.onAccent,
                         borderColor:
                             settings.activeKeySource == ApiKeySource.none
-                                ? t.cautionBorder
-                                : t.accentBorder,
+                                ? t.accentBorder
+                                : null,
                       ),
                     ],
                   ),
@@ -256,7 +242,7 @@ class _SettingsTabState extends State<SettingsTab> {
                       prefixIcon: Icon(
                         AppIcons.key,
                         size: AppIcons.size,
-                        color: t.inkMuted,
+                        color: t.accent,
                       ),
                       suffixIcon: IconButton(
                         constraints: const BoxConstraints(
@@ -265,43 +251,27 @@ class _SettingsTabState extends State<SettingsTab> {
                         ),
                         tooltip: _obscureKey ? 'Show key' : 'Hide key',
                         onPressed: () {
-                          HapticFeedback.selectionClick();
+                          unawaited(HapticFeedback.selectionClick());
                           setState(() => _obscureKey = !_obscureKey);
                         },
                         icon: Icon(
                           _obscureKey ? AppIcons.eye : AppIcons.eyeOff,
                           size: AppIcons.size,
-                          color: t.inkMuted,
+                          color: t.inkPrimary,
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  if (hasAnyKey)
-                    TactilePressable(
-                      borderRadius: BorderRadius.circular(t.radiusButton),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: settings.isTestingKey
-                              ? null
-                              : () => _testKey(settings),
-                          child: Text(
-                            settings.isTestingKey
-                                ? 'Testing key...'
-                                : 'Test key',
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () => _testKey(settings),
-                        child: const Text('Test key'),
-                      ),
-                    ),
+                  KineticButton(
+                    label: settings.isTestingKey ? 'Testing key...' : 'Test key',
+                    variant: hasAnyKey
+                        ? KineticButtonVariant.orange
+                        : KineticButtonVariant.surface,
+                    onPressed: settings.isTestingKey
+                        ? null
+                        : () => _testKey(settings),
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,
@@ -314,7 +284,7 @@ class _SettingsTabState extends State<SettingsTab> {
                       if (settings.userApiKey.isNotEmpty)
                         TextButton(
                           onPressed: () {
-                            HapticFeedback.selectionClick();
+                            unawaited(HapticFeedback.selectionClick());
                             _keyController.clear();
                             settings.clearUserApiKey();
                           },
@@ -324,7 +294,7 @@ class _SettingsTabState extends State<SettingsTab> {
                   ),
                   if (settings.lastKeyTestResult != null) ...<Widget>[
                     const SizedBox(height: AppSpacing.md),
-                    const Divider(height: 1),
+                    const Divider(height: 1.5),
                     const SizedBox(height: AppSpacing.md),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -335,7 +305,7 @@ class _SettingsTabState extends State<SettingsTab> {
                               : AppIcons.danger,
                           size: AppIcons.size,
                           color: settings.lastKeyTestResult!.isValid
-                              ? t.accent
+                              ? t.safe
                               : t.danger,
                         ),
                         const SizedBox(width: AppSpacing.sm),
@@ -344,7 +314,7 @@ class _SettingsTabState extends State<SettingsTab> {
                             settings.lastKeyTestResult!.message,
                             style: text.bodyCompact.copyWith(
                               color: settings.lastKeyTestResult!.isValid
-                                  ? t.accent
+                                  ? t.safe
                                   : t.danger,
                             ),
                           ),
@@ -373,18 +343,17 @@ class _SettingsTabState extends State<SettingsTab> {
                     child: Row(
                       children: <Widget>[
                         Container(
-                          width: 36,
-                          height: 36,
+                          width: 38,
+                          height: 38,
                           decoration: BoxDecoration(
-                            color: t.surfaceRecessed,
-                            borderRadius: BorderRadius.circular(t.radiusControl),
-                            border: Border.all(color: t.hairline, width: 1),
+                            color: t.inkPrimary,
+                            borderRadius: BorderRadius.circular(11),
                           ),
                           child: Center(
                             child: Icon(
                               AppIcons.database,
                               size: 18,
-                              color: t.inkSecondary,
+                              color: t.accent,
                             ),
                           ),
                         ),
@@ -393,10 +362,7 @@ class _SettingsTabState extends State<SettingsTab> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(
-                                'Bundled offline archive',
-                                style: text.label,
-                              ),
+                              Text('Bundled offline archive', style: text.label),
                               const SizedBox(height: 2),
                               Text(
                                 '${repair.guides.length} guides · ${repair.errorCodes.length} codes · 4 demo cases',
@@ -408,7 +374,7 @@ class _SettingsTabState extends State<SettingsTab> {
                       ],
                     ),
                   ),
-                  const Divider(height: 1),
+                  const Divider(height: 1.5),
                   _SettingsActionRow(
                     icon: AppIcons.fileText,
                     label: 'Seed sample log',
@@ -424,7 +390,7 @@ class _SettingsTabState extends State<SettingsTab> {
                       );
                     },
                   ),
-                  const Divider(height: 1),
+                  const Divider(height: 1.5),
                   _SettingsActionRow(
                     icon: AppIcons.delete,
                     label: 'Reset local data',
@@ -463,47 +429,53 @@ class _SettingsActionRow extends StatelessWidget {
     final text = context.appText;
     final fg = destructive ? t.danger : t.inkPrimary;
 
-    return TactilePressable(
-      onTap: onTap,
-      borderRadius: BorderRadius.zero,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            children: <Widget>[
-              Icon(icon, size: AppIcons.size, color: destructive ? t.danger : t.inkSecondary),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodyCompactBold.copyWith(color: fg),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.label,
-                    ),
-                  ],
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  icon,
+                  size: AppIcons.size,
+                  color: destructive ? t.danger : t.inkPrimary,
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Icon(
-                AppIcons.chevronRight,
-                size: 18,
-                color: destructive ? t.danger : t.inkMuted,
-              ),
-            ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyCompactBold.copyWith(color: fg),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.label,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Icon(
+                  AppIcons.chevronRight,
+                  size: 18,
+                  color: destructive ? t.danger : t.inkPrimary,
+                ),
+              ],
+            ),
           ),
         ),
       ),

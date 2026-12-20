@@ -4,20 +4,24 @@ import '../theme/app_spacing.dart';
 import '../theme/repairit_tokens.dart';
 import 'grain_overlay.dart';
 
-/// Tactile warm-paper or anodized-instrument container with `16px` outer
-/// radius, `1px` hairline border, optional ambient lift, and an integrated
-/// `Material(type: transparency)` wrapper so child `InkWell` / `ListTile`
-/// widgets never throw ink-splash assertions.
+/// Crisp structural container with `1.5px` borders (`#E5E7EB` resting,
+/// `#111114` when [selected]), optional hard-edged offset shadow, and Carbon
+/// Black polarity for focal instrument blocks.
+///
+/// Wraps content in `Material(type: MaterialType.transparency)` so child
+/// `InkWell` / `SwitchListTile` widgets never throw ink-splash assertions.
 class LedgerCard extends StatelessWidget {
-  /// Creates a structured container card.
+  /// Creates a crisp structured container card.
   const LedgerCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(AppSpacing.lg),
     this.color,
     this.borderColor,
+    this.borderWidth = 1.5,
     this.borderRadius,
     this.elevated = false,
+    this.selected = false,
     this.recessed = false,
     this.darkInstrument = false,
     this.grain = false,
@@ -32,22 +36,28 @@ class LedgerCard extends StatelessWidget {
   /// Optional explicit surface background override.
   final Color? color;
 
-  /// Optional explicit 1px border color override.
+  /// Optional explicit border color override.
   final Color? borderColor;
+
+  /// Border stroke thickness (defaults to crisp `1.5px`).
+  final double borderWidth;
 
   /// Optional explicit corner radius (defaults to `16px`).
   final double? borderRadius;
 
-  /// Adds ultra-soft ambient elevation where hierarchy benefits.
+  /// Adds hard-edged tactile offset shadow (`0, 3`, `blurRadius: 0`).
   final bool elevated;
 
-  /// Uses the recessed stone well fill (`#ECE8DF`).
+  /// Switches resting border to sharp Carbon Black (`#111114`).
+  final bool selected;
+
+  /// Uses recessed cool gray fill (`#E5E7EB`).
   final bool recessed;
 
-  /// Uses the focal Instrument Dark surface (`#15201A`) with subtle grain.
+  /// Uses bold Carbon Black surface (`#111114`) with dark border.
   final bool darkInstrument;
 
-  /// Overlays subtle deterministic ~2% paper/anodized noise.
+  /// Overlays subtle deterministic noise for tactile hardware depth.
   final bool grain;
 
   @override
@@ -64,9 +74,11 @@ class LedgerCard extends StatelessWidget {
                 : t.surface);
 
     final resolvedBorder = borderColor ??
-        (darkInstrument ? t.instrumentBorder : t.hairline);
-
-    final showGrain = grain || darkInstrument;
+        (darkInstrument
+            ? t.instrumentBorder
+            : selected
+                ? t.borderInteractive
+                : t.hairline);
 
     final innerContent = Material(
       type: MaterialType.transparency,
@@ -83,10 +95,10 @@ class LedgerCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: resolvedColor,
         borderRadius: radius,
-        border: Border.all(color: resolvedBorder, width: 1),
+        border: Border.all(color: resolvedBorder, width: borderWidth),
         boxShadow: elevated ? t.ambientShadow : null,
       ),
-      child: showGrain
+      child: grain
           ? Stack(
               children: <Widget>[
                 innerContent,

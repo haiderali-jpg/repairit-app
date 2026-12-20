@@ -9,16 +9,14 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
-import 'ledger_card.dart';
+import 'kinetic_button.dart';
 import 'repairit_toast.dart';
-import 'tactile_pressable.dart';
 
-/// Unmistakable crimson Hard Safety Stop gate rendered whenever a `danger`
-/// hazard is detected.
+/// Stark crimson (`#DC2626`) + Carbon Black (`#111114`) Hard Safety Stop gate
+/// rendered whenever a lethal `danger` hazard is detected.
 ///
-/// Triggers [HapticFeedback.heavyImpact] on display, hides DIY steps in parent
-/// screens, and exposes tap-to-call buttons for Rescue `1122` and Gas `1199`
-/// (SNGPL / SSGC 24/7) with automatic clipboard fallback.
+/// Clearly distinct from brand Electric Orange so emergencies read instantly.
+/// Triggers non-blocking `HapticFeedback.heavyImpact()` on mount and tap.
 class SafetyStopPanel extends StatefulWidget {
   /// Creates a Hard Safety Stop panel.
   const SafetyStopPanel({
@@ -49,7 +47,7 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
   @override
   void initState() {
     super.initState();
-    HapticFeedback.heavyImpact();
+    unawaited(HapticFeedback.heavyImpact());
   }
 
   Future<void> _call(String number) async {
@@ -63,134 +61,135 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final text = context.appText;
+    final radius = BorderRadius.circular(t.radiusCard);
 
-    return LedgerCard(
-      color: t.dangerWash,
-      borderColor: t.dangerBorder,
-      elevated: true,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: t.danger,
-                  borderRadius: BorderRadius.circular(t.radiusControl),
-                ),
-                child: Center(
-                  child: Icon(
-                    AppIcons.shieldAlert,
-                    size: AppIcons.size,
-                    color: t.onAccent,
-                  ),
-                ),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: t.dangerWash,
+        borderRadius: radius,
+        border: Border.all(color: t.danger, width: 2),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: t.inkPrimary,
+            blurRadius: 0,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            // Stark Carbon Black + Crimson emergency header stripe
+            Container(
+              width: double.infinity,
+              color: t.inkPrimary,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'HARD SAFETY STOP',
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: t.danger,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: Icon(
+                        AppIcons.shieldAlert,
+                        size: 16,
+                        color: t.onAccent,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      'HARD SAFETY STOP · 220V / GAS',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.eyebrow.copyWith(color: t.danger),
+                      style: text.eyebrow.copyWith(
+                        color: t.instrumentInkPrimary,
+                      ),
                     ),
-                    const SizedBox(height: 2),
+                  ),
+                ],
+              ),
+            ),
+            Container(height: 3, width: double.infinity, color: t.danger),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Stop — safety hazard detected',
+                    style: text.screenTitle.copyWith(color: t.danger),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    widget.reason,
+                    style: text.body.copyWith(
+                      color: t.inkPrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (widget.warningText != null &&
+                      widget.warningText!.trim().isNotEmpty) ...<Widget>[
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Stop — safety hazard detected',
-                      style: text.sectionHeading.copyWith(color: t.danger),
+                      widget.warningText!.trim(),
+                      style: text.bodyCompact.copyWith(color: t.inkPrimary),
                     ),
                   ],
-                ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Do not attempt DIY repairs. Switch off the main breaker or gas valve only if safe to reach.',
+                    style: text.bodyCompact.copyWith(
+                      color: t.danger,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  KineticButton(
+                    label:
+                        'Call Rescue ${SafetyConstants.rescueEmergencyNumber}',
+                    icon: AppIcons.phone,
+                    variant: KineticButtonVariant.danger,
+                    onPressed: () =>
+                        _call(SafetyConstants.rescueEmergencyNumber),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  KineticButton(
+                    label:
+                        'Call Gas ${SafetyConstants.gasEmergencyNumber} (SNGPL / SSGC)',
+                    icon: AppIcons.phone,
+                    variant: KineticButtonVariant.surface,
+                    onPressed: () => _call(SafetyConstants.gasEmergencyNumber),
+                  ),
+                  if (widget.onCopySummary != null) ...<Widget>[
+                    const SizedBox(height: AppSpacing.sm),
+                    TextButton.icon(
+                      onPressed: () {
+                        unawaited(HapticFeedback.lightImpact());
+                        widget.onCopySummary!();
+                      },
+                      style: TextButton.styleFrom(foregroundColor: t.danger),
+                      icon: const Icon(AppIcons.copy, size: 18),
+                      label: const Text('Copy summary'),
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Divider(height: 1, color: t.dangerBorder),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            widget.reason,
-            style: text.body.copyWith(
-              color: t.inkPrimary,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          if (widget.warningText != null &&
-              widget.warningText!.trim().isNotEmpty) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              widget.warningText!.trim(),
-              style: text.bodyCompact.copyWith(color: t.inkPrimary),
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Do not attempt DIY repairs. Switch off the main breaker or gas valve only if safe to reach.',
-            style: text.bodyCompact.copyWith(
-              color: t.danger,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          TactilePressable(
-            borderRadius: BorderRadius.circular(t.radiusButton),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () => _call(SafetyConstants.rescueEmergencyNumber),
-                style: FilledButton.styleFrom(
-                  backgroundColor: t.danger,
-                  foregroundColor: t.onAccent,
-                ),
-                icon: const Icon(AppIcons.phone, size: AppIcons.size),
-                label: const Text(
-                  'Call Rescue ${SafetyConstants.rescueEmergencyNumber}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          TactilePressable(
-            borderRadius: BorderRadius.circular(t.radiusButton),
-            child: SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _call(SafetyConstants.gasEmergencyNumber),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: t.surface,
-                  foregroundColor: t.danger,
-                  side: BorderSide(color: t.dangerBorder, width: 1),
-                ),
-                icon: const Icon(AppIcons.phone, size: AppIcons.size),
-                label: const Text(
-                  'Call Gas ${SafetyConstants.gasEmergencyNumber} (SNGPL / SSGC)',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          ),
-          if (widget.onCopySummary != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
-            TextButton.icon(
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                widget.onCopySummary!();
-              },
-              style: TextButton.styleFrom(foregroundColor: t.danger),
-              icon: const Icon(AppIcons.copy, size: 18),
-              label: const Text('Copy summary'),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

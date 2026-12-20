@@ -5,8 +5,8 @@ import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 
-/// Compact concentric badge used for safety levels, difficulty tags, log
-/// statuses, voltage indicators, and monospaced appliance error codes.
+/// Sharp high-contrast badge used for safety levels, difficulty tags, log
+/// statuses, voltage specs, and bold Carbon Black error-code plaques.
 class StatusBadge extends StatelessWidget {
   /// Creates a custom status badge.
   const StatusBadge({
@@ -27,8 +27,9 @@ class StatusBadge extends StatelessWidget {
         return StatusBadge(
           key: key,
           label: level.label,
-          backgroundColor: t.accentWash,
-          foregroundColor: t.accent,
+          backgroundColor: t.safeWash,
+          foregroundColor: t.safe,
+          borderColor: t.safeBorder,
         );
       case SafetyLevel.caution:
         return StatusBadge(
@@ -36,6 +37,7 @@ class StatusBadge extends StatelessWidget {
           label: level.label,
           backgroundColor: t.cautionWash,
           foregroundColor: t.caution,
+          borderColor: t.cautionBorder,
         );
       case SafetyLevel.danger:
         return StatusBadge(
@@ -48,14 +50,15 @@ class StatusBadge extends StatelessWidget {
     }
   }
 
-  /// Warm stone badge for [SkillTag].
+  /// Crisp neutral badge for [SkillTag].
   factory StatusBadge.skill(SkillTag tag, {Key? key}) {
     const t = RepairItTokens.light;
     return StatusBadge(
       key: key,
       label: tag.label,
-      backgroundColor: t.surfaceRecessed,
-      foregroundColor: t.inkSecondary,
+      backgroundColor: t.canvas,
+      foregroundColor: t.inkPrimary,
+      borderColor: t.hairline,
     );
   }
 
@@ -67,27 +70,30 @@ class StatusBadge extends StatelessWidget {
         return StatusBadge(
           key: key,
           label: status.label,
-          backgroundColor: t.accentWash,
-          foregroundColor: t.accent,
+          backgroundColor: t.safeWash,
+          foregroundColor: t.safe,
+          borderColor: t.safeBorder,
         );
       case RepairLogStatus.calledTech:
         return StatusBadge(
           key: key,
           label: status.label,
-          backgroundColor: t.cautionWash,
-          foregroundColor: t.caution,
+          backgroundColor: t.accentWash,
+          foregroundColor: t.accentPressed,
+          borderColor: t.accentBorder,
         );
       case RepairLogStatus.inProgress:
         return StatusBadge(
           key: key,
           label: status.label,
-          backgroundColor: t.surfaceRecessed,
-          foregroundColor: t.inkSecondary,
+          backgroundColor: t.canvas,
+          foregroundColor: t.inkPrimary,
+          borderColor: t.hairline,
         );
     }
   }
 
-  /// Monospaced error code badge (for example, `E6`, `RED LOS`).
+  /// High-contrast monospaced error code plaque (e.g., `E6`, `RED LOS`).
   factory StatusBadge.code(String code, {SafetyLevel? severity, Key? key}) {
     const t = RepairItTokens.light;
     final isDanger = severity == SafetyLevel.danger;
@@ -95,21 +101,20 @@ class StatusBadge extends StatelessWidget {
       key: key,
       label: code,
       useMono: true,
-      backgroundColor: isDanger ? t.dangerWash : t.surfaceRecessed,
-      foregroundColor: isDanger ? t.danger : t.inkPrimary,
-      borderColor: isDanger ? t.dangerBorder : t.hairline,
+      backgroundColor: isDanger ? t.danger : t.inkPrimary,
+      foregroundColor: t.onAccent,
     );
   }
 
-  /// Caution label badge (for example, `"Unverified AI suggestion"`).
+  /// Orange caution label badge (e.g., `"Unverified AI suggestion"`).
   factory StatusBadge.caution(String label, {Key? key}) {
     const t = RepairItTokens.light;
     return StatusBadge(
       key: key,
       label: label,
-      backgroundColor: t.cautionWash,
-      foregroundColor: t.caution,
-      borderColor: t.cautionBorder,
+      backgroundColor: t.accentWash,
+      foregroundColor: t.accentPressed,
+      borderColor: t.accentBorder,
     );
   }
 
@@ -121,8 +126,9 @@ class StatusBadge extends StatelessWidget {
       label: label,
       useMono: true,
       icon: icon,
-      backgroundColor: t.surfaceRecessed,
+      backgroundColor: t.canvas,
       foregroundColor: t.inkSecondary,
+      borderColor: t.hairline,
     );
   }
 
@@ -141,7 +147,7 @@ class StatusBadge extends StatelessWidget {
   /// Uses `IBM Plex Mono` tabular figures when true.
   final bool useMono;
 
-  /// Optional leading 1.5px icon.
+  /// Optional leading icon.
   final IconData? icon;
 
   @override
@@ -153,7 +159,7 @@ class StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
+        vertical: 4,
       ),
       decoration: BoxDecoration(
         color: backgroundColor,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -14,7 +16,8 @@ import 'diagnose_tab.dart';
 import 'log_tab.dart';
 import 'settings_tab.dart';
 
-/// Root 4-tab navigation shell starting directly on `Diagnose`.
+/// Root 4-tab navigation shell featuring a floating Carbon Black (`#111114`)
+/// dock with a sliding Electric Orange (`#FF5500`) active pill.
 class HomeShell extends StatefulWidget {
   /// Creates the home shell.
   const HomeShell({super.key});
@@ -56,7 +59,7 @@ class _HomeShellState extends State<HomeShell> {
 
   void _selectTab(int index) {
     if (_selectedIndex == index) return;
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     setState(() {
       _selectedIndex = index;
     });
@@ -84,7 +87,7 @@ class _HomeShellState extends State<HomeShell> {
           child: tabs[_selectedIndex],
         ),
       ),
-      bottomNavigationBar: _InstrumentBottomBar(
+      bottomNavigationBar: _FloatingCarbonDock(
         selectedIndex: _selectedIndex,
         onTap: _selectTab,
       ),
@@ -92,8 +95,8 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-class _InstrumentBottomBar extends StatelessWidget {
-  const _InstrumentBottomBar({
+class _FloatingCarbonDock extends StatelessWidget {
+  const _FloatingCarbonDock({
     required this.selectedIndex,
     required this.onTap,
   });
@@ -107,7 +110,7 @@ class _InstrumentBottomBar extends StatelessWidget {
     final text = context.appText;
     final duration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 150),
+      const Duration(milliseconds: 220),
     );
 
     const items = <({String label, IconData icon})>[
@@ -117,69 +120,105 @@ class _InstrumentBottomBar extends StatelessWidget {
       (label: 'Settings', icon: AppIcons.settings),
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: t.navBar,
-        border: Border(
-          top: BorderSide(color: t.hairline, width: 1),
-        ),
-      ),
+    return ColoredBox(
+      color: t.canvas,
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: List<Widget>.generate(items.length, (index) {
-              final item = items[index];
-              final isActive = index == selectedIndex;
-              final fg = isActive ? t.accent : t.inkMuted;
-
-              return Expanded(
-                child: Semantics(
-                  selected: isActive,
-                  button: true,
-                  label: item.label,
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      onTap: () => onTap(index),
-                      splashColor: t.accent.withValues(alpha: 0.06),
-                      highlightColor: t.accent.withValues(alpha: 0.04),
-                      child: SizedBox(
-                        height: 64,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            AnimatedContainer(
-                              duration: duration,
-                              curve: Curves.easeOutCubic,
-                              width: isActive ? 20 : 4,
-                              height: 4,
-                              decoration: BoxDecoration(
-                                color:
-                                    isActive ? t.accent : Colors.transparent,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Icon(item.icon, size: AppIcons.size, color: fg),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              item.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: isActive
-                                  ? text.navLabelActive.copyWith(color: fg)
-                                  : text.navLabel.copyWith(color: fg),
-                            ),
-                          ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.xs,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
+          child: Container(
+            height: 68,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: t.navBar,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: t.instrumentBorder, width: 1.5),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: t.inkPrimary.withValues(alpha: 0.22),
+                  blurRadius: 0,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final slotWidth = constraints.maxWidth / items.length;
+                return Stack(
+                  children: <Widget>[
+                    // Sliding Electric Orange active pill
+                    AnimatedPositioned(
+                      duration: duration,
+                      curve: Curves.easeOutCubic,
+                      left: selectedIndex * slotWidth,
+                      top: 0,
+                      bottom: 0,
+                      width: slotWidth,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: t.accent,
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              );
-            }),
+                    Row(
+                      children: List<Widget>.generate(items.length, (index) {
+                        final item = items[index];
+                        final isActive = index == selectedIndex;
+                        final fg = isActive
+                            ? t.instrumentInkPrimary
+                            : t.dockInactive;
+
+                        return Expanded(
+                          child: Semantics(
+                            selected: isActive,
+                            button: true,
+                            label: item.label,
+                            child: Material(
+                              type: MaterialType.transparency,
+                              borderRadius: BorderRadius.circular(14),
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(14),
+                                splashColor:
+                                    t.onAccent.withValues(alpha: 0.12),
+                                highlightColor:
+                                    t.onAccent.withValues(alpha: 0.06),
+                                onTap: () => onTap(index),
+                                child: SizedBox(
+                                  height: 56,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      Icon(item.icon, size: 19, color: fg),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        item.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: isActive
+                                            ? text.navLabelActive
+                                                .copyWith(color: fg)
+                                            : text.navLabel.copyWith(color: fg),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

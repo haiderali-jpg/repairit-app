@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -8,14 +10,16 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import '../widgets/appliance_glyph.dart';
+import '../widgets/appliance_morph_route.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/status_badge.dart';
-import '../widgets/tactile_pressable.dart';
 import 'diagnostic_tree_screen.dart';
 
-/// Instant offline brand and normalized error-code directory tab.
+/// High-contrast offline brand & error-code directory with Carbon Black code
+/// plaques and morphing guide transitions.
 class CodesTab extends StatefulWidget {
   /// Creates the Codes tab.
   const CodesTab({super.key});
@@ -44,25 +48,12 @@ class _CodesTabState extends State<CodesTab> {
   }
 
   void _clearFilters() {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     _queryController.clear();
     setState(() {
       _query = '';
       _selectedBrand = 'All';
     });
-  }
-
-  void _openLinkedGuide(RepairProvider repair, ApplianceErrorCode code) {
-    final guide = repair.guideById(code.linkedGuideId);
-    if (guide == null) return;
-    Navigator.of(context).push(
-      AppTheme.route<void>(
-        (_) => DiagnosticTreeScreen(
-          guide: guide,
-          errorCodeLabel: '${code.brand} ${code.code}',
-        ),
-      ),
-    );
   }
 
   @override
@@ -100,20 +91,20 @@ class _CodesTabState extends State<CodesTab> {
               overflow: TextOverflow.ellipsis,
               style: text.eyebrow,
             ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: 2),
             Text('Error codes', style: text.screenDisplay),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             TextField(
               controller: _queryController,
               onChanged: (value) => setState(() => _query = value),
               textInputAction: TextInputAction.search,
-              style: text.monoData.copyWith(color: t.inkPrimary),
+              style: text.monoDataBold.copyWith(color: t.inkPrimary),
               decoration: InputDecoration(
                 hintText: 'Enter code or LED (e.g., e-06, E01, RED LOS)',
                 prefixIcon: Icon(
                   AppIcons.search,
                   size: AppIcons.size,
-                  color: t.inkMuted,
+                  color: t.accent,
                 ),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
@@ -123,14 +114,14 @@ class _CodesTabState extends State<CodesTab> {
                         ),
                         tooltip: 'Clear code search',
                         onPressed: () {
-                          HapticFeedback.selectionClick();
+                          unawaited(HapticFeedback.selectionClick());
                           _queryController.clear();
                           setState(() => _query = '');
                         },
                         icon: Icon(
                           AppIcons.close,
                           size: AppIcons.size,
-                          color: t.inkMuted,
+                          color: t.inkPrimary,
                         ),
                       )
                     : null,
@@ -165,15 +156,17 @@ class _CodesTabState extends State<CodesTab> {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: t.surfaceRecessed,
+                    color: t.inkPrimary,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '${matches.length}',
-                    style: text.monoCaptionBold.copyWith(color: t.inkSecondary),
+                    style: text.monoCaptionBold.copyWith(
+                      color: t.instrumentInkPrimary,
+                    ),
                   ),
                 ),
               ],
@@ -195,13 +188,11 @@ class _CodesTabState extends State<CodesTab> {
                 child: Column(
                   children: List<Widget>.generate(matches.length, (index) {
                     final code = matches[index].errorCode;
+                    final guide = repair.guideById(code.linkedGuideId);
                     return Column(
                       children: <Widget>[
-                        if (index > 0) const Divider(height: 1),
-                        _CodeDirectoryRow(
-                          code: code,
-                          onTap: () => _openLinkedGuide(repair, code),
-                        ),
+                        if (index > 0) const Divider(height: 1.5),
+                        _CodeDirectoryRow(code: code, linkedGuide: guide),
                       ],
                     );
                   }),
@@ -217,72 +208,83 @@ class _CodesTabState extends State<CodesTab> {
 class _CodeDirectoryRow extends StatelessWidget {
   const _CodeDirectoryRow({
     required this.code,
-    required this.onTap,
+    required this.linkedGuide,
   });
 
   final ApplianceErrorCode code;
-  final VoidCallback onTap;
+  final RepairGuide? linkedGuide;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final text = context.appText;
 
-    return TactilePressable(
-      onTap: onTap,
-      borderRadius: BorderRadius.zero,
-      haptic: TactileHaptic.selection,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      StatusBadge.code(code.code, severity: code.severity),
-                      StatusBadge.safety(code.severity),
-                      Text(
-                        '${code.brand} · ${code.applianceType}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.labelBold.copyWith(color: t.inkSecondary),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    code.meaning,
-                    style: text.body.copyWith(color: t.inkPrimary),
-                  ),
-                  if (code.isModelDependent) ...<Widget>[
-                    const SizedBox(height: 6),
+    final rowContent = Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    StatusBadge.code(code.code, severity: code.severity),
+                    StatusBadge.safety(code.severity),
                     Text(
-                      'Typical meaning — confirm against unit label',
-                      style: text.label.copyWith(color: t.caution),
+                      '${code.brand} · ${code.applianceType}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelBold.copyWith(color: t.inkSecondary),
                     ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  code.meaning,
+                  style: text.body.copyWith(color: t.inkPrimary),
+                ),
+                if (code.isModelDependent) ...<Widget>[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Typical meaning — confirm against unit label',
+                    style: text.label.copyWith(color: t.accentPressed),
+                  ),
                 ],
-              ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Icon(
-                AppIcons.chevronRight,
-                size: 18,
-                color: t.inkMuted,
-              ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Icon(
+              AppIcons.chevronRight,
+              size: 18,
+              color: t.inkPrimary,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+
+    final guide = linkedGuide;
+    if (guide == null) return rowContent;
+
+    return ApplianceMorphTile(
+      appliance: ApplianceKind.fromGuide(guide),
+      originColor: t.surface,
+      originRadius: 0,
+      borderRadius: BorderRadius.zero,
+      enablePressScale: false,
+      destinationBuilder: (_) => DiagnosticTreeScreen(
+        guide: guide,
+        errorCodeLabel: '${code.brand} ${code.code}',
+      ),
+      child: rowContent,
     );
   }
 }

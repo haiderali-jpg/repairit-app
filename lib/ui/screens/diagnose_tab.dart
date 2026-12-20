@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -8,16 +10,22 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import '../widgets/appliance_glyph.dart';
+import '../widgets/appliance_morph_route.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/filter_pill.dart';
+import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/status_badge.dart';
-import '../widgets/tactile_pressable.dart';
+import 'appliance_guides_screen.dart';
 import 'diagnostic_tree_screen.dart';
 import 'photo_triage_screen.dart';
 
-/// Primary Home / Triage tab anchored by a focal Instrument Dark lookup hero,
-/// compact inline safety strip, tactile filter pills, and hairline manual rows.
+/// Bold Electric Orange + Carbon Black Home / Triage tab featuring:
+/// - High-contrast Carbon Black command hero with Electric Orange primary CTA
+/// - 2-column Interactive Appliance Launcher Grid (morphing 3-stage transitions)
+/// - Crisp inline safety notice strip & draft resume shortcut
+/// - Skill filters and punchy manual rows launching via [ApplianceMorphRoute]
 class DiagnoseTab extends StatefulWidget {
   /// Creates the Diagnose tab.
   const DiagnoseTab({
@@ -33,17 +41,6 @@ class DiagnoseTab extends StatefulWidget {
 }
 
 class _DiagnoseTabState extends State<DiagnoseTab> {
-  static const List<String> _categories = <String>[
-    'Cooling & AC',
-    'Electrical & UPS',
-    'Internet & Routers',
-    'Plumbing & Water',
-    'Fans & Lighting',
-    'Kitchen & Geyser',
-    'Washing Machines',
-    'Dispensers & Stabilizers',
-  ];
-
   static const Set<String> _mains220VCategories = <String>{
     'Cooling & AC',
     'Electrical & UPS',
@@ -67,16 +64,7 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
     super.dispose();
   }
 
-  void _openGuide(RepairGuide guide, {DiagnosticDraft? draft}) {
-    Navigator.of(context).push(
-      AppTheme.route<void>(
-        (_) => DiagnosticTreeScreen(guide: guide, initialDraft: draft),
-      ),
-    );
-  }
-
   void _openPhotoTriage() {
-    HapticFeedback.lightImpact();
     Navigator.of(context).push(
       AppTheme.route<void>(
         (_) => PhotoTriageScreen(
@@ -128,14 +116,14 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                       AppSpacing.xl,
                     ),
                     children: <Widget>[
-                      _EditorialHeader(guideCount: repair.guides.length),
-                      const SizedBox(height: AppSpacing.lg),
-                      _InstrumentHeroCard(
+                      _BrandHeader(guideCount: repair.guides.length),
+                      const SizedBox(height: AppSpacing.md),
+                      _CarbonCommandHero(
                         controller: _searchController,
                         searchQuery: repair.searchQuery,
                         onQueryChanged: repair.setSearchQuery,
                         onClearQuery: () {
-                          HapticFeedback.selectionClick();
+                          unawaited(HapticFeedback.selectionClick());
                           _searchController.clear();
                           repair.setSearchQuery('');
                         },
@@ -145,7 +133,7 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                         const SizedBox(height: AppSpacing.md),
                         _SafetyNoticeStrip(
                           onDismiss: () {
-                            HapticFeedback.selectionClick();
+                            unawaited(HapticFeedback.selectionClick());
                             repair.dismissSafetyNotice();
                           },
                         ),
@@ -155,10 +143,7 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                         const SizedBox(height: AppSpacing.md),
                         _ResumeDraftStrip(
                           guide: repair.activeDraftGuide!,
-                          onResume: () => _openGuide(
-                            repair.activeDraftGuide!,
-                            draft: repair.activeDraft,
-                          ),
+                          draft: repair.activeDraft!,
                         ),
                       ],
                       const SizedBox(height: AppSpacing.xl),
@@ -166,45 +151,45 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                         children: <Widget>[
                           Expanded(
                             child: Text(
-                              'CATEGORIES',
+                              'APPLIANCES',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: text.eyebrow,
                             ),
                           ),
-                          if (repair.selectedCategory != null)
-                            TextButton(
-                              onPressed: () {
-                                HapticFeedback.selectionClick();
-                                repair.setCategoryFilter(null);
-                              },
-                              child: const Text('Show all'),
-                            ),
+                          Text(
+                            'TAP TO INSPECT',
+                            style: text.eyebrow.copyWith(color: t.accent),
+                          ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: _categories.map((category) {
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: ApplianceKind.featured.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: AppSpacing.md,
+                          mainAxisSpacing: AppSpacing.md,
+                          mainAxisExtent: 112,
+                        ),
+                        itemBuilder: (context, index) {
+                          final appliance = ApplianceKind.featured[index];
                           final count = repair.guides
-                              .where((g) => g.category == category)
+                              .where(appliance.matchesGuide)
                               .length;
-                          final selected = repair.selectedCategory == category;
-                          return FilterPill(
-                            label: category,
-                            icon: AppIcons.forCategory(category),
-                            trailingCount: count,
-                            selected: selected,
-                            onTap: () => repair.setCategoryFilter(
-                              selected ? null : category,
-                            ),
+                          return _ApplianceLauncherTile(
+                            appliance: appliance,
+                            guideCount: count,
+                            isAccentFeatured: index == 0,
                           );
-                        }).toList(),
+                        },
                       ),
-                      const SizedBox(height: AppSpacing.lg),
+                      const SizedBox(height: AppSpacing.xl),
                       Text(
-                        'DIFFICULTY',
+                        'SKILL LEVEL',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.eyebrow,
@@ -240,20 +225,27 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                               style: text.sectionHeading,
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.sm),
+                          if (repair.selectedCategory != null)
+                            TextButton(
+                              onPressed: () {
+                                unawaited(HapticFeedback.selectionClick());
+                                repair.setCategoryFilter(null);
+                              },
+                              child: const Text('Show all'),
+                            ),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.sm,
-                              vertical: AppSpacing.xs,
+                              vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: t.surfaceRecessed,
+                              color: t.inkPrimary,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               '${repair.filteredGuides.length}',
                               style: text.monoCaptionBold.copyWith(
-                                color: t.inkSecondary,
+                                color: t.instrumentInkPrimary,
                               ),
                             ),
                           ),
@@ -285,11 +277,10 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                                     .contains(guide.category);
                                 return Column(
                                   children: <Widget>[
-                                    if (index > 0) const Divider(height: 1),
+                                    if (index > 0) const Divider(height: 1.5),
                                     _GuideManualRow(
                                       guide: guide,
                                       showVoltageSpec: showVoltage,
-                                      onTap: () => _openGuide(guide),
                                     ),
                                   ],
                                 );
@@ -305,8 +296,8 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
   }
 }
 
-class _EditorialHeader extends StatelessWidget {
-  const _EditorialHeader({required this.guideCount});
+class _BrandHeader extends StatelessWidget {
+  const _BrandHeader({required this.guideCount});
 
   final int guideCount;
 
@@ -315,64 +306,62 @@ class _EditorialHeader extends StatelessWidget {
     final t = context.tokens;
     final text = context.appText;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: <Widget>[
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: 4,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                '220V · $guideCount MANUALS',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.eyebrow,
               ),
-              decoration: BoxDecoration(
-                color: t.accentWash,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: t.accentBorder, width: 1),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: t.accent,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      'OFFLINE READY',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.eyebrow.copyWith(color: t.accent),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Text(
-              '220V · $guideCount MANUALS',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.eyebrow,
-            ),
-          ],
+              const SizedBox(height: 2),
+              Text('RepairIt', style: text.screenDisplay),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Text('RepairIt', style: text.screenDisplay),
+        const SizedBox(width: AppSpacing.sm),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: t.inkPrimary,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: t.accent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'OFFLINE READY',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.eyebrow.copyWith(
+                  fontSize: 10,
+                  color: t.instrumentInkPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
 }
 
-class _InstrumentHeroCard extends StatelessWidget {
-  const _InstrumentHeroCard({
+class _CarbonCommandHero extends StatelessWidget {
+  const _CarbonCommandHero({
     required this.controller,
     required this.searchQuery,
     required this.onQueryChanged,
@@ -390,7 +379,7 @@ class _InstrumentHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final text = context.appText;
-    final controlRadius = BorderRadius.circular(t.radiusControl);
+    final controlRadius = BorderRadius.circular(t.radiusButton);
 
     return LedgerCard(
       darkInstrument: true,
@@ -399,23 +388,40 @@ class _InstrumentHeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            'FIELD TRIAGE',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: text.eyebrow.copyWith(color: t.instrumentInkMuted),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  'COMMAND DECK',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.eyebrow.copyWith(color: t.accent),
+                ),
+              ),
+              Container(
+                width: 28,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: t.accent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Look up a fault or inspect by photo',
-            style: text.sectionHeading.copyWith(color: t.instrumentInkPrimary),
+            'Spot the fault. Fix it safely.',
+            style: text.screenTitle.copyWith(
+              color: t.instrumentInkPrimary,
+              fontSize: 21,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           TextField(
             controller: controller,
             onChanged: onQueryChanged,
             textInputAction: TextInputAction.search,
-            cursorColor: t.instrumentInkPrimary,
+            cursorColor: t.accent,
             style: text.body.copyWith(color: t.instrumentInkPrimary),
             decoration: InputDecoration(
               filled: true,
@@ -425,7 +431,7 @@ class _InstrumentHeroCard extends StatelessWidget {
               prefixIcon: Icon(
                 AppIcons.search,
                 size: AppIcons.size,
-                color: t.instrumentInkMuted,
+                color: t.accent,
               ),
               suffixIcon: searchQuery.isNotEmpty
                   ? IconButton(
@@ -444,38 +450,143 @@ class _InstrumentHeroCard extends StatelessWidget {
                   : null,
               border: OutlineInputBorder(
                 borderRadius: controlRadius,
-                borderSide: BorderSide(color: t.instrumentBorder, width: 1),
+                borderSide: BorderSide(color: t.instrumentBorder, width: 1.5),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: controlRadius,
-                borderSide: BorderSide(color: t.instrumentBorder, width: 1),
+                borderSide: BorderSide(color: t.instrumentBorder, width: 1.5),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: controlRadius,
-                borderSide: BorderSide(
-                  color: t.accentWash.withValues(alpha: 0.65),
-                  width: 1.5,
-                ),
+                borderSide: BorderSide(color: t.accent, width: 1.5),
               ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          TactilePressable(
-            borderRadius: BorderRadius.circular(t.radiusButton),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: onStartPhotoTriage,
-                icon: const Icon(AppIcons.camera, size: AppIcons.size),
-                label: const Text(
-                  'Start photo triage',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
+          KineticButton(
+            label: 'Start photo triage',
+            icon: AppIcons.camera,
+            variant: KineticButtonVariant.orange,
+            onPressed: onStartPhotoTriage,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ApplianceLauncherTile extends StatelessWidget {
+  const _ApplianceLauncherTile({
+    required this.appliance,
+    required this.guideCount,
+    required this.isAccentFeatured,
+  });
+
+  final ApplianceKind appliance;
+  final int guideCount;
+  final bool isAccentFeatured;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final text = context.appText;
+    final bg = isAccentFeatured ? t.accent : t.surface;
+    final fg = isAccentFeatured ? t.onAccent : t.inkPrimary;
+    final sub = isAccentFeatured
+        ? t.onAccent.withValues(alpha: 0.85)
+        : t.inkMuted;
+    final border = isAccentFeatured ? t.accentEdge : t.hairline;
+
+    return ApplianceMorphTile(
+      appliance: appliance,
+      originColor: bg,
+      originRadius: t.radiusCard,
+      destinationBuilder: (_) => ApplianceGuidesScreen(appliance: appliance),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(t.radiusCard),
+          border: Border.all(color: border, width: 1.5),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: isAccentFeatured
+                  ? t.accentEdge
+                  : t.ambientShadowColor,
+              blurRadius: 0,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: isAccentFeatured
+                        ? t.inkPrimary
+                        : t.canvas,
+                    borderRadius: BorderRadius.circular(11),
+                    border: isAccentFeatured
+                        ? null
+                        : Border.all(color: t.hairline, width: 1),
+                  ),
+                  child: Center(
+                    child: ApplianceGlyph(
+                      kind: appliance,
+                      size: 26,
+                      color: isAccentFeatured ? t.onAccent : t.inkPrimary,
+                      accentColor: isAccentFeatured ? t.accent : t.accent,
+                      strokeWidth: 2.3,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isAccentFeatured
+                        ? t.onAccent.withValues(alpha: 0.22)
+                        : t.inkPrimary,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    '$guideCount',
+                    style: text.monoCaptionBold.copyWith(
+                      fontSize: 11,
+                      color: t.onAccent,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  appliance.shortLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.cardTitle.copyWith(color: fg),
+                ),
+                Text(
+                  appliance.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.label.copyWith(fontSize: 11, color: sub),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -498,8 +609,8 @@ class _SafetyNoticeStrip extends StatelessWidget {
         AppSpacing.xs,
         AppSpacing.sm,
       ),
-      color: t.cautionWash,
-      borderColor: t.cautionBorder,
+      color: t.accentWash,
+      borderColor: t.accentBorder,
       borderRadius: t.radiusButton,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -509,7 +620,7 @@ class _SafetyNoticeStrip extends StatelessWidget {
             child: Icon(
               AppIcons.shieldAlert,
               size: 18,
-              color: t.caution,
+              color: t.accentPressed,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
@@ -521,7 +632,7 @@ class _SafetyNoticeStrip extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     'Safety first',
-                    style: text.labelBold.copyWith(color: t.caution),
+                    style: text.labelBold.copyWith(color: t.accentPressed),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -542,7 +653,7 @@ class _SafetyNoticeStrip extends StatelessWidget {
             icon: Icon(
               AppIcons.close,
               size: 18,
-              color: t.inkSecondary,
+              color: t.inkPrimary,
             ),
           ),
         ],
@@ -554,33 +665,40 @@ class _SafetyNoticeStrip extends StatelessWidget {
 class _ResumeDraftStrip extends StatelessWidget {
   const _ResumeDraftStrip({
     required this.guide,
-    required this.onResume,
+    required this.draft,
   });
 
   final RepairGuide guide;
-  final VoidCallback onResume;
+  final DiagnosticDraft draft;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final text = context.appText;
-    final radius = BorderRadius.circular(t.radiusButton);
 
-    return TactilePressable(
-      onTap: onResume,
-      borderRadius: radius,
-      haptic: TactileHaptic.selection,
+    return ApplianceMorphTile(
+      appliance: ApplianceKind.fromGuide(guide),
+      originColor: t.surface,
+      originRadius: t.radiusButton,
+      destinationBuilder: (_) =>
+          DiagnosticTreeScreen(guide: guide, initialDraft: draft),
       child: LedgerCard(
         padding: const EdgeInsets.all(AppSpacing.md),
-        color: t.accentWash,
-        borderColor: t.accentBorder,
+        selected: true,
+        elevated: true,
         borderRadius: t.radiusButton,
         child: Row(
           children: <Widget>[
-            Icon(
-              AppIcons.clock,
-              size: AppIcons.size,
-              color: t.accent,
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: t.accent,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Center(
+                child: Icon(AppIcons.clock, size: 18, color: t.onAccent),
+              ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -603,11 +721,7 @@ class _ResumeDraftStrip extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(
-              AppIcons.chevronRight,
-              size: AppIcons.size,
-              color: t.accent,
-            ),
+            Icon(AppIcons.chevronRight, size: 20, color: t.inkPrimary),
           ],
         ),
       ),
@@ -619,44 +733,48 @@ class _GuideManualRow extends StatelessWidget {
   const _GuideManualRow({
     required this.guide,
     required this.showVoltageSpec,
-    required this.onTap,
   });
 
   final RepairGuide guide;
   final bool showVoltageSpec;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final text = context.appText;
+    final appliance = ApplianceKind.fromGuide(guide);
     final costLabel = CostSafetyEvaluator.formatPkrRange(
       guide.diyCostPkrMin,
       guide.diyCostPkrMax,
     );
 
-    return TactilePressable(
-      onTap: onTap,
+    return ApplianceMorphTile(
+      appliance: appliance,
+      originColor: t.surface,
+      originRadius: 0,
       borderRadius: BorderRadius.zero,
-      haptic: TactileHaptic.selection,
+      enablePressScale: false,
+      destinationBuilder: (_) => DiagnosticTreeScreen(guide: guide),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Container(
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
-                color: t.surfaceRecessed,
-                borderRadius: BorderRadius.circular(t.radiusControl),
-                border: Border.all(color: t.hairline, width: 1),
+                color: t.canvas,
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: t.hairline, width: 1.5),
               ),
               child: Center(
-                child: Icon(
-                  AppIcons.forCategory(guide.category),
-                  size: 18,
+                child: ApplianceGlyph(
+                  kind: appliance,
+                  size: 24,
                   color: t.inkPrimary,
+                  accentColor: t.accent,
+                  strokeWidth: 2.3,
                 ),
               ),
             ),
@@ -687,18 +805,18 @@ class _GuideManualRow extends StatelessWidget {
                     'DIY $costLabel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.monoCaption,
+                    style: text.monoCaptionBold.copyWith(color: t.inkSecondary),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              padding: const EdgeInsets.only(top: 4),
               child: Icon(
                 AppIcons.chevronRight,
                 size: 18,
-                color: t.inkMuted,
+                color: t.inkPrimary,
               ),
             ),
           ],
@@ -718,9 +836,10 @@ class _LoadingView extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Center(
         child: LedgerCard(
+          elevated: true,
           child: Row(
             children: <Widget>[
-              Icon(AppIcons.clock, size: AppIcons.size, color: t.inkMuted),
+              Icon(AppIcons.clock, size: AppIcons.size, color: t.accent),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(

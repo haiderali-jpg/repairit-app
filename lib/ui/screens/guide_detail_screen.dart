@@ -12,15 +12,16 @@ import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 import '../widgets/countdown_timer_box.dart';
 import '../widgets/filter_pill.dart';
+import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/repairit_toast.dart';
 import '../widgets/sheet_drag_handle.dart';
 import '../widgets/status_badge.dart';
 import '../widgets/tactile_pressable.dart';
 
-/// Precision technician-sheet Guide Detail screen with a thin `3px` emerald
-/// progress rail, tabular metadata strip, tactile step checklist, recessed
-/// Instrument Timer Well, and thumb-friendly bottom-anchored action bar.
+/// Bold black-and-white technician sheet with a chunky `6px` Electric Orange
+/// [AnimatedFractionallySizedBox] progress rail, tactile step cards with
+/// scale-pop check circles, Carbon Black circular timer dial, and bottom CTA.
 class GuideDetailScreen extends StatefulWidget {
   /// Creates a guide detail screen.
   const GuideDetailScreen({
@@ -71,7 +72,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
   }
 
   void _toggleStep(int stepNumber) {
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     setState(() {
       if (_tickedSteps.contains(stepNumber)) {
         _tickedSteps.remove(stepNumber);
@@ -117,7 +118,6 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (modalContext, setSheetState) {
-            final t = modalContext.tokens;
             final text = modalContext.appText;
             final bottomInset = MediaQuery.of(modalContext).viewInsets.bottom;
 
@@ -169,30 +169,21 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      TactilePressable(
-                        borderRadius: BorderRadius.circular(t.radiusButton),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: () {
-                              HapticFeedback.lightImpact();
-                              Navigator.of(modalContext).pop(true);
-                            },
-                            child: const Text('Save entry'),
-                          ),
-                        ),
+                      KineticButton(
+                        label: 'Save entry',
+                        variant: KineticButtonVariant.orange,
+                        onPressed: () =>
+                            Navigator.of(modalContext).pop(true),
                       ),
                       const SizedBox(height: AppSpacing.sm),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: () {
-                            Navigator.of(modalContext).pop(false);
-                            _copySummary();
-                          },
-                          icon: const Icon(AppIcons.copy, size: 18),
-                          label: const Text('Copy summary'),
-                        ),
+                      KineticButton(
+                        label: 'Copy summary',
+                        icon: AppIcons.copy,
+                        variant: KineticButtonVariant.surface,
+                        onPressed: () {
+                          Navigator.of(modalContext).pop(false);
+                          unawaited(_copySummary());
+                        },
                       ),
                     ],
                   ),
@@ -242,7 +233,10 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
     final bookmarked = repair.isBookmarked(widget.guide.id);
     final totalSteps = widget.guide.repairSteps.length;
     final showVoltage = _mains220VCategories.contains(widget.guide.category);
-    final progressDuration = AppTheme.motionDuration(context);
+    final progressDuration = AppTheme.motionDuration(
+      context,
+      const Duration(milliseconds: 220),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -264,7 +258,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
             ),
             tooltip: bookmarked ? 'Remove bookmark' : 'Bookmark guide',
             onPressed: () {
-              HapticFeedback.selectionClick();
+              unawaited(HapticFeedback.selectionClick());
               repair.toggleBookmark(widget.guide.id);
             },
             icon: Icon(
@@ -286,25 +280,22 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
       ),
       body: Column(
         children: <Widget>[
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return Container(
-                height: 3,
-                width: double.infinity,
-                color: t.hairline,
-                alignment: Alignment.centerLeft,
-                child: AnimatedContainer(
-                  duration: progressDuration,
-                  curve: Curves.easeOutCubic,
-                  height: 3,
-                  width: constraints.maxWidth * _completionRatio,
-                  color: t.accent,
-                ),
-              );
-            },
+          // Chunky 6px Electric Orange step completion bar
+          Container(
+            height: 6,
+            width: double.infinity,
+            color: t.surfaceRecessed,
+            child: AnimatedFractionallySizedBox(
+              duration: progressDuration,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.centerLeft,
+              widthFactor: _completionRatio,
+              child: ColoredBox(color: t.accent),
+            ),
           ),
           Expanded(
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
                 AppSpacing.lg,
@@ -323,13 +314,24 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      '${_tickedSteps.length}/$totalSteps STEPS',
-                      style: text.eyebrow.copyWith(
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
                         color: _tickedSteps.length == totalSteps &&
                                 totalSteps > 0
                             ? t.accent
-                            : t.inkSecondary,
+                            : t.inkPrimary,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${_tickedSteps.length}/$totalSteps STEPS',
+                        style: text.eyebrow.copyWith(
+                          color: t.instrumentInkPrimary,
+                          fontSize: 10,
+                        ),
                       ),
                     ),
                   ],
@@ -337,17 +339,12 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 Text(widget.guide.title, style: text.screenTitle),
                 const SizedBox(height: AppSpacing.md),
-                Container(
-                  width: double.infinity,
+                LedgerCard(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: t.surfaceRecessed,
-                    borderRadius: BorderRadius.circular(t.radiusButton),
-                    border: Border.all(color: t.hairline, width: 1),
-                  ),
+                  borderRadius: t.radiusButton,
                   child: Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
+                    spacing: 6,
+                    runSpacing: 6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       StatusBadge.skill(widget.guide.skillTag),
@@ -360,12 +357,14 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                         '${widget.guide.toolsNeeded.length} ${widget.guide.toolsNeeded.length == 1 ? 'tool' : 'tools'}',
                         icon: AppIcons.diagnose,
                       ),
-                      if (showVoltage) StatusBadge.spec('220V', icon: AppIcons.electrical),
+                      if (showVoltage)
+                        StatusBadge.spec('220V', icon: AppIcons.electrical),
                     ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 LedgerCard(
+                  darkInstrument: true,
                   elevated: true,
                   child: Row(
                     children: <Widget>[
@@ -373,21 +372,43 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text('DIY RANGE', style: text.eyebrow),
+                            Text(
+                              'DIY RANGE',
+                              style: text.eyebrow.copyWith(color: t.accent),
+                            ),
                             const SizedBox(height: AppSpacing.xs),
-                            Text(cost.diyRangeLabel, style: text.monoDataBold),
+                            Text(
+                              cost.diyRangeLabel,
+                              style: text.monoDataBold.copyWith(
+                                color: t.instrumentInkPrimary,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      Container(width: 1, height: 36, color: t.hairline),
+                      Container(
+                        width: 1.5,
+                        height: 36,
+                        color: t.instrumentBorder,
+                      ),
                       const SizedBox(width: AppSpacing.lg),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text('TECHNICIAN RANGE', style: text.eyebrow),
+                            Text(
+                              'TECHNICIAN RANGE',
+                              style: text.eyebrow.copyWith(
+                                color: t.instrumentInkMuted,
+                              ),
+                            ),
                             const SizedBox(height: AppSpacing.xs),
-                            Text(cost.techRangeLabel, style: text.monoDataBold),
+                            Text(
+                              cost.techRangeLabel,
+                              style: text.monoDataBold.copyWith(
+                                color: t.instrumentInkPrimary,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -401,10 +422,10 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                     borderRadius: t.radiusButton,
                     color: widget.guide.safetyLevel == SafetyLevel.danger
                         ? t.dangerWash
-                        : t.cautionWash,
+                        : t.accentWash,
                     borderColor: widget.guide.safetyLevel == SafetyLevel.danger
                         ? t.dangerBorder
-                        : t.cautionBorder,
+                        : t.accentBorder,
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
@@ -418,7 +439,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                             color:
                                 widget.guide.safetyLevel == SafetyLevel.danger
                                     ? t.danger
-                                    : t.caution,
+                                    : t.accentPressed,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
@@ -462,10 +483,10 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                                 Padding(
                                   padding: const EdgeInsets.only(top: 7),
                                   child: Container(
-                                    width: 5,
-                                    height: 5,
+                                    width: 6,
+                                    height: 6,
                                     decoration: BoxDecoration(
-                                      color: t.inkMuted,
+                                      color: t.accent,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -498,47 +519,33 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: AppSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: t.surfaceRecessed,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '${_tickedSteps.length}/$totalSteps',
-                        style: text.monoCaptionBold.copyWith(
-                          color: t.inkSecondary,
-                        ),
-                      ),
+                    Text(
+                      '${_tickedSteps.length}/$totalSteps',
+                      style: text.monoCaptionBold.copyWith(color: t.accent),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                LedgerCard(
-                  padding: EdgeInsets.zero,
-                  elevated: true,
-                  child: Column(
-                    children: List<Widget>.generate(
-                      widget.guide.repairSteps.length,
-                      (index) {
-                        final step = widget.guide.repairSteps[index];
-                        final checked = _tickedSteps.contains(step.stepNumber);
+                const SizedBox(height: AppSpacing.md),
+                Column(
+                  children: List<Widget>.generate(
+                    widget.guide.repairSteps.length,
+                    (index) {
+                      final step = widget.guide.repairSteps[index];
+                      final checked = _tickedSteps.contains(step.stepNumber);
 
-                        return Column(
-                          children: <Widget>[
-                            if (index > 0) const Divider(height: 1),
-                            _RepairStepRow(
-                              step: step,
-                              checked: checked,
-                              onToggle: () => _toggleStep(step.stepNumber),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          bottom: index == widget.guide.repairSteps.length - 1
+                              ? 0
+                              : AppSpacing.md,
+                        ),
+                        child: _RepairStepCard(
+                          step: step,
+                          checked: checked,
+                          onToggle: () => _toggleStep(step.stepNumber),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
@@ -548,8 +555,8 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: t.navBar,
-          border: Border(top: BorderSide(color: t.hairline, width: 1)),
+          color: t.surface,
+          border: Border(top: BorderSide(color: t.hairline, width: 1.5)),
         ),
         child: SafeArea(
           top: false,
@@ -563,18 +570,12 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
             child: Row(
               children: <Widget>[
                 Expanded(
-                  child: TactilePressable(
-                    borderRadius: BorderRadius.circular(t.radiusButton),
-                    child: FilledButton(
-                      onPressed: _openSaveLogSheet,
-                      child: Text(
-                        widget.existingEntry != null
-                            ? 'Update repair log'
-                            : 'Save to repair log',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                  child: KineticButton(
+                    label: widget.existingEntry != null
+                        ? 'Update repair log'
+                        : 'Save to repair log',
+                    variant: KineticButtonVariant.orange,
+                    onPressed: _openSaveLogSheet,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -587,18 +588,14 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                       width: AppSpacing.buttonHeight,
                       height: AppSpacing.buttonHeight,
                       decoration: BoxDecoration(
-                        color: t.surface,
+                        color: t.inkPrimary,
                         borderRadius: BorderRadius.circular(t.radiusButton),
-                        border: Border.all(
-                          color: t.borderInteractive,
-                          width: 1,
-                        ),
                       ),
                       child: Center(
                         child: Icon(
                           AppIcons.copy,
                           size: AppIcons.size,
-                          color: t.inkPrimary,
+                          color: t.onAccent,
                         ),
                       ),
                     ),
@@ -613,8 +610,8 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
   }
 }
 
-class _RepairStepRow extends StatelessWidget {
-  const _RepairStepRow({
+class _RepairStepCard extends StatelessWidget {
+  const _RepairStepCard({
     required this.step,
     required this.checked,
     required this.onToggle,
@@ -630,85 +627,113 @@ class _RepairStepRow extends StatelessWidget {
     final text = context.appText;
     final duration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 140),
+      const Duration(milliseconds: 160),
     );
 
-    return TactilePressable(
-      onTap: onToggle,
-      borderRadius: BorderRadius.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
+    return AnimatedContainer(
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(t.radiusCard),
+        border: Border.all(
+          color: checked ? t.accent : t.hairline,
+          width: 1.5,
+        ),
+        boxShadow: checked
+            ? <BoxShadow>[
+                BoxShadow(
+                  color: t.accent.withValues(alpha: 0.22),
+                  blurRadius: 0,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : t.ambientShadow,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.circular(t.radiusCard),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onToggle,
+          splashColor: t.accent.withValues(alpha: 0.08),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                AnimatedContainer(
-                  duration: duration,
-                  curve: Curves.easeOutCubic,
-                  width: 26,
-                  height: 26,
-                  margin: const EdgeInsets.only(top: 1),
-                  decoration: BoxDecoration(
-                    color: checked ? t.accent : t.surface,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: checked ? t.accent : t.borderInteractive,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: checked
-                      ? Center(
-                          child: Icon(
-                            AppIcons.check,
-                            size: 16,
-                            color: t.onAccent,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    AnimatedScale(
+                      scale: checked ? 1.08 : 1.0,
+                      duration: duration,
+                      curve: Curves.easeOutBack,
+                      child: AnimatedContainer(
+                        duration: duration,
+                        curve: Curves.easeOutCubic,
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: checked ? t.accent : t.surface,
+                          border: Border.all(
+                            color: checked ? t.accent : t.borderInteractive,
+                            width: 1.5,
                           ),
-                        )
-                      : Center(
-                          child: Text(
-                            step.stepNumber.toString().padLeft(2, '0'),
-                            style: text.monoCaptionBold.copyWith(
-                              fontSize: 10,
-                              color: t.inkMuted,
+                        ),
+                        child: Center(
+                          child: checked
+                              ? Icon(
+                                  AppIcons.check,
+                                  size: 16,
+                                  color: t.onAccent,
+                                )
+                              : Text(
+                                  step.stepNumber.toString().padLeft(2, '0'),
+                                  style: text.monoCaptionBold.copyWith(
+                                    fontSize: 10,
+                                    color: t.inkPrimary,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            '${step.stepNumber}. ${step.title}',
+                            style: text.cardTitle.copyWith(
+                              color: checked ? t.inkMuted : t.inkPrimary,
+                              decoration: checked
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                              decorationColor: t.accent,
                             ),
                           ),
-                        ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            step.instruction,
+                            style: text.body.copyWith(
+                              color: checked ? t.inkMuted : t.inkSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        '${step.stepNumber}. ${step.title}',
-                        style: text.cardTitle.copyWith(
-                          color: checked ? t.inkMuted : t.inkPrimary,
-                          decoration: checked
-                              ? TextDecoration.lineThrough
-                              : TextDecoration.none,
-                          decorationColor: t.inkMuted,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        step.instruction,
-                        style: text.body.copyWith(
-                          color: checked ? t.inkMuted : t.inkSecondary,
-                        ),
-                      ),
-                    ],
+                if (step.hasTimer)
+                  CountdownTimerBox(
+                    totalSeconds: step.timerSeconds!,
+                    label: 'Wait timer · Step ${step.stepNumber}',
                   ),
-                ),
               ],
             ),
-            if (step.hasTimer)
-              CountdownTimerBox(
-                totalSeconds: step.timerSeconds!,
-                label: 'Wait timer · Step ${step.stepNumber}',
-              ),
-          ],
+          ),
         ),
       ),
     );

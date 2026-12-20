@@ -2,8 +2,9 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
-/// Single source of truth for RepairIt's warm stone, paper, and botanical
-/// emerald field-instrument design tokens.
+/// Single source of truth for RepairIt's high-contrast Electric Orange
+/// (`#FF5500`), Carbon Black (`#111114`), and Crisp White (`#FFFFFF`)
+/// hardware-tactile design tokens.
 ///
 /// Wired into [ThemeData.extensions] via [AppTheme.light] and read anywhere via
 /// `context.tokens`.
@@ -24,6 +25,8 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
     required this.ambientShadowColor,
     required this.accent,
     required this.accentPressed,
+    required this.accentEdge,
+    required this.carbonEdge,
     required this.onAccent,
     required this.accentWash,
     required this.accentBorder,
@@ -32,52 +35,65 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
     required this.instrumentInkPrimary,
     required this.instrumentInkMuted,
     required this.instrumentBorder,
+    required this.dockInactive,
     required this.danger,
     required this.dangerWash,
     required this.dangerBorder,
     required this.caution,
     required this.cautionWash,
     required this.cautionBorder,
+    required this.safe,
+    required this.safeWash,
+    required this.safeBorder,
     required this.radiusCard,
     required this.radiusControl,
     required this.radiusButton,
     required this.radiusSheet,
   });
 
-  /// Canonical daylight field-instrument light theme tokens (60-30-10 palette).
+  /// Canonical high-contrast Electric Orange / Carbon Black / Crisp White theme.
   static const RepairItTokens light = RepairItTokens(
-    // 60% Dominant Warm Paper Canvas
-    canvas: Color(0xFFF6F4EE),
-    // 30% Structured Warm Neutrals
+    // Crisp Cool Light Gray Canvas
+    canvas: Color(0xFFF3F4F6),
+    // Pure White Elevated Surfaces
     surface: Color(0xFFFFFFFF),
-    navBar: Color(0xFFFAF9F5),
-    surfaceRecessed: Color(0xFFECE8DF),
-    surfacePressed: Color(0xFFE3DED3),
-    inkPrimary: Color(0xFF161614),
-    inkSecondary: Color(0xFF57554E),
-    inkMuted: Color(0xFF7D7A71),
-    hairline: Color(0x16161614),
-    borderInteractive: Color(0x33161614),
-    ambientShadowColor: Color(0x0A161614),
-    // 10% Single Action Accent (Deep Botanical Emerald)
-    accent: Color(0xFF14532D),
-    accentPressed: Color(0xFF0F3F22),
-    onAccent: Color(0xFFFAF9F5),
-    accentWash: Color(0xFFE6F2EB),
-    accentBorder: Color(0x3814532D),
-    // Focal Instrument Dark Surface
-    instrumentSurface: Color(0xFF15201A),
-    instrumentWell: Color(0xFF1E2D24),
-    instrumentInkPrimary: Color(0xFFF6F4EE),
-    instrumentInkMuted: Color(0xFFA9B8AE),
-    instrumentBorder: Color(0xFF24362C),
-    // Semantic Status Accents
-    danger: Color(0xFFB91C1C),
-    dangerWash: Color(0xFFFDF2F2),
-    dangerBorder: Color(0xFFF5C6C6),
-    caution: Color(0xFF9A5B13),
-    cautionWash: Color(0xFFFAF1E4),
-    cautionBorder: Color(0x409A5B13),
+    // Floating Carbon Black Bottom Dock
+    navBar: Color(0xFF111114),
+    surfaceRecessed: Color(0xFFE5E7EB),
+    surfacePressed: Color(0xFFD1D5DB),
+    // High-Contrast Carbon Typography
+    inkPrimary: Color(0xFF111114),
+    inkSecondary: Color(0xFF3F3F46),
+    inkMuted: Color(0xFF71717A),
+    // Sharp Structural Borders & Hard-Edged Offset Shadow
+    hairline: Color(0xFFE5E7EB),
+    borderInteractive: Color(0xFF111114),
+    ambientShadowColor: Color(0x16111114),
+    // Signature Electric Orange Action Accent
+    accent: Color(0xFFFF5500),
+    accentPressed: Color(0xFFE04800),
+    accentEdge: Color(0xFFC94200),
+    carbonEdge: Color(0xFF000000),
+    onAccent: Color(0xFFFFFFFF),
+    accentWash: Color(0xFFFFF0E8),
+    accentBorder: Color(0xFFFF5500),
+    // Carbon Black Hero / Timer Dial / Viewfinder Surfaces
+    instrumentSurface: Color(0xFF111114),
+    instrumentWell: Color(0xFF1A1A1F),
+    instrumentInkPrimary: Color(0xFFFFFFFF),
+    instrumentInkMuted: Color(0xFFA1A1AA),
+    instrumentBorder: Color(0xFF2C2C34),
+    dockInactive: Color(0xFF8E8E93),
+    // Semantic Status Accents (Hard Safety Stop Crimson kept distinct from orange)
+    danger: Color(0xFFDC2626),
+    dangerWash: Color(0xFFFEF2F2),
+    dangerBorder: Color(0xFFDC2626),
+    caution: Color(0xFFB45309),
+    cautionWash: Color(0xFFFEF3C7),
+    cautionBorder: Color(0xFFF59E0B),
+    safe: Color(0xFF15803D),
+    safeWash: Color(0xFFECFDF3),
+    safeBorder: Color(0xFF86EFAC),
     // Concentric Geometry Radii
     radiusCard: 16.0,
     radiusControl: 10.0,
@@ -85,91 +101,109 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
     radiusSheet: 20.0,
   );
 
-  /// Dominant warm paper page canvas (`#F6F4EE`).
+  /// Crisp cool light gray scaffold canvas (`#F3F4F6`).
   final Color canvas;
 
-  /// Elevated clean card surface (`#FFFFFF`).
+  /// Pure white elevated card surface (`#FFFFFF`).
   final Color surface;
 
-  /// Bottom bar and sticky footer surface (`#FAF9F5`).
+  /// Floating Carbon Black dock surface (`#111114`).
   final Color navBar;
 
-  /// Recessed inset wells: inputs, filter pills, timer wells (`#ECE8DF`).
+  /// Recessed neutral surface for inactive chips/wells (`#E5E7EB`).
   final Color surfaceRecessed;
 
-  /// Pressed feedback surface (`#E3DED3`).
+  /// Pressed neutral surface (`#D1D5DB`).
   final Color surfacePressed;
 
-  /// Primary charcoal ink (`#161614`).
+  /// Carbon Black primary ink (`#111114`).
   final Color inkPrimary;
 
-  /// Secondary readable ink (`#57554E`).
+  /// High-contrast secondary ink (`#3F3F46`).
   final Color inkSecondary;
 
-  /// Muted metadata and inactive nav ink (`#7D7A71`).
+  /// Muted metadata ink (`#71717A`).
   final Color inkMuted;
 
-  /// 1px warm translucent hairline divider/border (`Color(0x16161614)`).
+  /// Sharp resting card border (`#E5E7EB`).
   final Color hairline;
 
-  /// 1px interactive outline for inputs and secondary actions.
+  /// Sharp active/selected card & control border (`#111114`).
   final Color borderInteractive;
 
-  /// Ultra-soft ambient shadow color (`Color(0x0A161614)`).
+  /// Hard-edged offset card shadow color (`Color(0x16111114)`).
   final Color ambientShadowColor;
 
-  /// Primary emerald action fill (`#14532D`).
+  /// Signature Electric Orange accent (`#FF5500`).
   final Color accent;
 
-  /// Pressed emerald action fill (`#0F3F22`).
+  /// Pressed Electric Orange fill (`#E04800`).
   final Color accentPressed;
 
-  /// Foreground ink on primary emerald buttons (`#FAF9F5`).
+  /// 3px physical bottom bevel on orange buttons (`#C94200`).
+  final Color accentEdge;
+
+  /// 3px physical bottom bevel on carbon buttons (`#000000`).
+  final Color carbonEdge;
+
+  /// Foreground ink on orange/carbon buttons (`#FFFFFF`).
   final Color onAccent;
 
-  /// Soft emerald wash for verified/active states (`#E6F2EB`).
+  /// Soft orange highlight tint (`#FFF0E8`).
   final Color accentWash;
 
-  /// Hairline emerald border for subtle highlighted containers.
+  /// High-contrast orange border (`#FF5500`).
   final Color accentBorder;
 
-  /// Focal Instrument Dark card background (`#15201A`).
+  /// Carbon Black focal card / timer dial / viewfinder background (`#111114`).
   final Color instrumentSurface;
 
-  /// Recessed input/control well inside Instrument Dark surfaces (`#1E2D24`).
+  /// Recessed dark surface inside Carbon Black blocks (`#1A1A1F`).
   final Color instrumentWell;
 
-  /// Primary warm paper ink on Instrument Dark surfaces (`#F6F4EE`).
+  /// Primary white ink on Carbon Black blocks (`#FFFFFF`).
   final Color instrumentInkPrimary;
 
-  /// Muted sage ink on Instrument Dark surfaces (`#A9B8AE`).
+  /// Muted zinc ink on Carbon Black blocks (`#A1A1AA`).
   final Color instrumentInkMuted;
 
-  /// 1px border on Instrument Dark surfaces (`#24362C`).
+  /// Dark structural border (`#2C2C34`).
   final Color instrumentBorder;
 
-  /// Hard Safety Stop / lethal hazard ink and CTA (`#B91C1C`).
+  /// Inactive icon/label color on the floating Carbon Black dock (`#8E8E93`).
+  final Color dockInactive;
+
+  /// Deep crimson Hard Safety Stop ink and CTA (`#DC2626`).
   final Color danger;
 
-  /// Hard Safety Stop background wash (`#FDF2F2`).
+  /// Hard Safety Stop wash (`#FEF2F2`).
   final Color dangerWash;
 
-  /// Hard Safety Stop 1px border (`#F5C6C6`).
+  /// Hard Safety Stop sharp border (`#DC2626`).
   final Color dangerBorder;
 
-  /// Caution / voltage / medium difficulty ink (`#9A5B13`).
+  /// Caution ink (`#B45309`).
   final Color caution;
 
-  /// Caution wash (`#FAF1E4`).
+  /// Caution wash (`#FEF3C7`).
   final Color cautionWash;
 
-  /// Caution 1px border.
+  /// Caution border (`#F59E0B`).
   final Color cautionBorder;
+
+  /// Safe / completed semantic ink (`#15803D`).
+  final Color safe;
+
+  /// Safe wash (`#ECFDF3`).
+  final Color safeWash;
+
+  /// Safe border (`#86EFAC`).
+  final Color safeBorder;
 
   /// Outer card corner radius (`16px`).
   final double radiusCard;
 
-  /// Inner control/chip radius (`10px`, 6px concentric inset from card).
+  /// Inner control/chip radius (`10px`).
   final double radiusControl;
 
   /// Standalone button radius (`12px`).
@@ -178,12 +212,12 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
   /// Modal bottom sheet top corner radius (`20px`).
   final double radiusSheet;
 
-  /// Subtle ambient lift used only where elevation clarifies hierarchy.
+  /// Crisp hard-edged tactile offset shadow for elevated cards.
   List<BoxShadow> get ambientShadow => <BoxShadow>[
         BoxShadow(
           color: ambientShadowColor,
-          blurRadius: 10,
-          offset: const Offset(0, 2),
+          blurRadius: 0,
+          offset: const Offset(0, 3),
         ),
       ];
 
@@ -202,6 +236,8 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
     Color? ambientShadowColor,
     Color? accent,
     Color? accentPressed,
+    Color? accentEdge,
+    Color? carbonEdge,
     Color? onAccent,
     Color? accentWash,
     Color? accentBorder,
@@ -210,12 +246,16 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
     Color? instrumentInkPrimary,
     Color? instrumentInkMuted,
     Color? instrumentBorder,
+    Color? dockInactive,
     Color? danger,
     Color? dangerWash,
     Color? dangerBorder,
     Color? caution,
     Color? cautionWash,
     Color? cautionBorder,
+    Color? safe,
+    Color? safeWash,
+    Color? safeBorder,
     double? radiusCard,
     double? radiusControl,
     double? radiusButton,
@@ -235,6 +275,8 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
       ambientShadowColor: ambientShadowColor ?? this.ambientShadowColor,
       accent: accent ?? this.accent,
       accentPressed: accentPressed ?? this.accentPressed,
+      accentEdge: accentEdge ?? this.accentEdge,
+      carbonEdge: carbonEdge ?? this.carbonEdge,
       onAccent: onAccent ?? this.onAccent,
       accentWash: accentWash ?? this.accentWash,
       accentBorder: accentBorder ?? this.accentBorder,
@@ -243,12 +285,16 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
       instrumentInkPrimary: instrumentInkPrimary ?? this.instrumentInkPrimary,
       instrumentInkMuted: instrumentInkMuted ?? this.instrumentInkMuted,
       instrumentBorder: instrumentBorder ?? this.instrumentBorder,
+      dockInactive: dockInactive ?? this.dockInactive,
       danger: danger ?? this.danger,
       dangerWash: dangerWash ?? this.dangerWash,
       dangerBorder: dangerBorder ?? this.dangerBorder,
       caution: caution ?? this.caution,
       cautionWash: cautionWash ?? this.cautionWash,
       cautionBorder: cautionBorder ?? this.cautionBorder,
+      safe: safe ?? this.safe,
+      safeWash: safeWash ?? this.safeWash,
+      safeBorder: safeBorder ?? this.safeBorder,
       radiusCard: radiusCard ?? this.radiusCard,
       radiusControl: radiusControl ?? this.radiusControl,
       radiusButton: radiusButton ?? this.radiusButton,
@@ -275,6 +321,8 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
           Color.lerp(ambientShadowColor, other.ambientShadowColor, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
       accentPressed: Color.lerp(accentPressed, other.accentPressed, t)!,
+      accentEdge: Color.lerp(accentEdge, other.accentEdge, t)!,
+      carbonEdge: Color.lerp(carbonEdge, other.carbonEdge, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
       accentWash: Color.lerp(accentWash, other.accentWash, t)!,
       accentBorder: Color.lerp(accentBorder, other.accentBorder, t)!,
@@ -287,12 +335,16 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
           Color.lerp(instrumentInkMuted, other.instrumentInkMuted, t)!,
       instrumentBorder:
           Color.lerp(instrumentBorder, other.instrumentBorder, t)!,
+      dockInactive: Color.lerp(dockInactive, other.dockInactive, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       dangerWash: Color.lerp(dangerWash, other.dangerWash, t)!,
       dangerBorder: Color.lerp(dangerBorder, other.dangerBorder, t)!,
       caution: Color.lerp(caution, other.caution, t)!,
       cautionWash: Color.lerp(cautionWash, other.cautionWash, t)!,
       cautionBorder: Color.lerp(cautionBorder, other.cautionBorder, t)!,
+      safe: Color.lerp(safe, other.safe, t)!,
+      safeWash: Color.lerp(safeWash, other.safeWash, t)!,
+      safeBorder: Color.lerp(safeBorder, other.safeBorder, t)!,
       radiusCard: lerpDouble(radiusCard, other.radiusCard, t)!,
       radiusControl: lerpDouble(radiusControl, other.radiusControl, t)!,
       radiusButton: lerpDouble(radiusButton, other.radiusButton, t)!,

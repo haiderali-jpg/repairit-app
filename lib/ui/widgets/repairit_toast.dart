@@ -4,8 +4,8 @@ import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 
-/// Shows a calm floating dark-ink rounded toast matching RepairIt's instrument
-/// language, replacing default boxy Material SnackBars.
+/// Shows a bold Carbon Black floating toast with an Electric Orange icon tint,
+/// replacing default boxy Material SnackBars.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showRepairItToast(
   BuildContext context,
   String message, {
@@ -26,20 +26,20 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showRepairItToast(
       backgroundColor: t.inkPrimary,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(t.radiusButton),
-        side: BorderSide(color: t.surface.withValues(alpha: 0.08), width: 1),
+        side: BorderSide(color: t.instrumentBorder, width: 1.5),
       ),
       action: action,
       content: Row(
         children: <Widget>[
           if (icon != null) ...<Widget>[
-            Icon(icon, size: 18, color: t.accentWash),
+            Icon(icon, size: 18, color: t.accent),
             const SizedBox(width: AppSpacing.sm),
           ],
           Expanded(
             child: Text(
               message,
               style: text.bodyCompact.copyWith(
-                color: t.canvas,
+                color: t.instrumentInkPrimary,
                 fontWeight: FontWeight.w500,
               ),
             ),
