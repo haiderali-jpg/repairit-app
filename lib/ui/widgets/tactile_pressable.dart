@@ -60,7 +60,7 @@ class _TactilePressableState extends State<TactilePressable> {
   bool _isPressed = false;
 
   void _setPressed(bool value) {
-    if (_isPressed == value) return;
+    if (!mounted || _isPressed == value) return;
     setState(() => _isPressed = value);
   }
 

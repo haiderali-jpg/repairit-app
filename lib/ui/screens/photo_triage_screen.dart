@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -68,9 +69,8 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
   }
 
   Future<void> _pickAndAnalyze(bool fromCamera) async {
-    await HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     _lastCaptureFromCamera = fromCamera;
-    if (!mounted) return;
 
     final media = context.read<MediaService>();
     final pickResult = fromCamera
@@ -194,7 +194,7 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
   }
 
   Future<void> _copyFallbackSummary(TriageResult result) async {
-    await HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     final summary = <String>[
       'RepairIt Safety Summary',
       if (result.dangerTriggerReason != null) result.dangerTriggerReason!,
@@ -233,8 +233,11 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
         ),
         title: const Text('Photo triage'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
           AppSpacing.lg,
           AppSpacing.lg,
@@ -544,6 +547,7 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
             _buildResultSection(_result!, emergencyCall),
           ],
         ],
+        ),
       ),
     );
   }

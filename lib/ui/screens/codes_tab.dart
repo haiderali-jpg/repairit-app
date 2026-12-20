@@ -86,6 +86,7 @@ class _CodesTabState extends State<CodesTab> {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.md,

@@ -62,7 +62,7 @@ class LogTab extends StatelessWidget {
     RepairProvider repair,
     RepairLogEntry entry,
   ) async {
-    await HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     final removed = await repair.deleteLogEntryForUndo(entry.id);
     if (removed == null || !context.mounted) return;
 
@@ -97,6 +97,7 @@ class LogTab extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.md,

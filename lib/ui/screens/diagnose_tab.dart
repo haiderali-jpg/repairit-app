@@ -120,6 +120,7 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                     ),
                   )
                 : ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.lg,
                       AppSpacing.md,

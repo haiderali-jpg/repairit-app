@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -51,7 +53,7 @@ class _SettingsTabState extends State<SettingsTab> {
   }
 
   Future<void> _saveKey(SettingsProvider settings) async {
-    await HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     await settings.saveUserApiKey(_keyController.text);
     if (!mounted) return;
     showRepairItToast(
@@ -62,7 +64,7 @@ class _SettingsTabState extends State<SettingsTab> {
   }
 
   Future<void> _testKey(SettingsProvider settings) async {
-    await HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     final input = _keyController.text.trim();
     if (input.isNotEmpty && input != settings.userApiKey) {
       await settings.saveUserApiKey(input);
@@ -71,8 +73,7 @@ class _SettingsTabState extends State<SettingsTab> {
   }
 
   Future<void> _confirmReset(RepairProvider repair) async {
-    await HapticFeedback.selectionClick();
-    if (!mounted) return;
+    unawaited(HapticFeedback.selectionClick());
 
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
@@ -156,6 +157,7 @@ class _SettingsTabState extends State<SettingsTab> {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.md,
@@ -412,7 +414,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     label: 'Seed sample log',
                     subtitle: 'Load 3 realistic 220V repair entries',
                     onTap: () async {
-                      await HapticFeedback.lightImpact();
+                      unawaited(HapticFeedback.lightImpact());
                       await repair.seedSampleLog();
                       if (!context.mounted) return;
                       showRepairItToast(

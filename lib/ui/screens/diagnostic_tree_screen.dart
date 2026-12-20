@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -121,7 +123,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
   }
 
   Future<void> _copySummary() async {
-    await HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     final completed = _session.history.map((record) {
       final node = widget.guide.nodeById(record.nodeId);
       final q = node?.question ?? record.nodeId;
@@ -188,8 +190,10 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: <Widget>[
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: <Widget>[
           LayoutBuilder(
             builder: (context, constraints) {
               return Container(
@@ -209,6 +213,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
           ),
           Expanded(
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
                 AppSpacing.lg,
@@ -338,6 +343,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }

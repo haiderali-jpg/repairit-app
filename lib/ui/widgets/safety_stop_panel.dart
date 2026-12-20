@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -51,7 +53,7 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
   }
 
   Future<void> _call(String number) async {
-    await HapticFeedback.heavyImpact();
+    unawaited(HapticFeedback.heavyImpact());
     final result = await widget.emergencyCallService.callNumber(number);
     if (!mounted) return;
     showRepairItToast(context, result.message, icon: AppIcons.phone);

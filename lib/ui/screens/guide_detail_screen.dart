@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -80,7 +82,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
   }
 
   Future<void> _copySummary() async {
-    await HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     final completed = widget.guide.repairSteps
         .where((s) => _tickedSteps.contains(s.stepNumber))
         .map((s) => 'Step ${s.stepNumber}: ${s.title}')
@@ -101,9 +103,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
   }
 
   Future<void> _openSaveLogSheet() async {
-    await HapticFeedback.lightImpact();
-    if (!mounted) return;
-
+    unawaited(HapticFeedback.lightImpact());
     final repair = context.read<RepairProvider>();
     final notesController = TextEditingController(
       text: widget.existingEntry?.notes ?? '',
@@ -223,7 +223,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
         savedAt: DateTime.now(),
       );
       await repair.saveOrUpdateLogEntry(entry);
-      await HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       if (!mounted) return;
       showRepairItToast(
         context,

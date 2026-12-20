@@ -21,12 +21,19 @@ abstract final class SafetyConstants {
     'electric shock',
     'gas leak',
     'gas smell',
+    'gas odor',
+    'gas odour',
     'gas ki boo',
     'burnt smell',
     'burning smell',
     'burn smell',
     'jalne ki boo',
     'short circuit',
+    'hv capacitor',
+    'high voltage capacitor',
+    'microwave capacitor',
+    'refrigerant leak',
+    'freon leak',
   ];
 
   /// Single-word danger tokens matched on word boundaries to prevent false
