@@ -37,6 +37,8 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
     'Plumbing & Water',
     'Fans & Lighting',
     'Kitchen & Geyser',
+    'Washing Machines',
+    'Dispensers & Stabilizers',
   ];
 
   late final TextEditingController _searchController;

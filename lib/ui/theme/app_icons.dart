@@ -46,13 +46,15 @@ abstract final class AppIcons {
   static const IconData wifiOff = LucideIcons.wifi_off;
   static const IconData key = LucideIcons.key_round;
 
-  // Categories (6)
+  // Categories (8)
   static const IconData cooling = LucideIcons.snowflake;
   static const IconData electrical = LucideIcons.zap;
   static const IconData internet = LucideIcons.router;
   static const IconData plumbing = LucideIcons.droplets;
   static const IconData fans = LucideIcons.fan;
   static const IconData kitchen = LucideIcons.flame;
+  static const IconData washing = Icons.local_laundry_service_outlined;
+  static const IconData stabilizer = Icons.tune;
 
   /// Returns the matching utilitarian `20px` icon for a bundled category.
   static IconData forCategory(String category) {
@@ -69,6 +71,10 @@ abstract final class AppIcons {
         return fans;
       case 'Kitchen & Geyser':
         return kitchen;
+      case 'Washing Machines':
+        return washing;
+      case 'Dispensers & Stabilizers':
+        return stabilizer;
       default:
         return diagnose;
     }

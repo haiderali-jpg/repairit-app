@@ -2079,16 +2079,16 @@
     "diyCostPkrMax": 0,
     "techCostPkrMin": 1500,
     "techCostPkrMax": 4500,
-    "toolsNeeded": ["Microwave-safe mug of water"],
-    "safetyLevel": "caution",
-    "safetyWarning": "NEVER open a microwave outer casing. Internal high-voltage capacitors can deliver a fatal shock even after being unplugged.",
-    "keywords": ["microwave", "oven", "not heating", "spins", "garam nahi", "kitchen", "light on", "magnetron", "fuse", "bijli"],
+    "toolsNeeded": ["Microwave-safe glass mug with 150 ml water", "Dry kitchen towel"],
+    "safetyLevel": "danger",
+    "safetyWarning": "NEVER open a microwave outer metal casing. The internal high-voltage capacitor stores a lethal 2,000V-4,000V charge even after unplugging from the 220V socket. Stop and call Rescue 1122 if sparking or smoke persists.",
+    "keywords": ["microwave", "oven", "not heating", "spins", "garam nahi", "kitchen", "light on", "magnetron", "hv capacitor", "fuse", "bijli", "220v"],
     "synonyms": ["oven garam nahi kar raha", "microwave runs cold", "plate spins no heat"],
     "diagnosticNodes": [
       {
         "id": "n1",
-        "question": "Did you see sparking/flashes inside, smell burnt plastic, or notice scorch spots on the inner mica sheet?",
-        "notSureHint": "Check the square cardboard-like cover on the inside right wall with the microwave unplugged.",
+        "question": "Did you see sparking/flashes inside, smell burnt plastic, or notice scorch marks on the inner mica sheet?",
+        "notSureHint": "Unplug the 220V cord first, then shine a flashlight on the rectangular mica cover on the inside right wall without removing it.",
         "isTerminal": false,
         "yesNextNodeId": "n_danger",
         "noNextNodeId": "n2",
@@ -2097,10 +2097,285 @@
       {
         "id": "n2",
         "question": "Is the power level accidentally set to Defrost, Low, or 20 percent instead of High/100 percent?",
-        "notSureHint": "Some digital models remember a previous defrost setting until reset.",
+        "notSureHint": "Check the digital panel indicator or turn the dial to full High power before running a 60-second mug test.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_safe",
+        "noNextNodeId": "n_hv_stop",
+        "notSureNextNodeId": "n_hv_stop"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Arcing waveguide, burnt insulation, or damaged mica/magnetron. Unplug from the 220V outlet immediately, never open the casing due to lethal HV capacitor charge, and call Rescue 1122 if smoke or fire persists."
+      },
+      {
+        "id": "n_safe",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Set power to High (100 percent) and run one external 60-second mug-of-water test without opening the casing."
+      },
+      {
+        "id": "n_hv_stop",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: suspected high-voltage diode, HV fuse, transformer, or magnetron fault. NEVER open the metal casing — the 2,000V-4,000V HV capacitor can kill even when unplugged. Unplug from 220V and deliver to a certified workshop (call Rescue 1122 for smoke or shock)."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Verify microwave-safe container and 100 percent power",
+        "instruction": "Remove any foil or metal rimmed dishes, place a glass mug with 150 ml room-temperature water inside, and set power to High (100 percent)."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Check door latch closure from outside",
+        "instruction": "Confirm the door closes crisply and sits flush against the front frame. Worn door interlock switches block heating."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Run one 60-second water test",
+        "instruction": "Run on High for 60 seconds and check water warmth. Stop immediately and unplug from 220V if you hear loud buzzing, see flashes, or smell burnt insulation.",
+        "timerSeconds": 60
+      },
+      {
+        "stepNumber": 4,
+        "title": "Do not open casing — take to certified workshop",
+        "instruction": "If water stays cold, unplug from the 220V wall socket and transport the sealed unit to a qualified technician. Never remove the outer metal cover."
+      }
+    ]
+  },
+  {
+    "id": "ac_indoor_coil_icing_airflow",
+    "title": "Split inverter AC indoor coil icing or poor airflow",
+    "category": "Cooling & AC",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 25,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 350,
+    "techCostPkrMin": 1500,
+    "techCostPkrMax": 4500,
+    "toolsNeeded": ["Dry cloth", "Soft nylon brush", "Running tap water", "Phone flashlight"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Switch off the dedicated 20A/32A AC breaker before lifting the indoor front flap. Do not scrape ice off aluminum coil fins with knives or screwdrivers, and stop if you hear refrigerant hissing.",
+    "keywords": ["ac", "inverter", "icing", "ice", "barf", "frost", "coil", "poor airflow", "weak air", "filter", "thanda", "hawa", "18", "24", "220v", "gree", "haier", "dawlance", "orient"],
+    "synonyms": ["ac mein barf jamna", "evaporator coil frozen", "ac blowing weak cold air"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Do you hear sharp hissing, smell sweet/chemical refrigerant odor, see oil stains on copper flare nuts, or smell burnt wiring?",
+        "notSureHint": "Stand below the indoor unit with power off and inspect visually with a flashlight without touching the metal pipes.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Is white ice visibly covering the indoor evaporator coil behind the front mesh filters?",
+        "notSureHint": "Turn off the AC breaker, lift the front flap gently, and peek behind the left and right mesh screens.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_thaw",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n_thaw"
+      },
+      {
+        "id": "n3",
+        "question": "Are the mesh filters clogged with grey dust or are indoor louver flaps stuck partly closed?",
+        "notSureHint": "Hold the filter screen up toward room light; if light barely passes through, airflow is starved.",
         "isTerminal": false,
         "yesNextNodeId": "n_safe",
         "noNextNodeId": "n_tech",
+        "notSureNextNodeId": "n_safe"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Suspected refrigerant leak or burnt electrical insulation. Leave the AC breaker OFF, ventilate the room, call a certified HVAC technician, or call Rescue 1122 if smoke or chemical fumes persist."
+      },
+      {
+        "id": "n_thaw",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Indoor coil frozen from starved airflow or low refrigerant. Run Fan-only mode for 15 minutes to thaw safely before washing filters."
+      },
+      {
+        "id": "n_safe",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Dust-choked mesh screens restrict airflow and drop coil temperature below 0 C. Clean and dry filters completely before running Cool mode at 24 C."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Clean filters with persistent weak flow point to a fouled blower wheel or low R32/R410A charge. Book a technician for pressure gauging."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Thaw indoor coil safely on Fan mode",
+        "instruction": "Switch remote from Cool to Fan-only mode (high fan) for 15 minutes so ice melts cleanly into the drain pan. Never chip ice with metal tools.",
+        "timerSeconds": 900
+      },
+      {
+        "stepNumber": 2,
+        "title": "Switch off AC breaker and wash mesh filters",
+        "instruction": "Turn off the dedicated AC breaker, lift the front cover, slide both mesh filters out, and rinse dust from the back side under cool tap water."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Brush loose dust off visible fins vertically",
+        "instruction": "Gently sweep visible dust along the vertical fin lines with a soft dry nylon brush without bending aluminum fins."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Reinstall dry filters and test at 24 C",
+        "instruction": "Refit completely dry filters, restore 220V breaker power, and run Cool mode at 18-24 C (start at 24 C) for 15 minutes. Call a technician if frost returns."
+      }
+    ]
+  },
+  {
+    "id": "ac_outdoor_capacitor_check",
+    "title": "Split AC outdoor unit capacitor and no-start triage",
+    "category": "Cooling & AC",
+    "skillTag": "techOnly",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 1200,
+    "techCostPkrMax": 3500,
+    "toolsNeeded": ["Phone flashlight (external inspection only)"],
+    "safetyLevel": "danger",
+    "safetyWarning": "Outdoor AC run capacitors (35-60uF, 440V AC) retain a dangerous electrical charge even after the 220V breaker is turned off. Never open the outdoor electrical cover or touch capacitor terminals.",
+    "keywords": ["ac", "outdoor", "capacitor", "no start", "not starting", "humming", "compressor", "440v", "220v", "trip", "bijli", "garam", "band", "p4", "e5", "f1"],
+    "synonyms": ["ac outer humming not running", "outdoor fan stopped capacitor", "ac compressor won't start"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Does the outdoor unit hum for 5-10 seconds and trip the breaker, smell burnt, or show smoke/scorch marks?",
+        "notSureHint": "Observe from a safe balcony or window without touching the metal cabinet or power conduit.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Has the 220V AC supply remained stable (195V-245V) with at least 5 minutes elapsed since the last power cut?",
+        "notSureHint": "Check your stabilizer display or wait 5 minutes to clear built-in compressor restart protection.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_cap_stop",
+        "noNextNodeId": "n_wait",
+        "notSureNextNodeId": "n_cap_stop"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: suspected shorted compressor, burnt terminal insulation, or failed 440V capacitor. Leave the AC breaker OFF, do not open the cover, and call a certified AC technician or Rescue 1122 if smoke persists."
+      },
+      {
+        "id": "n_wait",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Voltage out of range or compressor delay active. Wait 5 minutes on steady 195V-245V power before trying one restart."
+      },
+      {
+        "id": "n_cap_stop",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: likely failed 440V outdoor run capacitor or inverter IPM board. NEVER open the outdoor panel or discharge capacitor terminals by hand. Book a qualified technician with an insulated discharge resistor and capacitance meter."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off dedicated AC breaker",
+        "instruction": "Turn the AC remote OFF, then switch off the dedicated wall isolator or DB breaker."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Wait 5 minutes for pressure and capacitor delay",
+        "instruction": "Keep power OFF for 5 full minutes so compressor pressure equalizes before any single external restart check.",
+        "timerSeconds": 300
+      },
+      {
+        "stepNumber": 3,
+        "title": "Confirm incoming 220V supply externally",
+        "instruction": "Check that the voltage stabilizer reads between 195V and 245V and is not stuck in low-voltage cutoff."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Book technician for capacitor/IPM testing",
+        "instruction": "If the outdoor fan or compressor still fails to start after one test, turn the breaker OFF and call a technician to safely discharge and test the 440V capacitor."
+      }
+    ]
+  },
+  {
+    "id": "fridge_evaporator_frost_buildup",
+    "title": "Refrigerator or deep freezer not cooling with evaporator frost buildup",
+    "category": "Kitchen & Geyser",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 30,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 300,
+    "techCostPkrMin": 1500,
+    "techCostPkrMax": 4500,
+    "toolsNeeded": ["Dry towels", "Shallow tray for melt water", "Bowl of warm water (50 C max, never boiling)"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Unplug the 220V cord before defrosting. NEVER chip freezer ice with knives, forks, or screwdrivers — puncturing the evaporator coil leaks flammable R600a refrigerant and destroys the unit.",
+    "keywords": ["fridge", "refrigerator", "deep freezer", "freezer", "frost", "ice", "barf", "evaporator", "not cooling", "thanda", "defrost", "220v", "dawlance", "haier", "pel", "orient"],
+    "synonyms": ["freezer mein barf jamna", "deep freezer thick frost", "no frost fridge blocked vent"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Do you hear sharp gas hissing, smell sweet chemical odor, or notice a punctured aluminum coil inside the freezer?",
+        "notSureHint": "Check the inner freezer walls carefully with a flashlight after unplugging from 220V.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Is frost thicker than 10 mm blocking air vents or coating the back evaporator panel?",
+        "notSureHint": "Look at the rear slots inside the freezer. Solid white ice over the louver blocks cold air descending to the fridge section.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_defrost",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n_defrost"
+      },
+      {
+        "id": "n3",
+        "question": "Does the frost return heavily within 48 hours of a full manual defrost?",
+        "notSureHint": "Rapid re-frosting usually indicates a faulty defrost heater, bi-metal thermostat, or torn door gasket letting humid air enter.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_tech",
+        "noNextNodeId": "n_defrost",
         "notSureNextNodeId": "n_tech"
       },
       {
@@ -2109,15 +2384,15 @@
         "notSureHint": "",
         "isTerminal": true,
         "terminalSeverity": "danger",
-        "terminalSummary": "Arcing waveguide or damaged mica/magnetron. Unplug the microwave immediately and take it to a service center."
+        "terminalSummary": "Hard safety stop: punctured evaporator coil or R600a flammable refrigerant leak. Keep unplugged from 220V, extinguish open flames, open windows immediately, and call a certified refrigeration technician or Rescue 1122 for strong fumes."
       },
       {
-        "id": "n_safe",
+        "id": "n_defrost",
         "question": "",
         "notSureHint": "",
         "isTerminal": true,
-        "terminalSeverity": "safe",
-        "terminalSummary": "Set power to High (100 percent) and run a quick 60-second mug-of-water test."
+        "terminalSeverity": "caution",
+        "terminalSummary": "Heavy frost insulates the coil and chokes cold airflow. Perform a safe unplugged thaw — never use sharp objects or hairdryers inside."
       },
       {
         "id": "n_tech",
@@ -2125,29 +2400,1033 @@
         "notSureHint": "",
         "isTerminal": true,
         "terminalSeverity": "caution",
-        "terminalSummary": "High-voltage diode, HV fuse, or magnetron fault. Do not open the unit; carry it to a certified appliance workshop."
+        "terminalSummary": "Defrost heater, timer, or thermal fuse likely failed. Complete the wipe-dry check and book a refrigeration technician."
       }
     ],
     "repairSteps": [
       {
         "stepNumber": 1,
-        "title": "Verify microwave-safe container and power mode",
-        "instruction": "Remove any foil/metal, place a plain ceramic/glass mug half-filled with room-temperature water inside, and confirm Power is set to 100 percent (High)."
+        "title": "Unplug 220V cord and remove food items",
+        "instruction": "Unplug the fridge/freezer from the 220V wall socket, shift perishable items into an insulated cooler, and lay dry towels around the base."
       },
       {
         "stepNumber": 2,
-        "title": "Check door latch closure",
-        "instruction": "Confirm the door closes crisply and sits flush against the frame. Worn door interlock switches can block heating."
+        "title": "Thaw frost naturally with door open",
+        "instruction": "Prop the doors open and place a bowl of warm (not boiling) water on a folded towel inside. Wait at least 15 minutes until ice releases freely — never scrape with knives.",
+        "timerSeconds": 900
       },
       {
         "stepNumber": 3,
-        "title": "Run one 60-second test cycle",
-        "instruction": "Start for 60 seconds and check if the water is warm. Listen carefully — stop immediately if you hear unusual loud grinding or buzzing."
+        "title": "Clear the rear defrost drain trough and dry",
+        "instruction": "Wipe away standing melt water and confirm the small rear drain hole is free of food debris before wiping all walls completely dry."
       },
       {
         "stepNumber": 4,
-        "title": "Book workshop repair if water stays cold",
-        "instruction": "Unplug the microwave and take it to a qualified technician. Never attempt to open the rear metal housing yourself."
+        "title": "Wait 5 minutes and restart on mid-dial",
+        "instruction": "Plug back into 220V, verify the door gasket seals flush, and allow 2-4 hours for cabinet temperature to stabilize near 3-5 C (freezer -18 C)."
+      }
+    ]
+  },
+  {
+    "id": "fridge_compressor_clicking_relay",
+    "title": "Refrigerator compressor clicking every 3-5 minutes (overload relay and stabilizer check)",
+    "category": "Kitchen & Geyser",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 20,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 900,
+    "techCostPkrMin": 1500,
+    "techCostPkrMax": 4500,
+    "toolsNeeded": ["Phone flashlight", "Known-working voltage stabilizer (optional swap test)"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Repeatedly plugging in a clicking fridge can burn the compressor winding. Unplug the 220V cord if you smell burnt resin or feel heat on the rear plug or stabilizer.",
+    "keywords": ["fridge", "refrigerator", "compressor", "clicking", "click", "tick", "overload", "relay", "ptc", "stabilizer", "voltage", "220v", "awaz", "garam", "band", "dawlance", "haier", "pel"],
+    "synonyms": ["fridge tak tak awaz", "compressor trips every 3 minutes", "overload protector clicking"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is there burnt plastic/resin odor behind the fridge, sparking at the 220V plug, or a hot blackened stabilizer cord?",
+        "notSureHint": "Check behind the fridge from a safe side angle after switching off the wall socket.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does the stabilizer show incoming mains outside 195V-245V (or flicker red/cutoff)?",
+        "notSureHint": "Read the front LED meter on your fridge stabilizer during peak summer evening load.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_voltage",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n_voltage"
+      },
+      {
+        "id": "n3",
+        "question": "Does the rear metal compressor shell feel blistering hot while clicking off every 3-5 minutes?",
+        "notSureHint": "Hold the back of your hand 3 cm away from the bottom rear compartment without pressing on hot metal.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_relay",
+        "noNextNodeId": "n_relay",
+        "notSureNextNodeId": "n_relay"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: burnt starter relay, arcing wall socket, or overheating compressor wiring. Unplug from 220V immediately and call a technician or Rescue 1122 if smoke persists."
+      },
+      {
+        "id": "n_voltage",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Low or erratic voltage stalls the compressor and trips the thermal overload protector. Wait 5 minutes before testing on steady 195V-245V power."
+      },
+      {
+        "id": "n_relay",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Suspected failed PTC start relay / overload protector (typical PKR 350-900 part) or locked compressor. Leave unplugged and book a refrigeration technician."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Unplug fridge from 220V immediately",
+        "instruction": "Turn off the socket and unplug to prevent repeated hard-start attempts from burning the compressor windings."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Wait 5 minutes for thermal overload cooldown",
+        "instruction": "Leave the fridge unplugged with 10 cm rear wall clearance so the overload protector resets and pressure equalizes.",
+        "timerSeconds": 300
+      },
+      {
+        "stepNumber": 3,
+        "title": "Verify 220V stabilizer and dust-free condenser",
+        "instruction": "Confirm stabilizer output stays within 195V-245V. Gently brush thick dust mats off the rear condenser grill while unplugged."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Perform one test start and escalate if clicking persists",
+        "instruction": "Reconnect through the stabilizer once. If the click-off repeats within 3-5 minutes, unplug immediately and have a technician test the PTC relay, run capacitor, and compressor windings."
+      }
+    ]
+  },
+  {
+    "id": "fridge_door_gasket_condensation",
+    "title": "Refrigerator door gasket air leak and condensation",
+    "category": "Kitchen & Geyser",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 1200,
+    "techCostPkrMin": 1200,
+    "techCostPkrMax": 3000,
+    "toolsNeeded": ["Warm soapy water", "Soft microfiber cloth", "Plain paper strip or banknote"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Do not pull violently on torn rubber corners or pour boiling water onto magnetic door seals.",
+    "keywords": ["fridge", "refrigerator", "gasket", "rubber", "seal", "door", "condensation", "sweating", "pani", "leak", "moisture", "thanda", "dawlance", "haier", "pel"],
+    "synonyms": ["fridge door seal loose", "fridge se pani nikalna", "rubber loose condensation"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Does a plain paper strip or banknote slide out effortlessly when trapped inside the closed door gasket?",
+        "notSureHint": "Close the door over a paper strip at top, latch side, and bottom, then pull gently.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_seal",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_seal"
+      },
+      {
+        "id": "n2",
+        "question": "Is heavy water sweating forming along the door frame, shelves, or outside wall even during normal humidity?",
+        "notSureHint": "Wipe dry with a towel and recheck after 2 hours to confirm continuous warm air infiltration.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_level",
+        "noNextNodeId": "n_seal",
+        "notSureNextNodeId": "n_level"
+      },
+      {
+        "id": "n_seal",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Dirty, stiff, or pinched magnetic gasket lets humid air inside, causing sweating and heavy frost. Clean and test before replacing."
+      },
+      {
+        "id": "n_level",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Slightly forward-tilted cabinet prevents gravity door closure. Adjust the front leveling feet slightly upward and check bottle shelves."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Run the banknote pull test around all 4 sides",
+        "instruction": "Trap a paper strip at 8 points around the perimeter. Loose spots mark where humid kitchen air enters continuously."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Wash gasket folds with warm soapy water",
+        "instruction": "Wipe sticky tea/curry residue from inside the rubber pleats and metal frame using mild dish soap and warm water, then dry completely."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Check shelf overload and front leveling feet",
+        "instruction": "Ensure large bottles or trays are not pushing the inner door liner outward, and turn the two front leveling feet slightly so the fridge tilts back roughly 1 cm."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Retest seal grip after 15 minutes",
+        "instruction": "Close the door and repeat the paper pull test. If rubber is cracked or split, order a model-matched replacement gasket."
+      }
+    ]
+  },
+  {
+    "id": "ups_mains_charging_failure",
+    "title": "UPS mains charging failure on 220V WAPDA (input breaker and 10A glass fuse check)",
+    "category": "Electrical & UPS",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 50,
+    "diyCostPkrMax": 300,
+    "techCostPkrMin": 1000,
+    "techCostPkrMax": 3000,
+    "toolsNeeded": ["Dry rubber-soled footwear", "Phone flashlight", "Replacement 10A glass fuse (250V rated, if blown)"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Always unplug the 220V AC input plug before unscrewing an external fuse holder. Never bypass a blown 10A fuse with copper wire or foil, and never open the main inverter casing.",
+    "keywords": ["ups", "inverter", "not charging", "charging failure", "mains", "wapda", "220v", "fuse", "10a", "glass fuse", "breaker", "homage", "inverex", "bijli", "battery", "no chg"],
+    "synonyms": ["ups charge nahi kar raha", "ups mains light off", "ups rear fuse blown"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is there burnt plastic odor, smoke, dark scorch marks on the wall plug, or a swollen/leaking battery?",
+        "notSureHint": "Stand back from the UPS and battery box without touching metal terminals or wet cords.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does a phone charger or table lamp work when plugged into the SAME 220V wall socket powering the UPS?",
+        "notSureHint": "Test the wall outlet with a small working plug-in device to confirm WAPDA 220V mains actually reaches the socket.",
+        "isTerminal": false,
+        "yesNextNodeId": "n3",
+        "noNextNodeId": "n_socket",
+        "notSureNextNodeId": "n3"
+      },
+      {
+        "id": "n3",
+        "question": "Has the rear push-to-reset input breaker popped out, or is the external 10A glass fuse filament broken/blackened?",
+        "notSureHint": "Unplug from 220V first, then look at the small black button or screw-cap fuse holder labeled AC IN / 10A on the rear panel.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_fuse",
+        "noNextNodeId": "n_tech",
+        "notSureNextNodeId": "n_fuse"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: burnt charger relay, shorted plug, or acid/gas battery hazard. Turn off the wall socket, ventilate the area, do not reset, and call an electrician or Rescue 1122 if smoke persists."
+      },
+      {
+        "id": "n_socket",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "No 220V WAPDA supply at the wall outlet. Check the room DB breaker or faulty wall switch before blaming the UPS."
+      },
+      {
+        "id": "n_fuse",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Tripped rear input breaker or blown 10A AC glass fuse. Replace only with an exact 10A / 250V fuse while unplugged — never bridge with wire."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "If 220V enters cleanly and the fuse/breaker are intact, the internal charger PCB or relay requires service-center inspection."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Confirm 220V WAPDA at the wall socket",
+        "instruction": "Test the wall outlet with a known-working lamp or phone charger to verify active 220V supply and a snug plug fit."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Unplug UPS input and wait 3 minutes",
+        "instruction": "Switch the UPS OFF, unplug its 220V AC cord, and wait 3 minutes before checking external protection.",
+        "timerSeconds": 180
+      },
+      {
+        "stepNumber": 3,
+        "title": "Check rear input breaker and 10A glass fuse",
+        "instruction": "Press any popped rear reset button firmly inward. Unscrew the external fuse cap and inspect the 10A / 250V glass fuse against light — replace broken/blackened fuses only with an exact 10A rated fuse."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Restore mains and confirm Charging LED",
+        "instruction": "Reconnect the 220V plug and switch ON. Confirm the Mains/Charging LED turns solid within 30 seconds. If the new 10A fuse blows immediately, stop and book a UPS technician."
+      }
+    ]
+  },
+  {
+    "id": "washer_not_draining_coin_trap",
+    "title": "Washing machine not draining (coin trap and kinked drain hose)",
+    "category": "Washing Machines",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 20,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 300,
+    "techCostPkrMin": 800,
+    "techCostPkrMax": 2200,
+    "toolsNeeded": ["Shallow tray or flat baking pan", "Old towel", "Bucket", "Flashlight"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Always unplug the 220V washing machine cord before touching standing water or unscrewing the lower coin trap. Stop immediately if you feel tingling/current on the cabinet.",
+    "keywords": ["washing machine", "washer", "automatic", "twin tub", "not draining", "drain", "coin trap", "filter", "kinked hose", "pani", "kapray", "e2", "e5", "haier", "dawlance", "220v"],
+    "synonyms": ["machine pani nahi nikal rahi", "washer pump filter clogged", "drain pipe blocked"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Do you feel electric tingling/current on the metal cabinet, see water touching the 220V socket, or smell burnt pump wiring?",
+        "notSureHint": "Keep hands dry and stand back; inspect the wall outlet and power cord visually before touching the washer.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Is the rear drain hose kinked, pinched behind the body, or raised higher than 90 cm above the floor?",
+        "notSureHint": "Follow the corrugated hose from the back panel to the floor drain. High bends prevent pump discharge.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_hose",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n_hose"
+      },
+      {
+        "id": "n3",
+        "question": "Does your machine have a lower front coin-trap door or twin-tub lint/drain selector knob?",
+        "notSureHint": "Front-loaders place a small square flap on the bottom right corner. Twin-tubs use a drain selector knob on top.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_trap",
+        "noNextNodeId": "n_tech",
+        "notSureNextNodeId": "n_trap"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: live water shock or burnt drain pump hazard. Turn off the room MCB breaker before touching anything and call an electrician (or Rescue 1122 for shock/smoke)."
+      },
+      {
+        "id": "n_hose",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Pinched or overly high drain hose traps water inside the drum. Straighten the hose and keep the arch at or below 90 cm."
+      },
+      {
+        "id": "n_trap",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Coins, buttons, hairpins, or lint often jam the drain pump impeller. Unplug 220V and clean the coin trap safely."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Top-load drain motor or twin-tub cable valve may be broken. Book a washer technician to inspect underneath."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Unplug 220V power and place towel/tray",
+        "instruction": "Unplug the machine from the 220V socket and lay an old towel plus a shallow tray under the bottom front flap."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Straighten drain hose (max 90 cm height)",
+        "instruction": "Remove sharp kinks behind the washer and keep the hose exit lower than 90 cm (about waist height) for automatic washers or flat on the floor for twin-tub gravity drains."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Unscrew and flush coin trap slowly",
+        "instruction": "Turn the lower coin-trap cap counter-clockwise slightly to drain trapped water into the tray, then remove coins, safety pins, buttons, and lint. Rinse the mesh basket under tap water."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Re-tighten seal and test Spin/Drain cycle",
+        "instruction": "Screw the cap firmly clockwise until flush so it does not leak, reconnect 220V power, and run a 2-minute Drain/Spin test."
+      }
+    ]
+  },
+  {
+    "id": "washer_unbalanced_spin_vibration",
+    "title": "Washing machine unbalanced spin vibration fault (E3 / UE / leveling feet)",
+    "category": "Washing Machines",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 1000,
+    "techCostPkrMax": 2800,
+    "toolsNeeded": ["No tools needed (optional spirit level or flat water bottle)", "Adjustable wrench if locknuts are tight"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Wait until the drum stops spinning completely before opening the lid or door. Stop immediately if you smell burnt rubber belt or see smoke.",
+    "keywords": ["washing machine", "washer", "vibration", "shaking", "unbalanced", "spin", "e3", "ue", "leveling feet", "kapray", "hil rahi", "awaz", "haier", "dawlance", "automatic", "twin tub"],
+    "synonyms": ["machine hil rahi hai", "washer e3 error", "spin tub banging side"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Do you smell burnt rubber, hear grinding metal from underneath, or see smoke from the rear panel?",
+        "notSureHint": "Pause the spin cycle and unplug from 220V before leaning near the back cover.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Are wet clothes bunched on one side (for example, a single heavy blanket, bedsheet, or shalwar kameez tangle)?",
+        "notSureHint": "Once the drum stops, open the lid and look for a lopsided clump pressed against one wall.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_load",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n_load"
+      },
+      {
+        "id": "n3",
+        "question": "Does the washer rock diagonally when you push gently on opposite top corners?",
+        "notSureHint": "Push front-left and rear-right corners gently; any wobble indicates uneven floor tiles or unlocked leveling feet.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_feet",
+        "noNextNodeId": "n_tech",
+        "notSureNextNodeId": "n_feet"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: slipping drive belt, burnt motor insulation, or broken drum bearing. Unplug from 220V immediately and call a washer technician (Rescue 1122 for smoke or fire)."
+      },
+      {
+        "id": "n_load",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Single heavy wet items trigger E3 / UE unbalance protection. Redistribute garments evenly around the drum."
+      },
+      {
+        "id": "n_feet",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Uneven feet amplify spin vibration on tiled bathroom floors. Level all 4 adjustable feet firmly against the floor."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "If empty and level yet banging loudly, worn suspension rods or shock absorbers may need replacement by a technician."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Pause cycle and redistribute wet laundry",
+        "instruction": "Pause, let the drum stop, separate tangled garments, and spread heavy items (towels, jeans, sheets) evenly around the perimeter. Never spin one lone soaked blanket."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Test corner rock and level all 4 feet",
+        "instruction": "Push opposite top corners. Rotate any floating rubber foot downward until all 4 feet grip the tile floor with zero rocking, then snug the locknut upward."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Check twin-tub inner safety lid",
+        "instruction": "On twin-tub spinners, press the round plastic spin guard cap flat on top of clothes so garments stay centered."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Run a 2-minute balanced spin check",
+        "instruction": "Start Spin and verify the cabinet stays steady and E3 / UE clears.",
+        "timerSeconds": 120
+      }
+    ]
+  },
+  {
+    "id": "washer_weak_water_intake_filter",
+    "title": "Washing machine weak water intake (inlet mesh filter sediment flush)",
+    "category": "Washing Machines",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 400,
+    "techCostPkrMin": 800,
+    "techCostPkrMax": 2000,
+    "toolsNeeded": ["Old toothbrush", "Needle-nose pliers (optional)", "Small bucket", "Dry cloth"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Close the wall water tap completely and keep the 220V plug dry before unscrewing the rear inlet hose.",
+    "keywords": ["washing machine", "washer", "slow fill", "weak water", "inlet filter", "mesh", "sediment", "sand", "pani", "nal", "e1", "haier", "dawlance", "automatic"],
+    "synonyms": ["machine mein pani ahista aa raha", "inlet valve screen blocked", "washer e1 fill timeout"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Does water flow strongly straight out of the wall tap when the washer inlet hose is disconnected into a bucket?",
+        "notSureHint": "Close the tap first, unscrew the hose end, point it into a bucket, and open the tap briefly for 3 seconds.",
+        "isTerminal": false,
+        "yesNextNodeId": "n2",
+        "noNextNodeId": "n_tap",
+        "notSureNextNodeId": "n2"
+      },
+      {
+        "id": "n2",
+        "question": "Is sand, rust flake, or white mineral scale visible inside the tiny round mesh screen at the rear inlet valve?",
+        "notSureHint": "Shine a flashlight inside the threaded inlet port behind the washing machine.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_flush",
+        "noNextNodeId": "n_valve",
+        "notSureNextNodeId": "n_flush"
+      },
+      {
+        "id": "n_tap",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Low overhead tank head pressure or clogged wall tap. Open the tap fully and check tank water level."
+      },
+      {
+        "id": "n_flush",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Rust and sand sediment from overhead tanks routinely blocks the inlet mesh screen in Pakistan. Flush and reinstall cleanly."
+      },
+      {
+        "id": "n_valve",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "If tap pressure is strong and the mesh screen is clean, the electric solenoid inlet valve may need technician replacement."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Close wall tap and unplug 220V cord",
+        "instruction": "Turn off the water tap feeding the machine and unplug the 220V cord before moving the washer slightly forward."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Unscrew rear inlet hose cleanly",
+        "instruction": "Hold a dry cloth underneath and unscrew the plastic hose nut counter-clockwise from the back of the machine."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Pull out and scrub mesh sediment screen",
+        "instruction": "Slide the small round plastic mesh filter straight out gently with fingers or pliers, brush sand/rust away with an old toothbrush under running water, and re-seat it flat."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Reconnect hose and leak-test",
+        "instruction": "Hand-tighten the hose nut snugly (do not cross-thread), open the tap slowly to verify zero drips, reconnect 220V, and start a Quick Wash fill check."
+      }
+    ]
+  },
+  {
+    "id": "microwave_turntable_coupler_misaligned",
+    "title": "Microwave turntable motor coupler or roller ring misaligned",
+    "category": "Kitchen & Geyser",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 10,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 600,
+    "techCostPkrMin": 800,
+    "techCostPkrMax": 2000,
+    "toolsNeeded": ["Warm soapy cloth", "Dry towel"],
+    "safetyLevel": "safe",
+    "safetyWarning": "Unplug the 220V cord before cleaning inside the cavity. Only adjust the removable glass plate, roller ring, and central plastic coupler — NEVER unscrew the outer metal housing.",
+    "keywords": ["microwave", "oven", "turntable", "plate", "not spinning", "coupler", "roller ring", "uneven heating", "kitchen", "220v", "dawlance", "haier", "homage"],
+    "synonyms": ["microwave plate ghoom nahi rahi", "turntable wobbling", "glass tray stuck"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Did you see sparking/arcing flashes, burnt crumbs smoking, or melted plastic inside the microwave cavity?",
+        "notSureHint": "Unplug from 220V and inspect the cavity floor and right-wall mica cover with a flashlight.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Is the glass tray off its center triangular/Y-shaped plastic coupler or blocked by dried grease under the roller ring?",
+        "notSureHint": "Lift out the glass plate and ring to check whether all 3 little wheels roll smoothly.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_align",
+        "noNextNodeId": "n_motor",
+        "notSureNextNodeId": "n_align"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: arcing or burnt cavity damage. Unplug from 220V immediately, never open the outer casing (lethal HV capacitor charge), and call Rescue 1122 if smoke persists."
+      },
+      {
+        "id": "n_align",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Misaligned tray, worn roller wheel, or spilled food jam. Clean and re-seat externally in 10 minutes."
+      },
+      {
+        "id": "n_motor",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "If the central drive shaft refuses to turn cleanly when centered, the bottom turntable motor needs workshop replacement."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Unplug 220V power and remove tray parts",
+        "instruction": "Unplug from the wall socket, lift out the glass turntable plate, roller ring, and (if loose) the central Y-shaped plastic coupler."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Clean circular track and roller wheels",
+        "instruction": "Wipe hardened food grease from the floor track and wash the roller ring in warm soapy water. Confirm each little wheel spins freely, then dry completely."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Seat coupler and glass plate straight",
+        "instruction": "Slide the plastic coupler straight onto the D-shaped shaft notch without forcing it. Center the roller ring in the track and rotate the glass plate until its bottom nubs lock onto the coupler."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Run a 30-second rotation test",
+        "instruction": "Place a microwave-safe glass with 100 ml water inside, plug in 220V, and run for 30 seconds to confirm smooth, quiet spinning."
+      }
+    ]
+  },
+  {
+    "id": "microwave_door_interlock_latch",
+    "title": "Microwave door interlock latch misalignment check",
+    "category": "Kitchen & Geyser",
+    "skillTag": "techOnly",
+    "estimatedMinutes": 10,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 0,
+    "techCostPkrMin": 1200,
+    "techCostPkrMax": 3500,
+    "toolsNeeded": ["Phone flashlight (external inspection only)"],
+    "safetyLevel": "danger",
+    "safetyWarning": "Hard safety hazard: damaged microwave door interlocks risk RF radiation leakage and lethal 2,000V-4,000V HV capacitor shock inside the casing. Never tape switches closed or bypass door latches.",
+    "keywords": ["microwave", "oven", "door", "latch", "interlock", "switch", "not starting", "door open", "hinge", "220v", "hv capacitor", "kitchen"],
+    "synonyms": ["microwave door not closing", "oven starts with door open", "latch hook broken"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Does the microwave fan, turntable, or humming start even slightly while the door is ajar or open?",
+        "notSureHint": "Do NOT test repeatedly — if it ever ran with the door cracked open, treat it as an immediate danger.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Is either plastic latch hook broken, sagging, cracked, or does the door glass/mesh sit uneven against the front frame?",
+        "notSureHint": "Unplug from 220V first, then look visually at the two black plastic hooks sticking out from the right edge of the door.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n_crumb",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: faulty door interlock or warped door seal risks RF leakage and internal HV capacitor danger. Unplug from 220V immediately, stop using the oven, and take it to a certified service center (call Rescue 1122 for smoke/sparks)."
+      },
+      {
+        "id": "n_crumb",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Hardened crumbs around the latch slot can block crisp closure. Clean strictly from the outside while unplugged — never insert metal pins."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Unplug from 220V wall socket immediately",
+        "instruction": "Disconnect power before inspecting the door frame, hinges, or latch hooks."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Inspect hinges and latch hooks externally",
+        "instruction": "Check that both plastic latch hooks are intact and the metal door frame closes flat with zero gap or bent corners."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Wipe exterior frame recess dry",
+        "instruction": "Use a damp soft cloth only on the outer door rim to clear sticky grease blocking full latch travel. Never poke tools into the switch holes."
+      },
+      {
+        "stepNumber": 4,
+        "title": "Escalate any broken hook or switch failure",
+        "instruction": "If the door still refuses to latch or start cleanly, leave unplugged and take the sealed unit to a certified technician. Never open the outer metal casing."
+      }
+    ]
+  },
+  {
+    "id": "electric_geyser_lukewarm_thermostat",
+    "title": "Electric water geyser lukewarm output (thermal cutout reset and breaker check)",
+    "category": "Kitchen & Geyser",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 20,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 600,
+    "techCostPkrMin": 1200,
+    "techCostPkrMax": 3500,
+    "toolsNeeded": ["Dry rubber-soled footwear", "Phone flashlight", "Insulated screwdriver (only if external cover is dry and breaker OFF)"],
+    "safetyLevel": "danger",
+    "safetyWarning": "Never test or reset an electric geyser with wet hands or standing in damp water. Stop immediately and call Rescue 1122 if you feel electric tingling in hot water or smell burnt insulation.",
+    "keywords": ["electric geyser", "geyser", "lukewarm", "not heating", "water heater", "thermal cutout", "thermostat", "breaker", "15a", "20a", "220v", "garam pani", "shock", "current", "winter"],
+    "synonyms": ["electric geyser garam nahi kar raha", "geyser reset button", "water heater trips breaker"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Do you feel any tingling/current in tap water, see water leaking onto the lower wire cover, or smell burnt insulation?",
+        "notSureHint": "Keep the dedicated 15A/20A geyser breaker OFF and check underneath the tank visually from a dry spot.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does the front pilot/power LED turn ON when the dedicated 15A/20A geyser breaker is switched ON?",
+        "notSureHint": "Confirm the DB breaker toggle is UP and the red/amber indicator lamp on the bottom rim lights cleanly.",
+        "isTerminal": false,
+        "yesNextNodeId": "n3",
+        "noNextNodeId": "n_breaker",
+        "notSureNextNodeId": "n_breaker"
+      },
+      {
+        "id": "n3",
+        "question": "Did the lukewarm output start after someone ran all hot water out, or after the high-limit thermostat cutout tripped?",
+        "notSureHint": "A 30-50 liter electric geyser needs 15-30 minutes after power-on to recover full 55-60 C temperature.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_wait",
+        "noNextNodeId": "n_tech",
+        "notSureNextNodeId": "n_wait"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: suspected faulty heating element earthing, live leak, or burnt terminal wire. Leave the 15A/20A breaker OFF, avoid touching water pipes, and call a licensed electrician (or Rescue 1122 for shock/smoke)."
+      },
+      {
+        "id": "n_breaker",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "No 220V power reaching the heater. Check the dedicated 15A/20A breaker or reset the external dry cutout button with power OFF."
+      },
+      {
+        "id": "n_wait",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Allow 15 minutes of uninterrupted 220V heating recovery after checking the temperature dial is set around 55-60 C."
+      },
+      {
+        "id": "n_tech",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Heavy calcium scale on the element or failed thermostat rod. Book a geyser technician for safe element continuity and earthing check."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch OFF dedicated 15A/20A geyser breaker",
+        "instruction": "Isolate 220V power completely before inspecting any dry bottom thermostat dial or external reset hole."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Verify tank is dry and check external cutout",
+        "instruction": "Confirm zero water drips under the bottom cap. Only if your model has an external accessible high-limit reset button and zero moisture, press it gently once until it clicks."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Restore breaker and allow 15 min warm-up",
+        "instruction": "Switch the 15A/20A breaker ON (do not force it if it trips instantly) and wait 15 minutes with hot taps closed before checking warmth.",
+        "timerSeconds": 900
+      },
+      {
+        "stepNumber": 4,
+        "title": "Escalate tripped cutouts or scale buildup",
+        "instruction": "If water stays lukewarm or the thermal cutout trips again, turn the breaker OFF and call a technician to descale the heating element and test earthing."
+      }
+    ]
+  },
+  {
+    "id": "water_dispenser_thermostat_reset",
+    "title": "Water dispenser hot or cold tank safety thermostat reset",
+    "category": "Dispensers & Stabilizers",
+    "skillTag": "homeDiy",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 500,
+    "techCostPkrMin": 800,
+    "techCostPkrMax": 2200,
+    "toolsNeeded": ["Dry cloth", "Full 19L water bottle", "Phone flashlight"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Never turn on the red Hot Tank switch while the tank is empty (boil-dry trips the thermostat). Unplug the 220V cord before inspecting rear switches or drain plugs.",
+    "keywords": ["water dispenser", "dispenser", "hot tank", "cold tank", "thermostat", "reset", "not heating", "not cooling", "220v", "garam", "thanda", "pani", "homage", "dawlance", "pel", "haier"],
+    "synonyms": ["dispenser garam pani nahi aa raha", "dispenser cold stopped", "boil dry reset"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is water leaking inside the rear wiring area, do you feel tingling on the side panel, or smell burnt plastic?",
+        "notSureHint": "Keep hands dry and inspect the floor beneath the dispenser plus the rear 220V plug before touching switches.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Are the rear red (Hot) and green/blue (Cold) switches turned ON with a bottle installed and water flowing from BOTH taps?",
+        "notSureHint": "Press the red tap until a steady stream comes out — this confirms air is purged and the hot tank is filled.",
+        "isTerminal": false,
+        "yesNextNodeId": "n3",
+        "noNextNodeId": "n_prime",
+        "notSureNextNodeId": "n_prime"
+      },
+      {
+        "id": "n3",
+        "question": "Does the dispenser sit at least 10 cm from the wall with clean rear dust coils?",
+        "notSureHint": "Dust-blanketed rear condenser coils weaken cold-tank cooling sharply during summer.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_reset",
+        "noNextNodeId": "n_clean",
+        "notSureNextNodeId": "n_reset"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: electrical leak, wet heater terminals, or burnt insulation. Unplug from 220V immediately and call an electrician or Rescue 1122 if smoke persists."
+      },
+      {
+        "id": "n_prime",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Always prime both taps before toggling rear Hot/Cold switches so the hot tank does not boil dry and trip its safety cutout."
+      },
+      {
+        "id": "n_clean",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Clear rear condenser coil dust and allow 10 cm wall clearance for proper cold-tank heat rejection."
+      },
+      {
+        "id": "n_reset",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Boil-dry safety thermostat may have tripped. Keep unplugged 5 minutes before testing rear switches; call a technician if it trips again."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Switch off rear Hot/Cold toggles and unplug 220V",
+        "instruction": "Turn both rear rocker switches OFF and unplug the 220V power cord."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Prime both taps with a full 19L bottle",
+        "instruction": "Seat a full bottle on top and hold the red hot tap open until a steady water stream exits with no sputtering air bubbles."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Allow 5-minute cooldown and dust rear grill",
+        "instruction": "Wait 5 minutes so the internal thermal cutout cools completely, and wipe heavy dust off the rear black condenser grill with a dry cloth.",
+        "timerSeconds": 300
+      },
+      {
+        "stepNumber": 4,
+        "title": "Restore 220V and allow 15 min test",
+        "instruction": "Plug in 220V, switch Hot/Cold ON, and wait 15 minutes before checking warm/cool output. If either tank remains dead, book a technician to reset or replace the internal bi-metal thermostat."
+      }
+    ]
+  },
+  {
+    "id": "voltage_stabilizer_delay_cutoff",
+    "title": "Voltage stabilizer stuck on delay or high-low voltage cutoff",
+    "category": "Dispensers & Stabilizers",
+    "skillTag": "hostelNoTools",
+    "estimatedMinutes": 15,
+    "diyCostPkrMin": 0,
+    "diyCostPkrMax": 300,
+    "techCostPkrMin": 800,
+    "techCostPkrMax": 2500,
+    "toolsNeeded": ["Phone flashlight", "Optional known-working 10A/15A fuse if external fuse holder exists"],
+    "safetyLevel": "caution",
+    "safetyWarning": "Do not press a Bypass switch during severe WAPDA fluctuations below 170V or above 260V — bypassing protection can burn AC or refrigerator compressors. Never open the stabilizer casing.",
+    "keywords": ["voltage stabilizer", "stabilizer", "delay", "cutoff", "high voltage", "low voltage", "170v", "260v", "220v", "10a fuse", "relay", "wapda", "bijli", "h-l cut", "trip"],
+    "synonyms": ["stabilizer delay par atka hua", "stabilizer red light on", "stabilizer clicking"],
+    "diagnosticNodes": [
+      {
+        "id": "n1",
+        "question": "Is the stabilizer smelling burnt, humming loudly with smoke, sparking, or displaying melted socket plastic?",
+        "notSureHint": "Switch off the wall MCB breaker without grabbing a hot plastic casing.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_danger",
+        "noNextNodeId": "n2",
+        "notSureNextNodeId": "n_danger"
+      },
+      {
+        "id": "n2",
+        "question": "Does the digital input meter read below 170V or above 260V (or flash Hi / Lo / H-L)?",
+        "notSureHint": "Read the smaller INPUT readout (not Output). Stabilizers intentionally hold output OFF outside the safe voltage window.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_grid",
+        "noNextNodeId": "n3",
+        "notSureNextNodeId": "n_grid"
+      },
+      {
+        "id": "n3",
+        "question": "Has the stabilizer stayed stuck on its Delay LED for longer than 5 minutes even with normal 195V-245V input?",
+        "notSureHint": "Normal refrigerator and AC stabilizers count down 180-300 seconds before clicking output ON.",
+        "isTerminal": false,
+        "yesNextNodeId": "n_relay",
+        "noNextNodeId": "n_wait",
+        "notSureNextNodeId": "n_wait"
+      },
+      {
+        "id": "n_danger",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "danger",
+        "terminalSummary": "Hard safety stop: burnt transformer winding, welded relay, or arcing plug. Turn off the wall breaker immediately, disconnect the appliance, and call an electrician (Rescue 1122 for smoke or fire)."
+      },
+      {
+        "id": "n_grid",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Grid voltage outside safe 170V-260V limits. Protection cutoff is working normally — leave bypassed mode OFF until WAPDA stabilizes."
+      },
+      {
+        "id": "n_wait",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "safe",
+        "terminalSummary": "Normal 3-5 minute anti-surge compressor delay countdown is running. Wait until output clicks ON automatically."
+      },
+      {
+        "id": "n_relay",
+        "question": "",
+        "notSureHint": "",
+        "isTerminal": true,
+        "terminalSeverity": "caution",
+        "terminalSummary": "Stuck output relay, blown external 10A/15A fuse, or drifted timer board. Inspect external fuse while unplugged or call a technician."
+      }
+    ],
+    "repairSteps": [
+      {
+        "stepNumber": 1,
+        "title": "Disconnect appliance load temporarily",
+        "instruction": "Turn off the attached AC or refrigerator so no compressor surges occur during testing."
+      },
+      {
+        "stepNumber": 2,
+        "title": "Check input voltage against 170V-260V window",
+        "instruction": "Read the input voltage display. If below 170V or above 260V, keep the appliance disconnected until grid power returns to roughly 195V-245V."
+      },
+      {
+        "stepNumber": 3,
+        "title": "Allow full 5-minute delay countdown",
+        "instruction": "With steady 220V input, wait 5 full minutes without toggling power off and on, listening for the internal relay click.",
+        "timerSeconds": 300
+      },
+      {
+        "stepNumber": 4,
+        "title": "Check external fuse (unplugged) or replace relay",
+        "instruction": "If output never clicks ON with steady 220V, unplug and inspect any rear 10A/15A glass fuse. Replace only with matching rating — never use wire. If intact, take the stabilizer for relay repair."
       }
     ]
   }

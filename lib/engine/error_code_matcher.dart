@@ -48,6 +48,12 @@ class ErrorCodeMatcher {
     'chingari': <String>['spark', 'sparking'],
     'jalne': <String>['burn', 'burning', 'burnt'],
     'dhuan': <String>['smoke'],
+    'machine': <String>['washing', 'washer', 'spin', 'drain'],
+    'kapray': <String>['washing', 'washer', 'laundry', 'spin'],
+    'barf': <String>['ice', 'icing', 'frost', 'freezer'],
+    'dispenser': <String>['water dispenser', 'hot tank', 'cold tank'],
+    'stabilizer': <String>['voltage', 'cutoff', 'delay', 'wapda'],
+    'fuse': <String>['10a', 'breaker', 'charging', 'mains'],
   };
 
   /// Normalizes user-entered error codes without breaking `E0`, `F0`, or `E10`.

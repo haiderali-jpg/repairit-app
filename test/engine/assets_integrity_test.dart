@@ -12,7 +12,23 @@ void main() {
     'Plumbing & Water',
     'Fans & Lighting',
     'Kitchen & Geyser',
+    'Washing Machines',
+    'Dispensers & Stabilizers',
   };
+
+  const hardStopGuideIds = <String>[
+    'microwave_runs_not_heating',
+    'microwave_door_interlock_latch',
+    'ac_indoor_coil_icing_airflow',
+    'ac_outdoor_capacitor_check',
+    'fridge_evaporator_frost_buildup',
+    'fridge_compressor_clicking_relay',
+    'ups_mains_charging_failure',
+    'electric_geyser_lukewarm_thermostat',
+    'washer_not_draining_coin_trap',
+    'water_dispenser_thermostat_reset',
+    'voltage_stabilizer_delay_cutoff',
+  ];
 
   final emojiRegex = RegExp(
     r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]',
@@ -75,12 +91,12 @@ void main() {
       expect(emojiRegex.hasMatch(codeText), isFalse);
     });
 
-    test('guides.json has 24 valid guides (4 per category) with valid DAGs', () {
+    test('guides.json has 38 valid guides across 8 categories with valid DAGs', () {
       final raw = jsonDecode(
         File('assets/data/guides.json').readAsStringSync(),
       ) as List<dynamic>;
 
-      expect(raw.length, 24);
+      expect(raw.length, 38);
 
       final guides = raw
           .map((e) => RepairGuide.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -109,8 +125,16 @@ void main() {
         categoryCounts[guide.category] =
             (categoryCounts[guide.category] ?? 0) + 1;
         expect(guide.title, isNotEmpty);
+        expect(guide.estimatedMinutes, greaterThan(0),
+            reason: 'Invalid estimatedMinutes in ${guide.id}');
+        expect(guide.toolsNeeded, isNotEmpty,
+            reason: 'Empty toolsNeeded in ${guide.id}');
         expect(guide.diagnosticNodes.length, greaterThanOrEqualTo(3));
         expect(guide.repairSteps, isNotEmpty);
+        for (final step in guide.repairSteps) {
+          expect(step.title, isNotEmpty);
+          expect(step.instruction, isNotEmpty);
+        }
         expect(hasCycle(guide), isFalse, reason: 'Cycle in guide ${guide.id}');
 
         final nodeIds = guide.diagnosticNodes.map((n) => n.id).toSet();
@@ -138,11 +162,36 @@ void main() {
 
       expect(categoryCounts.keys.toSet(), expectedCategories);
       for (final cat in expectedCategories) {
-        expect(categoryCounts[cat], 4, reason: 'Expected 4 guides in $cat');
+        expect(categoryCounts[cat], greaterThanOrEqualTo(2),
+            reason: 'Expected at least 2 guides in $cat');
       }
+
+      final byId = <String, RepairGuide>{for (final g in guides) g.id: g};
+      for (final id in hardStopGuideIds) {
+        final guide = byId[id];
+        expect(guide, isNotNull, reason: 'Missing required guide $id');
+        final dangerNodes = guide!.diagnosticNodes
+            .where((n) => n.isTerminal && n.terminalSeverity == SafetyLevel.danger)
+            .toList();
+        expect(dangerNodes, isNotEmpty,
+            reason: 'Guide $id must include a hard danger terminal node');
+        expect(
+          dangerNodes.any((n) => (n.terminalSummary ?? '').contains('1122')),
+          isTrue,
+          reason: 'Guide $id danger node must reference Rescue 1122',
+        );
+      }
+
+      // Microwave non-heating must enforce danger level and HV capacitor stop.
+      final microwave = byId['microwave_runs_not_heating']!;
+      expect(microwave.safetyLevel, SafetyLevel.danger);
+      expect(
+        microwave.safetyWarning.toLowerCase(),
+        contains('capacitor'),
+      );
     });
 
-    test('error_codes.json has 30 entries with zero dangling linkedGuideId', () {
+    test('error_codes.json has 48 entries with zero dangling linkedGuideId', () {
       final rawGuides = jsonDecode(
         File('assets/data/guides.json').readAsStringSync(),
       ) as List<dynamic>;
@@ -154,12 +203,15 @@ void main() {
         File('assets/data/error_codes.json').readAsStringSync(),
       ) as List<dynamic>;
 
-      expect(rawCodes.length, 30);
+      expect(rawCodes.length, 48);
 
-      for (final item in rawCodes) {
-        final code = ApplianceErrorCode.fromJson(
-          Map<String, dynamic>.from(item as Map),
-        );
+      final codes = rawCodes
+          .map((item) => ApplianceErrorCode.fromJson(
+                Map<String, dynamic>.from(item as Map),
+              ))
+          .toList();
+
+      for (final code in codes) {
         expect(code.code, isNotEmpty);
         expect(code.brand, isNotEmpty);
         expect(code.meaning, isNotEmpty);
@@ -168,6 +220,27 @@ void main() {
         expect(code.quickChecks, isNotEmpty);
         expect(code.romanUrduKeywords, isNotEmpty);
       }
+
+      // Verify expanded AC code matrix across all 4 Pakistani AC brands.
+      const matcher = ErrorCodeMatcher();
+      for (final brand in <String>['Gree', 'Haier', 'Dawlance', 'Orient']) {
+        for (final code in <String>['E1', 'E5', 'E6', 'F0', 'H6']) {
+          final hits = matcher.search(code, codes, brandFilter: brand);
+          expect(hits.any((h) => ErrorCodeMatcher.normalizeCode(h.errorCode.code) == code),
+              isTrue,
+              reason: 'Expected $brand $code in error_codes.json');
+        }
+      }
+
+      // Verify automatic washing machine fault codes resolve cleanly.
+      expect(matcher.search('UE', codes).any((h) => h.errorCode.code == 'UE'), isTrue);
+      expect(matcher.search('E3', codes).any((h) => h.errorCode.code == 'E3'), isTrue);
+      expect(
+        matcher
+            .search('E2', codes, brandFilter: 'Haier')
+            .any((h) => h.errorCode.linkedGuideId == 'washer_not_draining_coin_trap'),
+        isTrue,
+      );
     });
   });
 }

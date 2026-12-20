@@ -122,6 +122,10 @@ class RepairProvider extends ChangeNotifier {
   }
 
   /// Returns filtered guides matching active category, skill tag, and query.
+  ///
+  /// Matches English/Roman Urdu keywords and synonyms as well as any guide
+  /// linked to a matching normalized appliance error code (for example `UE` or
+  /// `e-06`) for instant offline lookup.
   List<RepairGuide> get filteredGuides {
     final query = _searchQuery.trim().toLowerCase();
     final expanded = query.isEmpty
@@ -129,6 +133,13 @@ class RepairProvider extends ChangeNotifier {
         : ErrorCodeMatcher.expandTokens(
             query.split(RegExp(r'[\s,./\-_]+')).where((t) => t.isNotEmpty),
           );
+    final codeLinkedGuideIds = query.isEmpty
+        ? const <String>{}
+        : const ErrorCodeMatcher()
+            .search(query, _errorCodes)
+            .where((hit) => hit.score >= 0.72)
+            .map((hit) => hit.errorCode.linkedGuideId)
+            .toSet();
 
     return _guides.where((guide) {
       if (_selectedCategory != null && guide.category != _selectedCategory) {
@@ -138,6 +149,7 @@ class RepairProvider extends ChangeNotifier {
         return false;
       }
       if (query.isEmpty) return true;
+      if (codeLinkedGuideIds.contains(guide.id)) return true;
 
       final haystack = <String>[
         guide.title,

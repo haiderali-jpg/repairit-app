@@ -19,8 +19,11 @@ void main() {
         expect(find.text('Safety first'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        // Roman Urdu search in Diagnose
+        // Roman Urdu + error code search in Diagnose
         await tester.enterText(find.byType(TextField).first, 'pankha');
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.enterText(find.byType(TextField).first, 'UE');
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
 
@@ -50,9 +53,9 @@ void main() {
         expect(find.text('Offline Demo Mode'), findsOneWidget);
         await scrollToAndEnsureVisible(
           tester,
-          find.text('24 guides · 30 codes · 4 demo cases'),
+          find.text('38 guides · 48 codes · 4 demo cases'),
         );
-        expect(find.text('24 guides · 30 codes · 4 demo cases'), findsOneWidget);
+        expect(find.text('38 guides · 48 codes · 4 demo cases'), findsOneWidget);
         await scrollToAndEnsureVisible(tester, find.text('Seed sample log'));
         await tester.tap(find.text('Seed sample log'));
         await tester.pumpAndSettle();

@@ -448,5 +448,275 @@
     ],
     "romanUrduKeywords": ["nayatel", "net", "wifi", "router", "pon", "fiber", "internet", "slow"],
     "isModelDependent": false
+  },
+  {
+    "code": "E5",
+    "brand": "Gree",
+    "applianceType": "Inverter AC",
+    "meaning": "Over-current or low-voltage compressor protection",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_capacitor_check",
+    "quickChecks": [
+      "Verify incoming 220V mains stays between 195V and 245V on the stabilizer.",
+      "Switch off the dedicated AC breaker for 5 minutes before one restart.",
+      "Stop restarting if E5 repeats immediately or the breaker smells burnt."
+    ],
+    "romanUrduKeywords": ["ac", "gree", "bijli", "voltage", "trip", "outdoor", "220v"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E5",
+    "brand": "Haier",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor-outdoor over-current or communication protection",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_capacitor_check",
+    "quickChecks": [
+      "Switch off the dedicated AC breaker for 5 minutes to clear protection lock.",
+      "Check stabilizer output stays within 195V-245V.",
+      "Do not open the outdoor cover; call a technician if E5 returns."
+    ],
+    "romanUrduKeywords": ["ac", "haier", "current", "voltage", "outdoor", "band", "220v"],
+    "isModelDependent": true
+  },
+  {
+    "code": "E6",
+    "brand": "Haier",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor and outdoor control board communication fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_outdoor_comm",
+    "quickChecks": [
+      "Turn off the AC breaker for 5 minutes to reset indoor and outdoor PCBs.",
+      "Verify the outdoor unit is powered through the same isolator.",
+      "Confirm exact E6 definition in your Haier series manual."
+    ],
+    "romanUrduKeywords": ["ac", "haier", "tar", "wire", "outdoor", "communication", "band"],
+    "isModelDependent": true
+  },
+  {
+    "code": "F0",
+    "brand": "Haier",
+    "applianceType": "Inverter AC",
+    "meaning": "Low refrigerant or indoor coil icing cooling protection",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_coil_icing_airflow",
+    "quickChecks": [
+      "Run Fan-only mode for 15 minutes if white ice covers the indoor coil.",
+      "Wash and fully dry both indoor mesh air filters.",
+      "Book a certified technician to leak-test before refilling refrigerant."
+    ],
+    "romanUrduKeywords": ["ac", "haier", "barf", "ice", "gas", "thanda", "filter"],
+    "isModelDependent": true
+  },
+  {
+    "code": "H6",
+    "brand": "Haier",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor blower motor feedback or airflow obstruction fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_coil_icing_airflow",
+    "quickChecks": [
+      "Switch off power and check that indoor louver flaps open freely.",
+      "Wash clogged mesh filters blocking indoor airflow.",
+      "Call a technician if the indoor fan blade does not spin after reset."
+    ],
+    "romanUrduKeywords": ["ac", "haier", "pankha", "blower", "hawa", "filter", "awaz"],
+    "isModelDependent": true
+  },
+  {
+    "code": "E6",
+    "brand": "Dawlance",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor-outdoor signal communication or PCB fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_outdoor_comm",
+    "quickChecks": [
+      "Keep the AC breaker OFF for 5 minutes before one restart.",
+      "Inspect external control cable conduit for damage.",
+      "Verify the exact meaning in your Dawlance series manual."
+    ],
+    "romanUrduKeywords": ["ac", "dawlance", "tar", "wire", "outdoor", "band", "communication"],
+    "isModelDependent": true
+  },
+  {
+    "code": "F0",
+    "brand": "Dawlance",
+    "applianceType": "Inverter AC",
+    "meaning": "Cooling efficiency drop, iced coil, or low refrigerant protection",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_coil_icing_airflow",
+    "quickChecks": [
+      "Run Fan mode for 15 minutes to thaw any indoor coil ice.",
+      "Wash and dry indoor mesh filters completely before testing Cool mode at 24 C.",
+      "Book a technician if cooling stays weak after filter cleaning."
+    ],
+    "romanUrduKeywords": ["ac", "dawlance", "barf", "ice", "gas", "thanda", "cooling"],
+    "isModelDependent": true
+  },
+  {
+    "code": "H6",
+    "brand": "Dawlance",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor fan motor speed feedback fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_coil_icing_airflow",
+    "quickChecks": [
+      "Switch off breaker and verify dust buildup is not choking the blower.",
+      "Restart after 5 minutes and listen for indoor fan rotation.",
+      "Call service support if the indoor fan stalls immediately."
+    ],
+    "romanUrduKeywords": ["ac", "dawlance", "pankha", "blower", "hawa", "band"],
+    "isModelDependent": true
+  },
+  {
+    "code": "E1",
+    "brand": "Orient",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor room sensor or high-pressure protection depending on series",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_not_starting",
+    "quickChecks": [
+      "Clean indoor mesh filters and check outdoor condenser coil airflow.",
+      "Switch off the dedicated AC breaker for 5 minutes before retrying.",
+      "Match this code to your exact Orient model label before ordering parts."
+    ],
+    "romanUrduKeywords": ["ac", "orient", "sensor", "garam", "outdoor", "pressure"],
+    "isModelDependent": true
+  },
+  {
+    "code": "E5",
+    "brand": "Orient",
+    "applianceType": "Inverter AC",
+    "meaning": "Outdoor over-current or communication fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_outdoor_capacitor_check",
+    "quickChecks": [
+      "Verify steady 195V-245V supply on the stabilizer display.",
+      "Wait 5 minutes with breaker OFF before testing once.",
+      "Stop restarting if the breaker trips or smells burnt."
+    ],
+    "romanUrduKeywords": ["ac", "orient", "voltage", "current", "outdoor", "trip"],
+    "isModelDependent": true
+  },
+  {
+    "code": "F0",
+    "brand": "Orient",
+    "applianceType": "Inverter AC",
+    "meaning": "Low refrigerant or evaporator coil icing protection",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_coil_icing_airflow",
+    "quickChecks": [
+      "Switch to Fan-only mode for 15 minutes to clear visible frost.",
+      "Clean both indoor air filters and confirm louvers open fully.",
+      "Contact a technician to inspect for refrigerant leaks if frost repeats."
+    ],
+    "romanUrduKeywords": ["ac", "orient", "barf", "ice", "gas", "thanda", "filter"],
+    "isModelDependent": true
+  },
+  {
+    "code": "H6",
+    "brand": "Orient",
+    "applianceType": "Inverter AC",
+    "meaning": "Indoor fan motor feedback fault",
+    "severity": "caution",
+    "linkedGuideId": "ac_indoor_coil_icing_airflow",
+    "quickChecks": [
+      "Power off and clear dust blocking the indoor mesh filters.",
+      "Restore power after 5 minutes and verify smooth blower airflow.",
+      "Book a technician if H6 returns immediately."
+    ],
+    "romanUrduKeywords": ["ac", "orient", "pankha", "blower", "hawa", "awaz"],
+    "isModelDependent": true
+  },
+  {
+    "code": "E2",
+    "brand": "Haier",
+    "applianceType": "Automatic Washing Machine",
+    "meaning": "Water drainage timeout or blocked coin trap / drain hose",
+    "severity": "caution",
+    "linkedGuideId": "washer_not_draining_coin_trap",
+    "quickChecks": [
+      "Unplug 220V power before touching water or unscrewing the lower coin trap.",
+      "Ensure the rear drain hose is unkinked and at or below 90 cm height.",
+      "Flush coins, buttons, and lint out of the drain pump filter."
+    ],
+    "romanUrduKeywords": ["washing machine", "haier", "kapray", "pani", "drain", "filter", "e2"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E3",
+    "brand": "Haier",
+    "applianceType": "Automatic Washing Machine",
+    "meaning": "Unbalanced load during spin cycle",
+    "severity": "safe",
+    "linkedGuideId": "washer_unbalanced_spin_vibration",
+    "quickChecks": [
+      "Wait until the drum stops, then redistribute bunched wet clothes evenly.",
+      "Level all 4 adjustable feet so the cabinet does not rock on tiles.",
+      "Run a 2-minute balanced Spin test."
+    ],
+    "romanUrduKeywords": ["washing machine", "haier", "kapray", "hil rahi", "vibration", "spin", "e3"],
+    "isModelDependent": false
+  },
+  {
+    "code": "UE",
+    "brand": "Dawlance",
+    "applianceType": "Automatic Washing Machine",
+    "meaning": "Unbalanced drum load or uneven machine feet fault",
+    "severity": "safe",
+    "linkedGuideId": "washer_unbalanced_spin_vibration",
+    "quickChecks": [
+      "Separate heavy wet blankets or tangled sheets evenly around the drum.",
+      "Check diagonal corner wobble and tighten the leveling foot locknuts.",
+      "Restart the Spin cycle to confirm UE clears."
+    ],
+    "romanUrduKeywords": ["washing machine", "dawlance", "kapray", "hil rahi", "spin", "ue"],
+    "isModelDependent": false
+  },
+  {
+    "code": "E1",
+    "brand": "Dawlance",
+    "applianceType": "Automatic Washing Machine",
+    "meaning": "Water inlet fill timeout or sediment-clogged mesh filter",
+    "severity": "safe",
+    "linkedGuideId": "washer_weak_water_intake_filter",
+    "quickChecks": [
+      "Verify the wall tap is fully open with strong tank pressure.",
+      "Close tap, unplug 220V, and brush sand/rust off the rear inlet mesh screen.",
+      "Reconnect hose hand-tight and test water intake."
+    ],
+    "romanUrduKeywords": ["washing machine", "dawlance", "kapray", "pani", "nal", "filter", "e1"],
+    "isModelDependent": true
+  },
+  {
+    "code": "NO CHG",
+    "brand": "Homage",
+    "applianceType": "UPS / Inverter",
+    "meaning": "UPS not charging battery from 220V WAPDA mains",
+    "severity": "caution",
+    "linkedGuideId": "ups_mains_charging_failure",
+    "quickChecks": [
+      "Test the 220V wall socket with a working phone charger or lamp.",
+      "Unplug UPS input, wait 3 minutes, and inspect the rear breaker and 10A glass fuse.",
+      "Never replace a blown 10A fuse with copper wire."
+    ],
+    "romanUrduKeywords": ["ups", "homage", "charge", "fuse", "10a", "wapda", "220v", "bijli"],
+    "isModelDependent": false
+  },
+  {
+    "code": "H-L CUT",
+    "brand": "Stabilizer",
+    "applianceType": "Voltage Stabilizer",
+    "meaning": "High or low voltage cutoff outside safe 170V-260V input window",
+    "severity": "caution",
+    "linkedGuideId": "voltage_stabilizer_delay_cutoff",
+    "quickChecks": [
+      "Read the input voltage display before disconnecting the AC or fridge.",
+      "Wait 5 minutes on steady 195V-245V supply for delay countdown to finish.",
+      "Do not force Bypass mode during severe WAPDA fluctuations."
+    ],
+    "romanUrduKeywords": ["stabilizer", "voltage", "delay", "cutoff", "wapda", "bijli", "220v"],
+    "isModelDependent": false
   }
 ]
