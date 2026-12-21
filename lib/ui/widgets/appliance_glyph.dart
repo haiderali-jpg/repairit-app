@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../engine/engine.dart';
 
 /// Supported geometric appliance silhouettes used across the launcher grid,
-/// manual cards, and the 3-stage [ApplianceMorphRoute] transition.
+/// manual cards, and the [ApplianceSwellRoute] transition.
 enum ApplianceKind {
   splitAc,
   refrigerator,
@@ -135,15 +135,15 @@ enum ApplianceKind {
 
 /// Crisp geometric [CustomPainter] silhouette for household appliances.
 ///
-/// Used inside launcher tiles, destination headers, and the Electric Orange
-/// morph badge during [ApplianceMorphRoute].
+/// Used inside launcher tiles, destination headers, and the clean swell card
+/// during [ApplianceSwellRoute].
 class ApplianceGlyph extends StatelessWidget {
   /// Creates an appliance silhouette glyph.
   const ApplianceGlyph({
     super.key,
     required this.kind,
     this.size = 32,
-    this.color = const Color(0xFF111114),
+    this.color = const Color(0xFF1E2631),
     this.accentColor,
     this.strokeWidth = 2.0,
   });

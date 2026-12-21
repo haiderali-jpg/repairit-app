@@ -1,20 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../engine/engine.dart';
 import '../../state/repair_provider.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import '../widgets/app_routes.dart';
 import '../widgets/appliance_glyph.dart';
-import '../widgets/appliance_morph_route.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/status_badge.dart';
 import 'diagnostic_tree_screen.dart';
 
-/// Destination screen reached from the Home interactive appliance launcher via
-/// the 3-stage [ApplianceMorphRoute].
+/// Calm category guide directory reached from Home appliance tiles via
+/// [ApplianceSwellRoute]. Selecting a guide pushes [DiagnosticTreeScreen]
+/// with [SlideLeftRoute].
 class ApplianceGuidesScreen extends StatelessWidget {
   /// Creates a filtered manual directory for [appliance].
   const ApplianceGuidesScreen({
@@ -56,26 +61,29 @@ class ApplianceGuidesScreen extends StatelessWidget {
             AppSpacing.xl,
           ),
           children: <Widget>[
-            // High-contrast Carbon Black hero plaque for the chosen appliance
+            // Calm sky-tinted workshop category header card
             LedgerCard(
-              darkInstrument: true,
+              color: t.accentWash,
+              borderColor: t.accentBorder,
               elevated: true,
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Row(
                 children: <Widget>[
                   Container(
-                    width: 64,
-                    height: 64,
+                    width: 60,
+                    height: 60,
                     decoration: BoxDecoration(
-                      color: t.accent,
-                      borderRadius: BorderRadius.circular(18),
+                      color: t.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: t.accentBorder, width: 1.0),
                     ),
                     child: Center(
                       child: ApplianceGlyph(
                         kind: appliance,
-                        size: 38,
-                        color: t.onAccent,
-                        strokeWidth: 2.3,
+                        size: 34,
+                        color: t.inkPrimary,
+                        accentColor: t.accent,
+                        strokeWidth: 2.2,
                       ),
                     ),
                   ),
@@ -85,19 +93,19 @@ class ApplianceGuidesScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          '${guides.length} OFFLINE ${guides.length == 1 ? 'MANUAL' : 'MANUALS'}',
+                          '${guides.length} offline ${guides.length == 1 ? 'guide' : 'guides'}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: text.eyebrow.copyWith(color: t.accent),
+                          style: text.labelBold.copyWith(
+                            color: t.accentPressed,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           appliance.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: text.screenTitle.copyWith(
-                            color: t.instrumentInkPrimary,
-                          ),
+                          style: text.screenTitle.copyWith(color: t.inkPrimary),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -105,7 +113,7 @@ class ApplianceGuidesScreen extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodyCompact.copyWith(
-                            color: t.instrumentInkMuted,
+                            color: t.inkSecondary,
                           ),
                         ),
                       ],
@@ -115,7 +123,7 @@ class ApplianceGuidesScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Text('AVAILABLE DIAGNOSTICS', style: text.eyebrow),
+            Text('Troubleshooting guides', style: text.sectionHeading),
             const SizedBox(height: AppSpacing.md),
             if (guides.isEmpty)
               EmptyStateCard(
@@ -126,77 +134,84 @@ class ApplianceGuidesScreen extends StatelessWidget {
                 onAction: () => Navigator.of(context).pop(),
               )
             else
-              Column(
-                children: List<Widget>.generate(guides.length, (index) {
-                  final guide = guides[index];
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      bottom: index == guides.length - 1 ? 0 : AppSpacing.md,
-                    ),
-                    child: ApplianceMorphTile(
-                      appliance: ApplianceKind.fromGuide(guide),
-                      originColor: t.surface,
-                      originRadius: t.radiusCard,
-                      originLabel: guide.title,
-                      show3DLip: true,
-                      pressedColor: t.surfaceRecessed,
-                      lipColor: const Color(0xFFC5CCD6),
-                      borderColor: t.hairline,
-                      borderWidth: 1.5,
-                      destinationBuilder: (_) =>
-                          DiagnosticTreeScreen(guide: guide),
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Expanded(
-                              child: Column(
+              LedgerCard(
+                padding: EdgeInsets.zero,
+                elevated: true,
+                child: Column(
+                  children: List<Widget>.generate(guides.length, (index) {
+                    final guide = guides[index];
+                    final costLabel = CostSafetyEvaluator.formatPkrRange(
+                      guide.diyCostPkrMin,
+                      guide.diyCostPkrMax,
+                    );
+                    return Column(
+                      children: <Widget>[
+                        if (index > 0) const Divider(height: 1.0),
+                        Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            splashColor: t.accent.withValues(alpha: 0.08),
+                            highlightColor: t.accent.withValues(alpha: 0.04),
+                            onTap: () {
+                              unawaited(HapticFeedback.selectionClick());
+                              Navigator.of(context).push(
+                                SlideLeftRoute<void>(
+                                  builder: (_) =>
+                                      DiagnosticTreeScreen(guide: guide),
+                                ),
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.lg,
+                                vertical: 14,
+                              ),
+                              child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  Text(
-                                    guide.title,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.cardTitle,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          guide.title,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: text.cardTitle,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '${guide.skillTag.label} · ${guide.estimatedMinutes} min · $costLabel',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: text.label.copyWith(
+                                            color: t.inkSecondary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        StatusBadge.safety(guide.safetyLevel),
+                                      ],
+                                    ),
                                   ),
-                                  const SizedBox(height: AppSpacing.sm),
-                                  Wrap(
-                                    spacing: 6,
-                                    runSpacing: 6,
-                                    children: <Widget>[
-                                      StatusBadge.skill(guide.skillTag),
-                                      StatusBadge.safety(guide.safetyLevel),
-                                      StatusBadge.spec(
-                                        '${guide.estimatedMinutes} min',
-                                      ),
-                                    ],
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 10),
+                                    child: Icon(
+                                      AppIcons.chevronRight,
+                                      size: 18,
+                                      color: t.inkMuted,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Container(
-                              width: 32,
-                              height: 32,
-                              decoration: BoxDecoration(
-                                color: t.inkPrimary,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Center(
-                                child: Icon(
-                                  AppIcons.chevronRight,
-                                  size: 16,
-                                  color: t.onAccent,
-                                ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                  );
-                }),
+                      ],
+                    );
+                  }),
+                ),
               ),
           ],
         ),

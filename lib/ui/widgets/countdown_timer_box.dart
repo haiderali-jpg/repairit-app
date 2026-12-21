@@ -10,9 +10,9 @@ import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 import 'kinetic_button.dart';
 
-/// Bold Deep Ink (`#111318`) Instrument Timer Dial with a Cobalt Blue
-/// (`#0175C2`) circular countdown ring driven purely by remaining seconds
-/// (zero infinite animation tickers so `tester.pumpAndSettle()` terminates).
+/// Soft Midnight Slate (`#1F2937`) timer dial with a Workshop Cobalt
+/// (`#2B6CB0`) circular countdown ring and tabular `JetBrainsMono` digits,
+/// driven purely by remaining seconds (zero infinite animation tickers).
 class CountdownTimerBox extends StatefulWidget {
   /// Creates a wait timer counting down from [totalSeconds].
   const CountdownTimerBox({
@@ -135,7 +135,7 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
         decoration: BoxDecoration(
           color: t.instrumentSurface,
           borderRadius: BorderRadius.circular(t.radiusCard),
-          border: Border.all(color: t.instrumentBorder, width: 1.5),
+          border: Border.all(color: t.instrumentBorder, width: 1.0),
           boxShadow: t.ambientShadow,
         ),
         child: Column(
@@ -151,11 +151,10 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    (_isComplete ? 'Wait complete' : widget.label)
-                        .toUpperCase(),
+                    _isComplete ? 'Wait complete' : widget.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.eyebrow.copyWith(
+                    style: text.labelBold.copyWith(
                       color:
                           _isComplete ? t.safeWash : t.instrumentInkMuted,
                     ),
@@ -201,14 +200,14 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
                       const SizedBox(height: 2),
                       Text(
                         _isComplete
-                            ? 'DONE'
+                            ? 'Done'
                             : _isRunning
-                                ? 'RUNNING'
-                                : 'READY',
-                        style: text.eyebrow.copyWith(
-                          fontSize: 10,
+                                ? 'Running'
+                                : 'Ready',
+                        style: text.labelBold.copyWith(
+                          fontSize: 11,
                           color: _isRunning
-                              ? t.accent
+                              ? const Color(0xFF93C5FD)
                               : t.instrumentInkMuted,
                         ),
                       ),

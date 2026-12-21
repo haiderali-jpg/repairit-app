@@ -7,8 +7,8 @@ import '../theme/repairit_tokens.dart';
 import 'kinetic_button.dart';
 import 'ledger_card.dart';
 
-/// Bold high-contrast empty or no-match state featuring a `48x48` Carbon Black
-/// icon squircle with Electric Orange accent icon and mechanical CTA.
+/// Calm empty or no-match state featuring a soft sky-tinted icon tile
+/// (`#EBF3FC` / `#C7DCF7`) and tactile recovery button.
 class EmptyStateCard extends StatelessWidget {
   /// Creates an empty state card.
   const EmptyStateCard({
@@ -54,8 +54,9 @@ class EmptyStateCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: t.inkPrimary,
+              color: t.accentWash,
               borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: t.accentBorder, width: 1.0),
             ),
             child: Center(
               child: Icon(icon, size: 22, color: t.accent),

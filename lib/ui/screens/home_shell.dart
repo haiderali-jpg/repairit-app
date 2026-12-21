@@ -16,8 +16,9 @@ import 'diagnose_tab.dart';
 import 'log_tab.dart';
 import 'settings_tab.dart';
 
-/// Root 4-tab navigation shell featuring a floating Deep Ink (`#111318`)
-/// dock with a sliding Cobalt Blue (`#0175C2`) active pill.
+/// Root 4-tab navigation shell featuring a non-overlapping directional tab
+/// transition (eliminating ghosted cross-fade text) and a calm Midnight Slate
+/// (`#1F2937`) floating dock with a Workshop Cobalt (`#2B6CB0`) active pill.
 class HomeShell extends StatefulWidget {
   /// Creates the home shell.
   const HomeShell({super.key});
@@ -26,9 +27,28 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell>
+    with SingleTickerProviderStateMixin {
   int _selectedIndex = 0;
+  int _slideDirection = 1;
   bool _shownCorruptionSnackBar = false;
+  late final AnimationController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 180),
+      value: 1.0,
+    );
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -61,8 +81,14 @@ class _HomeShellState extends State<HomeShell> {
     if (_selectedIndex == index) return;
     unawaited(HapticFeedback.selectionClick());
     setState(() {
+      _slideDirection = index > _selectedIndex ? 1 : -1;
       _selectedIndex = index;
     });
+    if (!MediaQuery.of(context).disableAnimations) {
+      _tabController.forward(from: 0.0);
+    } else {
+      _tabController.value = 1.0;
+    }
   }
 
   @override
@@ -74,20 +100,34 @@ class _HomeShellState extends State<HomeShell> {
       const SettingsTab(),
     ];
 
+    final activeTab = KeyedSubtree(
+      key: ValueKey<int>(_selectedIndex),
+      child: tabs[_selectedIndex],
+    );
+
     return Scaffold(
-      body: AnimatedSwitcher(
-        duration: AppTheme.motionDuration(
-          context,
-          const Duration(milliseconds: 260),
-        ),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeOutCubic,
-        child: KeyedSubtree(
-          key: ValueKey<int>(_selectedIndex),
-          child: tabs[_selectedIndex],
-        ),
+      // Single active tab only — crisp 180ms horizontal nudge, zero overlapping ghost text.
+      body: AnimatedBuilder(
+        animation: _tabController,
+        child: activeTab,
+        builder: (context, child) {
+          final v = _tabController.value;
+          if (v >= 0.999) {
+            return child!;
+          }
+          final curved = Curves.easeOutCubic.transform(v);
+          final dx = (1.0 - curved) * 16.0 * _slideDirection;
+          final opacity = 0.25 + (0.75 * curved);
+          return Opacity(
+            opacity: opacity,
+            child: Transform.translate(
+              offset: Offset(dx, 0),
+              child: child,
+            ),
+          );
+        },
       ),
-      bottomNavigationBar: _FloatingCarbonDock(
+      bottomNavigationBar: _FloatingSlateDock(
         selectedIndex: _selectedIndex,
         onTap: _selectTab,
       ),
@@ -95,8 +135,8 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-class _FloatingCarbonDock extends StatelessWidget {
-  const _FloatingCarbonDock({
+class _FloatingSlateDock extends StatelessWidget {
+  const _FloatingSlateDock({
     required this.selectedIndex,
     required this.onTap,
   });
@@ -110,7 +150,7 @@ class _FloatingCarbonDock extends StatelessWidget {
     final text = context.appText;
     final duration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 340),
+      const Duration(milliseconds: 220),
     );
 
     const items = <({String label, IconData icon})>[
@@ -132,17 +172,17 @@ class _FloatingCarbonDock extends StatelessWidget {
             AppSpacing.sm,
           ),
           child: Container(
-            height: 68,
+            height: 64,
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: t.navBar,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: t.instrumentBorder, width: 1.5),
-              boxShadow: <BoxShadow>[
+              border: Border.all(color: t.instrumentBorder, width: 1.0),
+              boxShadow: const <BoxShadow>[
                 BoxShadow(
-                  color: t.inkPrimary.withValues(alpha: 0.22),
-                  blurRadius: 0,
-                  offset: const Offset(0, 4),
+                  color: Color(0x181E2631),
+                  blurRadius: 16,
+                  offset: Offset(0, 6),
                 ),
               ],
             ),
@@ -151,7 +191,7 @@ class _FloatingCarbonDock extends StatelessWidget {
                 final slotWidth = constraints.maxWidth / items.length;
                 return Stack(
                   children: <Widget>[
-                    // Sliding Electric Orange active pill
+                    // Sliding Workshop Cobalt active pill
                     AnimatedPositioned(
                       duration: duration,
                       curve: Curves.easeOutCubic,
@@ -191,12 +231,12 @@ class _FloatingCarbonDock extends StatelessWidget {
                                     t.onAccent.withValues(alpha: 0.06),
                                 onTap: () => onTap(index),
                                 child: SizedBox(
-                                  height: 56,
+                                  height: 52,
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: <Widget>[
                                       Icon(item.icon, size: 19, color: fg),
-                                      const SizedBox(height: 3),
+                                      const SizedBox(height: 2),
                                       Text(
                                         item.label,
                                         maxLines: 1,

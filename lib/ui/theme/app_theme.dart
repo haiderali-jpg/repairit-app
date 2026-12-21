@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../widgets/app_routes.dart';
 import 'app_spacing.dart';
 import 'app_typography.dart';
 import 'repairit_tokens.dart';
 
-/// Cobalt Blue, Deep Ink, and Crisp White Material 3 theme wiring
-/// [RepairItTokens] with zero Material purple surface tints.
+/// Soft Mist (`#F3F5F8`), Workshop Cobalt (`#2B6CB0`), and Deep Slate
+/// (`#1E2631`) Material 3 theme wiring [RepairItTokens] with whisper-light
+/// borders and zero pure-black glare.
 ///
 /// Avoids `ThemeData.cardTheme` / `dialogTheme` to remain compatible across
 /// Flutter 3.22 through 3.35+ without `CardTheme` vs `CardThemeData` conflicts.
@@ -14,17 +16,17 @@ abstract final class AppTheme {
   /// Standard deliberate finite transition duration (`340ms`).
   static const Duration fadeDuration = Duration(milliseconds: 340);
 
-  /// Fast mechanical press-down duration (`85ms`).
+  /// Fast tactile press-down duration (`85ms`).
   static const Duration pressDuration = Duration(milliseconds: 85);
 
-  /// Edge-to-edge Android system bar style synced to the `#F4F5F7` canvas.
+  /// Edge-to-edge Android system bar style synced to the `#F3F5F8` canvas.
   static const SystemUiOverlayStyle systemUiOverlayStyle = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     statusBarBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFFF4F5F7),
+    systemNavigationBarColor: Color(0xFFF3F5F8),
     systemNavigationBarIconBrightness: Brightness.dark,
-    systemNavigationBarDividerColor: Color(0xFFE2E6EC),
+    systemNavigationBarDividerColor: Color(0xFFDCE3EC),
   );
 
   /// Returns the effective finite motion duration respecting `disableAnimations`.
@@ -35,31 +37,9 @@ abstract final class AppTheme {
     return MediaQuery.of(context).disableAnimations ? Duration.zero : base;
   }
 
-  /// Shared deliberate scale-and-fade route transition (`360ms` forward /
-  /// `280ms` reverse, `Curves.easeOutCubic`, `scale: 0.96 -> 1.0`).
+  /// Standard horizontal slide-in push route ([SlideLeftRoute]).
   static PageRoute<T> route<T>(WidgetBuilder builder) {
-    return PageRouteBuilder<T>(
-      transitionDuration: const Duration(milliseconds: 360),
-      reverseTransitionDuration: const Duration(milliseconds: 280),
-      pageBuilder: (context, animation, secondaryAnimation) => builder(context),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        if (MediaQuery.of(context).disableAnimations) {
-          return child;
-        }
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeOutCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
-            child: child,
-          ),
-        );
-      },
-    );
+    return SlideLeftRoute<T>(builder: builder);
   }
 
   /// Builds the RepairIt light [ThemeData] with [RepairItTokens.light].
@@ -71,7 +51,7 @@ abstract final class AppTheme {
       primary: t.accent,
       onPrimary: t.onAccent,
       primaryContainer: t.accentWash,
-      onPrimaryContainer: t.accent,
+      onPrimaryContainer: t.accentPressed,
       secondary: t.inkPrimary,
       onSecondary: t.surface,
       secondaryContainer: t.surfaceRecessed,
@@ -95,7 +75,7 @@ abstract final class AppTheme {
 
     final inputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(t.radiusButton),
-      borderSide: BorderSide(color: t.hairline, width: 1.5),
+      borderSide: BorderSide(color: t.hairline, width: 1.0),
     );
 
     return ThemeData(
@@ -119,17 +99,16 @@ abstract final class AppTheme {
         centerTitle: false,
         systemOverlayStyle: systemUiOverlayStyle,
         titleTextStyle: typography.sectionHeading.copyWith(
-          fontSize: 18,
           color: t.inkPrimary,
         ),
         shape: Border(
-          bottom: BorderSide(color: t.hairline, width: 1.5),
+          bottom: BorderSide(color: t.hairline, width: 1.0),
         ),
       ),
       dividerTheme: DividerThemeData(
         color: t.hairline,
-        thickness: 1.5,
-        space: 1.5,
+        thickness: 1.0,
+        space: 1.0,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -144,15 +123,15 @@ abstract final class AppTheme {
         enabledBorder: inputBorder,
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(t.radiusButton),
-          borderSide: BorderSide(color: t.borderInteractive, width: 1.5),
+          borderSide: BorderSide(color: t.accent, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(t.radiusButton),
-          borderSide: BorderSide(color: t.danger, width: 1.5),
+          borderSide: BorderSide(color: t.danger, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(t.radiusButton),
-          borderSide: BorderSide(color: t.danger, width: 2.0),
+          borderSide: BorderSide(color: t.danger, width: 1.5),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -214,7 +193,7 @@ abstract final class AppTheme {
             t.inkPrimary.withValues(alpha: 0.05),
           ),
           side: WidgetStatePropertyAll<BorderSide>(
-            BorderSide(color: t.borderInteractive, width: 1.5),
+            BorderSide(color: t.hairline, width: 1.0),
           ),
           elevation: const WidgetStatePropertyAll<double>(0),
           shadowColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
@@ -257,7 +236,7 @@ abstract final class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith<Color>((states) {
           if (states.contains(WidgetState.selected)) return t.onAccent;
-          return t.inkPrimary;
+          return t.inkSecondary;
         }),
         trackColor: WidgetStateProperty.resolveWith<Color>((states) {
           if (states.contains(WidgetState.selected)) return t.accent;
@@ -265,17 +244,17 @@ abstract final class AppTheme {
         }),
         trackOutlineColor: WidgetStateProperty.resolveWith<Color>((states) {
           if (states.contains(WidgetState.selected)) return t.accent;
-          return t.borderInteractive;
+          return t.hairline;
         }),
-        trackOutlineWidth: const WidgetStatePropertyAll<double>(1.5),
+        trackOutlineWidth: const WidgetStatePropertyAll<double>(1.0),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: t.inkPrimary,
+        backgroundColor: t.instrumentSurface,
         contentTextStyle: typography.bodyCompact.copyWith(
           color: t.instrumentInkPrimary,
           fontWeight: FontWeight.w500,
         ),
-        actionTextColor: t.accent,
+        actionTextColor: const Color(0xFF93C5FD),
         behavior: SnackBarBehavior.floating,
         elevation: 0,
         insetPadding: const EdgeInsets.symmetric(
@@ -284,7 +263,7 @@ abstract final class AppTheme {
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(t.radiusButton),
-          side: BorderSide(color: t.instrumentBorder, width: 1.5),
+          side: BorderSide(color: t.instrumentBorder, width: 1.0),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(

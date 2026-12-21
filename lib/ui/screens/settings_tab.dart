@@ -10,15 +10,15 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import '../widgets/app_routes.dart';
 import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/repairit_toast.dart';
 import '../widgets/sheet_drag_handle.dart';
 import '../widgets/status_badge.dart';
 
-/// Bold crisp-white Settings tab with `1.5px` structural borders, Electric
-/// Orange active switches, mechanical `KineticButton` controls, and safe
-/// non-blocking haptics.
+/// Calm, clean Settings tab with whisper-light `1px` borders and balanced
+/// side-by-side `Test key` / `Save key` buttons (`height: 46px`).
 class SettingsTab extends StatefulWidget {
   /// Creates the Settings tab.
   const SettingsTab({super.key});
@@ -74,9 +74,7 @@ class _SettingsTabState extends State<SettingsTab> {
   }
 
   Future<void> _confirmReset(RepairProvider repair) async {
-    unawaited(HapticFeedback.selectionClick());
-
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showRepairItBottomSheet<bool>(
       context: context,
       builder: (sheetContext) {
         final text = sheetContext.appText;
@@ -135,9 +133,6 @@ class _SettingsTabState extends State<SettingsTab> {
     final repair = context.watch<RepairProvider>();
     final t = context.tokens;
     final text = context.appText;
-    final hasAnyKey = _keyController.text.trim().isNotEmpty ||
-        settings.userApiKey.isNotEmpty ||
-        settings.hasBuildTimeKey;
 
     return Scaffold(
       body: SafeArea(
@@ -151,20 +146,13 @@ class _SettingsTabState extends State<SettingsTab> {
             AppSpacing.xl,
           ),
           children: <Widget>[
-            Text(
-              'INSTRUMENT CONFIG',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.eyebrow,
-            ),
-            const SizedBox(height: 2),
             Text('Settings', style: text.screenDisplay),
             const SizedBox(height: AppSpacing.xl),
             Text(
-              'OFFLINE OPERATION',
+              'Offline mode',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: text.eyebrow,
+              style: text.sectionHeading,
             ),
             const SizedBox(height: AppSpacing.sm),
             LedgerCard(
@@ -192,10 +180,10 @@ class _SettingsTabState extends State<SettingsTab> {
             ),
             const SizedBox(height: AppSpacing.xl),
             Text(
-              'GEMINI PHOTO AI KEY',
+              'Photo AI (optional)',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: text.eyebrow,
+              style: text.sectionHeading,
             ),
             const SizedBox(height: AppSpacing.sm),
             LedgerCard(
@@ -216,16 +204,16 @@ class _SettingsTabState extends State<SettingsTab> {
                         label: settings.activeKeySourceLabel,
                         backgroundColor:
                             settings.activeKeySource == ApiKeySource.none
-                                ? t.accentWash
-                                : t.inkPrimary,
+                                ? t.surfaceRecessed
+                                : t.accentWash,
                         foregroundColor:
                             settings.activeKeySource == ApiKeySource.none
-                                ? t.accentPressed
-                                : t.onAccent,
+                                ? t.inkSecondary
+                                : t.accentPressed,
                         borderColor:
                             settings.activeKeySource == ApiKeySource.none
-                                ? t.accentBorder
-                                : null,
+                                ? t.hairline
+                                : t.accentBorder,
                       ),
                     ],
                   ),
@@ -257,47 +245,55 @@ class _SettingsTabState extends State<SettingsTab> {
                         icon: Icon(
                           _obscureKey ? AppIcons.eye : AppIcons.eyeOff,
                           size: AppIcons.size,
-                          color: t.inkPrimary,
+                          color: t.inkMuted,
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  KineticButton(
-                    label: settings.isTestingKey ? 'Testing key...' : 'Test key',
-                    variant: hasAnyKey
-                        ? KineticButtonVariant.primary
-                        : KineticButtonVariant.surface,
-                    onPressed: settings.isTestingKey
-                        ? null
-                        : () => _testKey(settings),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
+                  // Balanced side-by-side equal-height (46px) action row
+                  Row(
                     children: <Widget>[
-                      KineticButton(
-                        label: 'Save key',
-                        variant: KineticButtonVariant.surface,
-                        fullWidth: false,
-                        compact: true,
-                        onPressed: () => _saveKey(settings),
-                      ),
-                      if (settings.userApiKey.isNotEmpty)
-                        TextButton(
-                          onPressed: () {
-                            unawaited(HapticFeedback.selectionClick());
-                            _keyController.clear();
-                            settings.clearUserApiKey();
-                          },
-                          child: const Text('Clear override'),
+                      Expanded(
+                        child: KineticButton(
+                          label: settings.isTestingKey ? 'Testing...' : 'Test key',
+                          variant: KineticButtonVariant.surface,
+                          compact: true,
+                          height: 46,
+                          onPressed: settings.isTestingKey
+                              ? null
+                              : () => _testKey(settings),
                         ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: KineticButton(
+                          label: 'Save key',
+                          variant: KineticButtonVariant.primary,
+                          compact: true,
+                          height: 46,
+                          onPressed: () => _saveKey(settings),
+                        ),
+                      ),
                     ],
                   ),
+                  if (settings.userApiKey.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: AppSpacing.xs),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () {
+                          unawaited(HapticFeedback.selectionClick());
+                          _keyController.clear();
+                          settings.clearUserApiKey();
+                        },
+                        child: const Text('Clear override'),
+                      ),
+                    ),
+                  ],
                   if (settings.lastKeyTestResult != null) ...<Widget>[
                     const SizedBox(height: AppSpacing.md),
-                    const Divider(height: 1.5),
+                    const Divider(height: 1.0),
                     const SizedBox(height: AppSpacing.md),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,10 +326,10 @@ class _SettingsTabState extends State<SettingsTab> {
             ),
             const SizedBox(height: AppSpacing.xl),
             Text(
-              'VIVA HELPER',
+              'Offline archive & data',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: text.eyebrow,
+              style: text.sectionHeading,
             ),
             const SizedBox(height: AppSpacing.sm),
             LedgerCard(
@@ -349,8 +345,12 @@ class _SettingsTabState extends State<SettingsTab> {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: t.inkPrimary,
+                            color: t.accentWash,
                             borderRadius: BorderRadius.circular(11),
+                            border: Border.all(
+                              color: t.accentBorder,
+                              width: 1.0,
+                            ),
                           ),
                           child: Center(
                             child: Icon(
@@ -365,11 +365,11 @@ class _SettingsTabState extends State<SettingsTab> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text('Bundled offline archive', style: text.label),
+                              Text('Bundled offline library', style: text.label),
                               const SizedBox(height: 2),
                               Text(
                                 '${repair.guides.length} guides · ${repair.errorCodes.length} codes · 4 demo cases',
-                                style: text.monoDataBold,
+                                style: text.cardTitle.copyWith(fontSize: 14),
                               ),
                             ],
                           ),
@@ -377,7 +377,7 @@ class _SettingsTabState extends State<SettingsTab> {
                       ],
                     ),
                   ),
-                  const Divider(height: 1.5),
+                  const Divider(height: 1.0),
                   _SettingsActionRow(
                     icon: AppIcons.fileText,
                     label: 'Seed sample log',
@@ -393,7 +393,7 @@ class _SettingsTabState extends State<SettingsTab> {
                       );
                     },
                   ),
-                  const Divider(height: 1.5),
+                  const Divider(height: 1.0),
                   _SettingsActionRow(
                     icon: AppIcons.delete,
                     label: 'Reset local data',
@@ -448,7 +448,7 @@ class _SettingsActionRow extends StatelessWidget {
                 Icon(
                   icon,
                   size: AppIcons.size,
-                  color: destructive ? t.danger : t.inkPrimary,
+                  color: destructive ? t.danger : t.inkSecondary,
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
@@ -475,7 +475,7 @@ class _SettingsActionRow extends StatelessWidget {
                 Icon(
                   AppIcons.chevronRight,
                   size: 18,
-                  color: destructive ? t.danger : t.inkPrimary,
+                  color: destructive ? t.danger : t.inkMuted,
                 ),
               ],
             ),

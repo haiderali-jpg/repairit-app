@@ -10,8 +10,7 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
-import '../widgets/appliance_glyph.dart';
-import '../widgets/appliance_morph_route.dart';
+import '../widgets/app_routes.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/ledger_card.dart';
@@ -21,8 +20,9 @@ import '../widgets/thumbnail_box.dart';
 import 'diagnostic_tree_screen.dart';
 import 'guide_detail_screen.dart';
 
-/// Bold Carbon Black / Electric Orange maintenance ledger tab displaying
-/// estimated PKR saved, pinned bookmarks, and chronological repair cards.
+/// Calm repair history log showing estimated PKR saved on a soft Midnight Slate
+/// summary card, pinned bookmarks, and chronological repair entries pushing via
+/// [SlideLeftRoute].
 class LogTab extends StatelessWidget {
   /// Creates the Log tab.
   const LogTab({
@@ -81,16 +81,9 @@ class LogTab extends StatelessWidget {
             AppSpacing.xl,
           ),
           children: <Widget>[
-            Text(
-              'MAINTENANCE LEDGER',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.eyebrow,
-            ),
-            const SizedBox(height: 2),
             Text('Repair log', style: text.screenDisplay),
             const SizedBox(height: AppSpacing.md),
-            // Bold Carbon Black PKR savings hero card
+            // Soft Midnight Slate PKR savings summary card
             LedgerCard(
               darkInstrument: true,
               elevated: true,
@@ -99,7 +92,9 @@ class LogTab extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     'Estimated PKR saved',
-                    style: text.labelBold.copyWith(color: t.accent),
+                    style: text.labelBold.copyWith(
+                      color: const Color(0xFF93C5FD),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
@@ -119,7 +114,7 @@ class LogTab extends StatelessWidget {
                       borderRadius: BorderRadius.circular(t.radiusControl),
                       border: Border.all(
                         color: t.instrumentBorder,
-                        width: 1.5,
+                        width: 1.0,
                       ),
                     ),
                     child: Row(
@@ -128,12 +123,12 @@ class LogTab extends StatelessWidget {
                           child: _LedgerMetric(
                             label: 'Fixed DIY',
                             count: savings.fixedDiyCount,
-                            color: t.accent,
+                            color: const Color(0xFF93C5FD),
                           ),
                         ),
                         Container(
-                          width: 1.5,
-                          height: 32,
+                          width: 1.0,
+                          height: 30,
                           color: t.instrumentBorder,
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -145,8 +140,8 @@ class LogTab extends StatelessWidget {
                           ),
                         ),
                         Container(
-                          width: 1.5,
-                          height: 32,
+                          width: 1.0,
+                          height: 30,
                           color: t.instrumentBorder,
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -185,8 +180,9 @@ class LogTab extends StatelessWidget {
                       width: 38,
                       height: 38,
                       decoration: BoxDecoration(
-                        color: t.inkPrimary,
+                        color: t.accentWash,
                         borderRadius: BorderRadius.circular(t.radiusControl),
+                        border: Border.all(color: t.accentBorder, width: 1.0),
                       ),
                       child: Center(
                         child: Icon(
@@ -207,7 +203,7 @@ class LogTab extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Pin a manual from its top bar for instant offline recall.',
+                            'Pin a manual from its top bar for quick offline recall.',
                             style: text.label,
                           ),
                         ],
@@ -225,39 +221,45 @@ class LogTab extends StatelessWidget {
                     final guide = bookmarks[index];
                     return Column(
                       children: <Widget>[
-                        if (index > 0) const Divider(height: 1.5),
-                        ApplianceMorphTile(
-                          appliance: ApplianceKind.fromGuide(guide),
-                          originColor: t.surface,
-                          originRadius: 0,
-                          borderRadius: BorderRadius.zero,
-                          enablePressScale: false,
-                          destinationBuilder: (_) =>
-                              DiagnosticTreeScreen(guide: guide),
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            child: Row(
-                              children: <Widget>[
-                                Icon(
-                                  AppIcons.bookmarkActive,
-                                  size: AppIcons.size,
-                                  color: t.accent,
+                        if (index > 0) const Divider(height: 1.0),
+                        Material(
+                          type: MaterialType.transparency,
+                          child: InkWell(
+                            splashColor: t.accent.withValues(alpha: 0.08),
+                            onTap: () {
+                              unawaited(HapticFeedback.selectionClick());
+                              Navigator.of(context).push(
+                                SlideLeftRoute<void>(
+                                  builder: (_) =>
+                                      DiagnosticTreeScreen(guide: guide),
                                 ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: Text(
-                                    guide.title,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.bodyCompactBold,
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Row(
+                                children: <Widget>[
+                                  Icon(
+                                    AppIcons.bookmarkActive,
+                                    size: AppIcons.size,
+                                    color: t.accent,
                                   ),
-                                ),
-                                Icon(
-                                  AppIcons.chevronRight,
-                                  size: 18,
-                                  color: t.inkPrimary,
-                                ),
-                              ],
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(
+                                      guide.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.bodyCompactBold,
+                                    ),
+                                  ),
+                                  Icon(
+                                    AppIcons.chevronRight,
+                                    size: 18,
+                                    color: t.inkMuted,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -296,8 +298,8 @@ class LogTab extends StatelessWidget {
                     ? 'No repairs logged yet'
                     : 'No entries for this status',
                 message: repair.logEntries.isEmpty
-                    ? 'Save a completed checklist or technician quote to build your household repair ledger.'
-                    : 'Switch the filter above to inspect other logged repairs.',
+                    ? 'Save a completed checklist or technician quote to track your household repairs.'
+                    : 'Switch the filter above to view other logged repairs.',
                 actionLabel:
                     repair.logEntries.isEmpty ? 'Browse guides' : 'Show all',
                 primaryAction: repair.logEntries.isEmpty,
@@ -380,13 +382,11 @@ class _LedgerEntryCard extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
                     StatusBadge.logStatus(entry.status),
-                    if (totalSteps > 0)
-                      StatusBadge.spec(
-                        '${entry.tickedSteps.length}/$totalSteps steps',
-                      ),
                     Text(
-                      _formatDate(entry.savedAt),
-                      style: text.monoCaption.copyWith(color: t.inkMuted),
+                      totalSteps > 0
+                          ? '${entry.tickedSteps.length}/$totalSteps steps · ${_formatDate(entry.savedAt)}'
+                          : _formatDate(entry.savedAt),
+                      style: text.label.copyWith(color: t.inkMuted),
                     ),
                   ],
                 ),
@@ -412,7 +412,7 @@ class _LedgerEntryCard extends StatelessWidget {
             icon: Icon(
               AppIcons.delete,
               size: 18,
-              color: t.inkSecondary,
+              color: t.inkMuted,
             ),
           ),
         ],
@@ -431,15 +431,19 @@ class _LedgerEntryCard extends StatelessWidget {
     return LedgerCard(
       padding: EdgeInsets.zero,
       elevated: true,
-      child: ApplianceMorphTile(
-        appliance: ApplianceKind.fromGuide(linkedGuide),
-        originColor: t.surface,
-        originRadius: t.radiusCard,
-        enablePressScale: false,
-        destinationBuilder: (_) => GuideDetailScreen(
-          guide: linkedGuide,
-          existingEntry: entry,
-        ),
+      child: InkWell(
+        splashColor: t.accent.withValues(alpha: 0.08),
+        onTap: () {
+          unawaited(HapticFeedback.selectionClick());
+          Navigator.of(context).push(
+            SlideLeftRoute<void>(
+              builder: (_) => GuideDetailScreen(
+                guide: linkedGuide,
+                existingEntry: entry,
+              ),
+            ),
+          );
+        },
         child: cardContent,
       ),
     );

@@ -10,6 +10,7 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import '../widgets/app_routes.dart';
 import '../widgets/countdown_timer_box.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/kinetic_button.dart';
@@ -112,7 +113,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
     var selectedStatus =
         widget.existingEntry?.status ?? RepairLogStatus.fixedDiy;
 
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showRepairItBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       builder: (sheetContext) {
@@ -143,7 +144,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                         style: text.screenTitle,
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      Text('OUTCOME STATUS', style: text.eyebrow),
+                      Text('Outcome status', style: text.labelBold),
                       const SizedBox(height: AppSpacing.sm),
                       Wrap(
                         spacing: AppSpacing.sm,
@@ -158,7 +159,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                         }).toList(),
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      Text('FIELD NOTES', style: text.eyebrow),
+                      Text('Notes', style: text.labelBold),
                       const SizedBox(height: AppSpacing.sm),
                       TextField(
                         controller: notesController,
@@ -280,9 +281,9 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
       ),
       body: Column(
         children: <Widget>[
-          // Chunky 6px Electric Orange step completion bar
+          // Calm 5px Workshop Cobalt step completion bar
           Container(
-            height: 6,
+            height: 5,
             width: double.infinity,
             color: t.surfaceRecessed,
             child: AnimatedFractionallySizedBox(
@@ -307,10 +308,10 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        widget.guide.category.toUpperCase(),
+                        widget.guide.category,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: text.eyebrow,
+                        style: text.labelBold.copyWith(color: t.inkMuted),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
@@ -322,15 +323,25 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                       decoration: BoxDecoration(
                         color: _tickedSteps.length == totalSteps &&
                                 totalSteps > 0
-                            ? t.accent
-                            : t.inkPrimary,
+                            ? t.safeWash
+                            : t.surfaceRecessed,
                         borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: _tickedSteps.length == totalSteps &&
+                                  totalSteps > 0
+                              ? t.safeBorder
+                              : t.hairline,
+                          width: 1.0,
+                        ),
                       ),
                       child: Text(
-                        '${_tickedSteps.length}/$totalSteps STEPS',
-                        style: text.eyebrow.copyWith(
-                          color: t.instrumentInkPrimary,
-                          fontSize: 10,
+                        '${_tickedSteps.length}/$totalSteps steps',
+                        style: text.monoCaption.copyWith(
+                          color: _tickedSteps.length == totalSteps &&
+                                  totalSteps > 0
+                              ? t.safe
+                              : t.inkSecondary,
+                          fontSize: 11,
                         ),
                       ),
                     ),
@@ -342,30 +353,27 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                 LedgerCard(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   borderRadius: t.radiusButton,
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
-                      StatusBadge.skill(widget.guide.skillTag),
                       StatusBadge.safety(widget.guide.safetyLevel),
-                      StatusBadge.spec(
-                        '${widget.guide.estimatedMinutes} min',
-                        icon: AppIcons.clock,
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          '${widget.guide.skillTag.label} · ${widget.guide.estimatedMinutes} min · ${widget.guide.toolsNeeded.length} ${widget.guide.toolsNeeded.length == 1 ? 'tool' : 'tools'}${showVoltage ? ' · 220V' : ''}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.label.copyWith(color: t.inkSecondary),
+                        ),
                       ),
-                      StatusBadge.spec(
-                        '${widget.guide.toolsNeeded.length} ${widget.guide.toolsNeeded.length == 1 ? 'tool' : 'tools'}',
-                        icon: AppIcons.diagnose,
-                      ),
-                      if (showVoltage)
-                        StatusBadge.spec('220V', icon: AppIcons.electrical),
                     ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 LedgerCard(
-                  darkInstrument: true,
                   elevated: true,
+                  color: t.surface,
+                  borderColor: t.accentBorder,
                   child: Row(
                     children: <Widget>[
                       Expanded(
@@ -373,23 +381,25 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'DIY RANGE',
-                              style: text.eyebrow.copyWith(color: t.accent),
+                              'DIY estimate',
+                              style: text.labelBold.copyWith(
+                                color: t.accentPressed,
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
                               cost.diyRangeLabel,
-                              style: text.monoDataBold.copyWith(
-                                color: t.instrumentInkPrimary,
+                              style: text.cardTitle.copyWith(
+                                color: t.inkPrimary,
                               ),
                             ),
                           ],
                         ),
                       ),
                       Container(
-                        width: 1.5,
+                        width: 1.0,
                         height: 36,
-                        color: t.instrumentBorder,
+                        color: t.hairline,
                       ),
                       const SizedBox(width: AppSpacing.lg),
                       Expanded(
@@ -397,16 +407,16 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'TECHNICIAN RANGE',
-                              style: text.eyebrow.copyWith(
-                                color: t.instrumentInkMuted,
+                              'Technician quote',
+                              style: text.labelBold.copyWith(
+                                color: t.inkMuted,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
                               cost.techRangeLabel,
-                              style: text.monoDataBold.copyWith(
-                                color: t.instrumentInkPrimary,
+                              style: text.cardTitle.copyWith(
+                                color: t.inkSecondary,
                               ),
                             ),
                           ],
@@ -456,7 +466,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                 ],
                 if (widget.guide.toolsNeeded.isNotEmpty) ...<Widget>[
                   const SizedBox(height: AppSpacing.xl),
-                  Text('TOOLS NEEDED', style: text.eyebrow),
+                  Text('Tools needed', style: text.sectionHeading),
                   const SizedBox(height: AppSpacing.sm),
                   LedgerCard(
                     padding: const EdgeInsets.symmetric(
@@ -556,7 +566,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: t.surface,
-          border: Border(top: BorderSide(color: t.hairline, width: 1.5)),
+          border: Border(top: BorderSide(color: t.hairline, width: 1.0)),
         ),
         child: SafeArea(
           top: false,
@@ -588,14 +598,15 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                       width: AppSpacing.buttonHeight,
                       height: AppSpacing.buttonHeight,
                       decoration: BoxDecoration(
-                        color: t.inkPrimary,
+                        color: t.surfaceRecessed,
                         borderRadius: BorderRadius.circular(t.radiusButton),
+                        border: Border.all(color: t.hairline, width: 1.0),
                       ),
                       child: Center(
                         child: Icon(
                           AppIcons.copy,
                           size: AppIcons.size,
-                          color: t.onAccent,
+                          color: t.inkPrimary,
                         ),
                       ),
                     ),
@@ -638,17 +649,9 @@ class _RepairStepCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(t.radiusCard),
         border: Border.all(
           color: checked ? t.accent : t.hairline,
-          width: 1.5,
+          width: checked ? 1.5 : 1.0,
         ),
-        boxShadow: checked
-            ? <BoxShadow>[
-                BoxShadow(
-                  color: t.accent.withValues(alpha: 0.22),
-                  blurRadius: 0,
-                  offset: const Offset(0, 3),
-                ),
-              ]
-            : t.ambientShadow,
+        boxShadow: t.ambientShadow,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -679,7 +682,7 @@ class _RepairStepCard extends StatelessWidget {
                           color: checked ? t.accent : t.surface,
                           border: Border.all(
                             color: checked ? t.accent : t.borderInteractive,
-                            width: 1.5,
+                            width: 1.25,
                           ),
                         ),
                         child: Center(

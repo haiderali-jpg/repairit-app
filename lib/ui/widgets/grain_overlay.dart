@@ -11,17 +11,17 @@ class GrainOverlay extends StatelessWidget {
   /// Creates a subtle grain overlay (~2% opacity by default).
   const GrainOverlay({
     super.key,
-    this.color = const Color(0xFF161614),
+    this.color = const Color(0xFF1E2631),
     this.opacity = 0.022,
     this.borderRadius,
   });
 
-  /// Light grain suited for dark Instrument surfaces (`#15201A`).
+  /// Light grain suited for midnight slate surfaces (`#1F2937`).
   const GrainOverlay.onDark({
     super.key,
     this.opacity = 0.032,
     this.borderRadius,
-  }) : color = const Color(0xFFF6F4EE);
+  }) : color = const Color(0xFFFAFBFD);
 
   /// Base monochrome grain tint.
   final Color color;

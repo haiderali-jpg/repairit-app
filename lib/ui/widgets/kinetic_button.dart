@@ -13,11 +13,11 @@ enum KineticButtonVariant {
   surface,
 }
 
-/// Hardware-tactile button with a solid `4px` 3D bottom lip driven by
-/// [KineticPressShell]'s finite [AnimationController] (`85ms` down / `160ms`
-/// spring-back), guaranteeing a visible physical depression even on quick taps.
+/// Natural tactile button with soft `14px` corners, subtle `2.5px` tonal
+/// bottom depth (never harsh black outlines), and crisp `0.97` spring press
+/// driven by [KineticPressShell].
 class KineticButton extends StatelessWidget {
-  /// Creates a mechanical hardware button.
+  /// Creates a tactile button.
   const KineticButton({
     super.key,
     required this.label,
@@ -26,13 +26,14 @@ class KineticButton extends StatelessWidget {
     this.variant = KineticButtonVariant.primary,
     this.fullWidth = true,
     this.compact = false,
+    this.height,
     this.iconOffset = Offset.zero,
   });
 
   /// Button caption text (ellipsized safely for `1.15x` Ahem test scaling).
   final String label;
 
-  /// Tap callback. When null, renders disabled with flat bevel.
+  /// Tap callback. When null, renders disabled with muted surface.
   final VoidCallback? onPressed;
 
   /// Optional leading icon.
@@ -46,6 +47,9 @@ class KineticButton extends StatelessWidget {
 
   /// Uses slightly tighter horizontal padding inside compact control rows.
   final bool compact;
+
+  /// Optional explicit minimum height (for example `46px` equal-height pairs).
+  final double? height;
 
   /// Optional optical nudge for asymmetric icons (e.g., Play `+1.5px` right).
   final Offset iconOffset;
@@ -68,7 +72,7 @@ class KineticButton extends StatelessWidget {
       pressedColor = t.surfaceRecessed;
       lipColor = t.surfacePressed;
       foreground = t.inkMuted;
-      border = BorderSide(color: t.hairline, width: 1.5);
+      border = BorderSide(color: t.hairline, width: 1.0);
     } else {
       switch (variant) {
         case KineticButtonVariant.primary:
@@ -79,40 +83,40 @@ class KineticButton extends StatelessWidget {
           border = BorderSide.none;
           break;
         case KineticButtonVariant.carbon:
-          faceColor = t.inkPrimary;
+          faceColor = t.instrumentSurface;
           pressedColor = t.instrumentWell;
           lipColor = t.carbonEdge;
           foreground = t.instrumentInkPrimary;
-          border = BorderSide(color: t.instrumentBorder, width: 1);
+          border = BorderSide.none;
           break;
         case KineticButtonVariant.danger:
           faceColor = t.danger;
-          pressedColor = const Color(0xFFB91C1C);
-          lipColor = const Color(0xFF991B1B);
+          pressedColor = const Color(0xFFA62424);
+          lipColor = const Color(0xFF8E1E1E);
           foreground = t.onAccent;
           border = BorderSide.none;
           break;
         case KineticButtonVariant.surface:
           faceColor = t.surface;
           pressedColor = t.surfaceRecessed;
-          lipColor = const Color(0xFFC5CCD6);
+          lipColor = const Color(0xFFD3DCE8);
           foreground = t.inkPrimary;
-          border = BorderSide(color: t.borderInteractive, width: 1.5);
+          border = BorderSide(color: t.hairline, width: 1.0);
           break;
       }
     }
 
-    final minHeight = widgetMinHeight(compact);
+    final resolvedHeight = height ?? (compact ? 44.0 : AppSpacing.buttonHeight);
 
     final content = ConstrainedBox(
       constraints: BoxConstraints(
-        minHeight: minHeight,
+        minHeight: resolvedHeight,
         minWidth: AppSpacing.minTapTarget,
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: compact ? AppSpacing.md : AppSpacing.lg,
-          vertical: compact ? 10 : AppSpacing.md,
+          vertical: compact ? 8 : AppSpacing.md,
         ),
         child: Row(
           mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
@@ -152,7 +156,7 @@ class KineticButton extends StatelessWidget {
       lipColor: lipColor,
       border: border,
       borderRadius: radius,
-      lipHeight: 4.0,
+      lipHeight: 2.5,
       hapticDanger: variant == KineticButtonVariant.danger,
       splashColor: foreground.withValues(alpha: 0.14),
       highlightColor: foreground.withValues(alpha: 0.06),
@@ -160,7 +164,4 @@ class KineticButton extends StatelessWidget {
       child: content,
     );
   }
-
-  double widgetMinHeight(bool isCompact) =>
-      isCompact ? 44.0 : AppSpacing.buttonHeight;
 }

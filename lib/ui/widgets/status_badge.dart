@@ -5,8 +5,8 @@ import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 
-/// Sharp high-contrast badge used for safety levels, difficulty tags, log
-/// statuses, voltage specs, and bold Carbon Black error-code plaques.
+/// Soft, easy-on-the-eyes semantic badge for safety levels, difficulty tags,
+/// log statuses, and monospaced error code plaques (`JetBrainsMono` tabular).
 class StatusBadge extends StatelessWidget {
   /// Creates a custom status badge.
   const StatusBadge({
@@ -50,14 +50,14 @@ class StatusBadge extends StatelessWidget {
     }
   }
 
-  /// Crisp neutral badge for [SkillTag].
+  /// Soft neutral badge for [SkillTag].
   factory StatusBadge.skill(SkillTag tag, {Key? key}) {
     const t = RepairItTokens.light;
     return StatusBadge(
       key: key,
       label: tag.label,
-      backgroundColor: t.canvas,
-      foregroundColor: t.inkPrimary,
+      backgroundColor: t.surfaceRecessed,
+      foregroundColor: t.inkSecondary,
       borderColor: t.hairline,
     );
   }
@@ -86,14 +86,14 @@ class StatusBadge extends StatelessWidget {
         return StatusBadge(
           key: key,
           label: status.label,
-          backgroundColor: t.canvas,
-          foregroundColor: t.inkPrimary,
+          backgroundColor: t.surfaceRecessed,
+          foregroundColor: t.inkSecondary,
           borderColor: t.hairline,
         );
     }
   }
 
-  /// High-contrast monospaced error code plaque (e.g., `E6`, `RED LOS`).
+  /// High-clarity monospaced error code plaque (e.g., `E6`, `RED LOS`).
   factory StatusBadge.code(String code, {SafetyLevel? severity, Key? key}) {
     const t = RepairItTokens.light;
     final isDanger = severity == SafetyLevel.danger;
@@ -101,24 +101,24 @@ class StatusBadge extends StatelessWidget {
       key: key,
       label: code,
       useMono: true,
-      backgroundColor: isDanger ? t.danger : t.inkPrimary,
+      backgroundColor: isDanger ? t.danger : t.instrumentSurface,
       foregroundColor: t.onAccent,
     );
   }
 
-  /// Orange caution label badge (e.g., `"Unverified AI suggestion"`).
+  /// Gentle caution label badge (e.g., `"Unverified AI suggestion"`).
   factory StatusBadge.caution(String label, {Key? key}) {
     const t = RepairItTokens.light;
     return StatusBadge(
       key: key,
       label: label,
-      backgroundColor: t.accentWash,
-      foregroundColor: t.accentPressed,
-      borderColor: t.accentBorder,
+      backgroundColor: t.cautionWash,
+      foregroundColor: t.caution,
+      borderColor: t.cautionBorder,
     );
   }
 
-  /// Monospaced technical telemetry chip (e.g., `220V`, `15 min`).
+  /// Subtle recessed technical telemetry chip (e.g., `220V`, `15 min`).
   factory StatusBadge.spec(String label, {IconData? icon, Key? key}) {
     const t = RepairItTokens.light;
     return StatusBadge(
@@ -126,7 +126,7 @@ class StatusBadge extends StatelessWidget {
       label: label,
       useMono: true,
       icon: icon,
-      backgroundColor: t.canvas,
+      backgroundColor: t.surfaceRecessed,
       foregroundColor: t.inkSecondary,
       borderColor: t.hairline,
     );
@@ -141,10 +141,10 @@ class StatusBadge extends StatelessWidget {
   /// Text and icon foreground color.
   final Color foregroundColor;
 
-  /// Optional 1px border color.
+  /// Optional `1px` border color.
   final Color? borderColor;
 
-  /// Uses `IBM Plex Mono` tabular figures when true.
+  /// Uses `JetBrainsMono` tabular figures when true (error codes & counters).
   final bool useMono;
 
   /// Optional leading icon.
@@ -159,13 +159,13 @@ class StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
-        vertical: 4,
+        vertical: 3,
       ),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
         border: borderColor != null
-            ? Border.all(color: borderColor!, width: 1)
+            ? Border.all(color: borderColor!, width: 1.0)
             : null,
       ),
       child: Row(

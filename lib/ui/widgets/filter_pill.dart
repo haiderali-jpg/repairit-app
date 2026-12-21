@@ -5,11 +5,11 @@ import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 import 'kinetic_press_shell.dart';
 
-/// Physical `3px`-lipped filter pill (`>= 44px` height, `10px` radius): crisp
-/// `#FFFFFF` resting surface snapping to bold Deep Ink (`#111318`) with a
-/// Cobalt Blue (`#0175C2`) indicator dot when selected.
+/// Soft tactile filter pill (`>= 44px` height, `10px` radius): calm `#FAFBFD`
+/// resting surface with a whisper-light `1px` border, snapping to Workshop
+/// Cobalt (`#2B6CB0`) when selected.
 class FilterPill extends StatelessWidget {
-  /// Creates a physical press-down filter pill.
+  /// Creates a tactile filter pill.
   const FilterPill({
     super.key,
     required this.label,
@@ -42,17 +42,17 @@ class FilterPill extends StatelessWidget {
 
     return KineticPressShell(
       onTap: onTap,
-      faceColor: selected ? t.inkPrimary : t.surface,
-      pressedFaceColor: selected ? t.instrumentWell : t.surfaceRecessed,
-      lipColor: selected ? t.carbonEdge : const Color(0xFFC5CCD6),
+      faceColor: selected ? t.accent : t.surface,
+      pressedFaceColor: selected ? t.accentPressed : t.surfaceRecessed,
+      lipColor: selected ? t.accentEdge : const Color(0xFFD3DCE8),
       border: BorderSide(
-        color: selected ? t.inkPrimary : t.hairline,
-        width: 1.5,
+        color: selected ? t.accent : t.hairline,
+        width: 1.0,
       ),
       borderRadius: radius,
-      lipHeight: 3.0,
+      lipHeight: 2.0,
       splashColor: selected
-          ? t.accent.withValues(alpha: 0.22)
+          ? t.onAccent.withValues(alpha: 0.16)
           : t.accent.withValues(alpha: 0.10),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSpacing.minTapTarget),
@@ -64,21 +64,11 @@ class FilterPill extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (selected && icon == null) ...<Widget>[
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    color: t.accent,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 6),
-              ] else if (icon != null) ...<Widget>[
+              if (icon != null) ...<Widget>[
                 Icon(
                   icon,
                   size: 16,
-                  color: selected ? t.accent : t.inkSecondary,
+                  color: selected ? t.onAccent : t.inkSecondary,
                 ),
                 const SizedBox(width: 6),
               ],
@@ -88,8 +78,7 @@ class FilterPill extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: selected
-                      ? text.bodyCompactBold
-                          .copyWith(color: t.instrumentInkPrimary)
+                      ? text.bodyCompactBold.copyWith(color: t.onAccent)
                       : text.bodyCompactBold.copyWith(
                           color: t.inkPrimary,
                           fontWeight: FontWeight.w500,
@@ -101,7 +90,9 @@ class FilterPill extends StatelessWidget {
                 Text(
                   '$trailingCount',
                   style: text.monoCaptionBold.copyWith(
-                    color: selected ? t.accent : t.inkMuted,
+                    color: selected
+                        ? t.onAccent.withValues(alpha: 0.85)
+                        : t.inkMuted,
                   ),
                 ),
               ],

@@ -13,8 +13,8 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import '../widgets/app_routes.dart';
 import '../widgets/appliance_glyph.dart';
-import '../widgets/appliance_morph_route.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
@@ -180,10 +180,7 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
 
   void _openMatch(TriageMatch match) {
     Navigator.of(context).push(
-      ApplianceMorphRoute<void>(
-        appliance: ApplianceKind.fromGuide(match.guide),
-        originColor: context.tokens.accent,
-        originRadius: context.tokens.radiusButton,
+      SlideLeftRoute<void>(
         builder: (_) => DiagnosticTreeScreen(
           guide: match.guide,
           errorCodeLabel: match.matchedErrorCode != null
@@ -402,7 +399,7 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Text('OFFLINE TEXT SYMPTOM CHECK', style: text.eyebrow),
+            Text('Or describe what happened', style: text.sectionHeading),
             const SizedBox(height: AppSpacing.sm),
             LedgerCard(
               child: Column(
@@ -431,11 +428,11 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
             Row(
               children: <Widget>[
                 Expanded(
-                  child: Text('QUICK DEMO FAULTS', style: text.eyebrow),
+                  child: Text('Try a sample fault', style: text.sectionHeading),
                 ),
                 Text(
-                  'OFFLINE',
-                  style: text.eyebrow.copyWith(color: t.accent),
+                  'Offline',
+                  style: text.labelBold.copyWith(color: t.accentPressed),
                 ),
               ],
             ),
@@ -451,7 +448,7 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
                     final isHazardDemo = scenario.payload.safetyHazard;
                     return Column(
                       children: <Widget>[
-                        if (index > 0) const Divider(height: 1.5),
+                        if (index > 0) const Divider(height: 1.0),
                         Material(
                           type: MaterialType.transparency,
                           child: InkWell(
@@ -465,25 +462,31 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
                                     height: 40,
                                     decoration: BoxDecoration(
                                       color: isHazardDemo
-                                          ? t.danger
-                                          : t.inkPrimary,
+                                          ? t.dangerWash
+                                          : t.accentWash,
                                       borderRadius: BorderRadius.circular(11),
+                                      border: Border.all(
+                                        color: isHazardDemo
+                                            ? t.dangerBorder
+                                            : t.accentBorder,
+                                        width: 1.0,
+                                      ),
                                     ),
                                     child: Center(
                                       child: isHazardDemo
                                           ? Icon(
                                               AppIcons.shieldAlert,
                                               size: 19,
-                                              color: t.onAccent,
+                                              color: t.danger,
                                             )
                                           : ApplianceGlyph(
                                               kind: ApplianceKind.fromCategory(
                                                 scenario.category,
                                               ),
                                               size: 24,
-                                              color: t.onAccent,
+                                              color: t.inkPrimary,
                                               accentColor: t.accent,
-                                              strokeWidth: 2.3,
+                                              strokeWidth: 2.2,
                                             ),
                                     ),
                                   ),
@@ -517,7 +520,7 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
                                   Icon(
                                     AppIcons.chevronRight,
                                     size: 18,
-                                    color: t.inkPrimary,
+                                    color: t.inkMuted,
                                   ),
                                 ],
                               ),
@@ -571,71 +574,64 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
             final pct = (match.score * 100).round().clamp(0, 100);
             return Column(
               children: <Widget>[
-                if (index > 0) const Divider(height: 1.5),
-                ApplianceMorphTile(
-                  appliance: ApplianceKind.fromGuide(match.guide),
-                  originColor: t.surface,
-                  originRadius: 0,
-                  borderRadius: BorderRadius.zero,
-                  enablePressScale: false,
-                  destinationBuilder: (_) => DiagnosticTreeScreen(
-                    guide: match.guide,
-                    errorCodeLabel: match.matchedErrorCode != null
-                        ? '${match.matchedErrorCode!.brand} ${match.matchedErrorCode!.code}'
-                        : null,
-                    thumbnailPath: _lastPhotoPath,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Wrap(
-                                spacing: AppSpacing.sm,
-                                runSpacing: 6,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: <Widget>[
-                                  StatusBadge(
-                                    label: '$pct%',
-                                    useMono: true,
-                                    backgroundColor: t.accent,
-                                    foregroundColor: t.onAccent,
-                                  ),
-                                  StatusBadge.safety(match.guide.safetyLevel),
-                                  Text(
-                                    match.confidenceLabel,
-                                    style: text.labelBold
-                                        .copyWith(color: t.inkSecondary),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              Text(
-                                match.guide.title,
-                                style: text.sectionHeading,
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                'Why this matched: ${match.matchReason}',
-                                style: text.bodyCompact,
-                              ),
-                            ],
+                if (index > 0) const Divider(height: 1.0),
+                Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    splashColor: t.accent.withValues(alpha: 0.08),
+                    onTap: () => _openMatch(match),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Wrap(
+                                  spacing: AppSpacing.sm,
+                                  runSpacing: 6,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: <Widget>[
+                                    StatusBadge(
+                                      label: '$pct%',
+                                      useMono: true,
+                                      backgroundColor: t.accent,
+                                      foregroundColor: t.onAccent,
+                                    ),
+                                    StatusBadge.safety(match.guide.safetyLevel),
+                                    Text(
+                                      match.confidenceLabel,
+                                      style: text.labelBold
+                                          .copyWith(color: t.inkSecondary),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                Text(
+                                  match.guide.title,
+                                  style: text.sectionHeading,
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  'Why this matched: ${match.matchReason}',
+                                  style: text.bodyCompact,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xs),
-                          child: Icon(
-                            AppIcons.chevronRight,
-                            size: 18,
-                            color: t.inkPrimary,
+                          const SizedBox(width: AppSpacing.sm),
+                          Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.xs),
+                            child: Icon(
+                              AppIcons.chevronRight,
+                              size: 18,
+                              color: t.inkMuted,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -731,7 +727,7 @@ class _ViewfinderFrame extends StatelessWidget {
       decoration: BoxDecoration(
         color: t.instrumentSurface,
         borderRadius: radius,
-        border: Border.all(color: t.instrumentBorder, width: 1.5),
+        border: Border.all(color: t.instrumentBorder, width: 1.0),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -776,11 +772,13 @@ class _ViewfinderFrame extends StatelessWidget {
                             children: <Widget>[
                               Text(
                                 isAnalyzing
-                                    ? 'INSPECTING PHOTO...'
-                                    : 'OPTICAL FAULT FRAME',
+                                    ? 'Checking photo...'
+                                    : 'Snap the display or fault',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: text.eyebrow.copyWith(color: t.accent),
+                                style: text.labelBold.copyWith(
+                                  color: const Color(0xFF93C5FD),
+                                ),
                               ),
                               const SizedBox(height: 2),
                               Text(

@@ -12,8 +12,8 @@ import '../theme/repairit_tokens.dart';
 import 'kinetic_button.dart';
 import 'repairit_toast.dart';
 
-/// Stark crimson (`#DC2626`) + Carbon Black (`#111114`) Hard Safety Stop gate
-/// rendered whenever a lethal `danger` hazard is detected.
+/// High-contrast safety stop crimson (`#C53030`) + Midnight Slate (`#1F2937`)
+/// gate rendered whenever a lethal `danger` hazard is detected.
 ///
 /// Clearly distinct from brand Electric Orange so emergencies read instantly.
 /// Triggers non-blocking `HapticFeedback.heavyImpact()` on mount and tap.
@@ -68,12 +68,12 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
       decoration: BoxDecoration(
         color: t.dangerWash,
         borderRadius: radius,
-        border: Border.all(color: t.danger, width: 2),
+        border: Border.all(color: t.danger, width: 1.5),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: t.inkPrimary,
-            blurRadius: 0,
-            offset: const Offset(0, 4),
+            color: t.danger.withValues(alpha: 0.14),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -83,10 +83,10 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Stark Carbon Black + Crimson emergency header stripe
+            // Midnight Slate + Crimson emergency header stripe
             Container(
               width: double.infinity,
-              color: t.inkPrimary,
+              color: t.instrumentSurface,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
                 vertical: AppSpacing.md,
@@ -111,10 +111,10 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
-                      'HARD SAFETY STOP · 220V / GAS',
+                      'Safety stop · 220V / Gas',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.eyebrow.copyWith(
+                      style: text.labelBold.copyWith(
                         color: t.instrumentInkPrimary,
                       ),
                     ),

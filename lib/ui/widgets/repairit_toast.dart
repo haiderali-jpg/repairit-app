@@ -4,8 +4,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 
-/// Shows a bold Carbon Black floating toast with an Electric Orange icon tint,
-/// replacing default boxy Material SnackBars.
+/// Shows a calm Midnight Slate floating toast with a soft cobalt icon tint.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showRepairItToast(
   BuildContext context,
   String message, {
@@ -23,16 +22,16 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showRepairItToast(
       duration: duration,
       behavior: SnackBarBehavior.floating,
       elevation: 0,
-      backgroundColor: t.inkPrimary,
+      backgroundColor: t.instrumentSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(t.radiusButton),
-        side: BorderSide(color: t.instrumentBorder, width: 1.5),
+        side: BorderSide(color: t.instrumentBorder, width: 1.0),
       ),
       action: action,
       content: Row(
         children: <Widget>[
           if (icon != null) ...<Widget>[
-            Icon(icon, size: 18, color: t.accent),
+            Icon(icon, size: 18, color: const Color(0xFF93C5FD)),
             const SizedBox(width: AppSpacing.sm),
           ],
           Expanded(

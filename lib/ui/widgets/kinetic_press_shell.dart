@@ -3,15 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Shared physical `4px` 3D press-down shell powered by a finite
-/// [AnimationController] (`85ms` down / `160ms` spring-back).
+/// Soft tactile press-down shell with a subtle tonal bottom depth (`2.5px`
+/// default) driven by a finite [AnimationController] (`85ms` down / `160ms`
+/// spring-back) and gentle `0.97` press-in scale.
 ///
-/// Even ultra-fast taps complete the full `4px` depression and rebound cleanly
-/// via the controller status listener—with ZERO `Timer`/`Future.delayed`
-/// allocations and a passive [Listener] that never competes with `InkWell.onTap`
-/// or `tester.tap()`.
+/// Uses a passive [Listener] alongside `InkWell` so taps never compete with
+/// `InkWell.onTap` or `tester.tap()`, and allocates zero `Timer`s.
 class KineticPressShell extends StatefulWidget {
-  /// Creates a physical 3D press-down shell.
+  /// Creates a tactile press-down shell.
   const KineticPressShell({
     super.key,
     required this.child,
@@ -21,7 +20,7 @@ class KineticPressShell extends StatefulWidget {
     required this.borderRadius,
     this.onTap,
     this.border = BorderSide.none,
-    this.lipHeight = 4.0,
+    this.lipHeight = 2.5,
     this.hapticDanger = false,
     this.splashColor,
     this.highlightColor,
@@ -40,16 +39,16 @@ class KineticPressShell extends StatefulWidget {
   /// Top-face fill color at full depression (`t == 1.0`).
   final Color pressedFaceColor;
 
-  /// Solid darker 3D base lip visible underneath the top face.
+  /// Subtle darker tonal base lip visible underneath the top face.
   final Color lipColor;
 
   /// Corner radius applied to both the top face and bottom lip.
   final BorderRadius borderRadius;
 
-  /// Optional border painted around the top face.
+  /// Optional whisper-light border painted around the top face.
   final BorderSide border;
 
-  /// Height of the physical bottom lip (`4.0px` default).
+  /// Height of the tonal bottom depth (`2.5px` default).
   final double lipHeight;
 
   /// Fires `HapticFeedback.heavyImpact()` instead of `mediumImpact()` on press.

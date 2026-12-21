@@ -4,9 +4,9 @@ import '../theme/app_spacing.dart';
 import '../theme/repairit_tokens.dart';
 import 'grain_overlay.dart';
 
-/// Crisp structural container with `1.5px` borders (`#E5E7EB` resting,
-/// `#111114` when [selected]), optional hard-edged offset shadow, and Carbon
-/// Black polarity for focal instrument blocks.
+/// Crisp calm container with whisper-light `1px` borders (`#DCE3EC` resting,
+/// `#C7DCF7` when [selected]), optional soft diffuse shadow, and Midnight Slate
+/// polarity for focal instrument blocks.
 ///
 /// Wraps content in `Material(type: MaterialType.transparency)` so child
 /// `InkWell` / `SwitchListTile` widgets never throw ink-splash assertions.
@@ -18,7 +18,7 @@ class LedgerCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(AppSpacing.lg),
     this.color,
     this.borderColor,
-    this.borderWidth = 1.5,
+    this.borderWidth = 1.0,
     this.borderRadius,
     this.elevated = false,
     this.selected = false,
@@ -77,7 +77,7 @@ class LedgerCard extends StatelessWidget {
         (darkInstrument
             ? t.instrumentBorder
             : selected
-                ? t.borderInteractive
+                ? t.accentBorder
                 : t.hairline);
 
     final innerContent = Material(

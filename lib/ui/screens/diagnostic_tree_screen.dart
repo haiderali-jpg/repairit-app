@@ -11,6 +11,7 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
+import '../widgets/app_routes.dart';
 import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/repairit_toast.dart';
@@ -18,9 +19,9 @@ import '../widgets/safety_stop_panel.dart';
 import '../widgets/status_badge.dart';
 import 'guide_detail_screen.dart';
 
-/// Card-deck diagnostic decision tree screen with horizontal slide transitions,
-/// chunky `6px` Electric Orange progress bar, mechanical `KineticButton` choices,
-/// collapsible orange-accented hint drawer, and stark crimson/black safety stop.
+/// Card-deck diagnostic decision tree screen with smooth directional card
+/// glides (`320ms`, `Curves.easeOutCubic`, outgoing scales to `0.96`), soft
+/// progress bar, tactile choices, collapsible inspection hint, and safety stop.
 class DiagnosticTreeScreen extends StatefulWidget {
   /// Creates a diagnostic tree screen for [guide].
   const DiagnosticTreeScreen({
@@ -144,8 +145,8 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
 
   void _openGuideSteps() {
     Navigator.of(context).pushReplacement(
-      AppTheme.route<void>(
-        (_) => GuideDetailScreen(
+      SlideLeftRoute<void>(
+        builder: (_) => GuideDetailScreen(
           guide: widget.guide,
           thumbnailPath: widget.thumbnailPath,
         ),
@@ -159,15 +160,18 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
     final text = context.appText;
     final node = _session.currentNode;
     final emergencyCall = context.read<EmergencyCallService>();
-    final slideDuration = AppTheme.motionDuration(
+    final glideDuration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 380),
+      const Duration(milliseconds: 320),
     );
     final hintDuration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 380),
+      const Duration(milliseconds: 260),
     );
     final stepNumber = (_session.history.length + 1).toString().padLeft(2, '0');
+    final activeCardKey = ValueKey<String>(
+      '${node.id}_${_session.isDangerStopped}_${_session.isTerminal}',
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -197,13 +201,13 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
         top: false,
         child: Column(
           children: <Widget>[
-            // Chunky 6px Electric Orange / Crimson progress bar
+            // Calm 5px Workshop Cobalt / Crimson progress bar
             Container(
-              height: 6,
+              height: 5,
               width: double.infinity,
               color: t.surfaceRecessed,
               child: AnimatedFractionallySizedBox(
-                duration: slideDuration,
+                duration: glideDuration,
                 curve: Curves.easeOutCubic,
                 alignment: Alignment.centerLeft,
                 widthFactor: _session.progressRatio.clamp(0.0, 1.0),
@@ -232,15 +236,19 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                         StatusBadge.code(widget.errorCodeLabel!),
                       StatusBadge(
                         label: _session.isDangerStopped
-                            ? 'SAFETY STOP'
+                            ? 'Safety stop'
                             : _session.isTerminal
-                                ? 'COMPLETE'
-                                : 'CHECK $stepNumber',
-                        useMono: true,
+                                ? 'Complete'
+                                : 'Step $stepNumber',
                         backgroundColor: _session.isDangerStopped
+                            ? t.dangerWash
+                            : t.accentWash,
+                        foregroundColor: _session.isDangerStopped
                             ? t.danger
-                            : t.inkPrimary,
-                        foregroundColor: t.onAccent,
+                            : t.accentPressed,
+                        borderColor: _session.isDangerStopped
+                            ? t.dangerBorder
+                            : t.accentBorder,
                       ),
                     ],
                   ),
@@ -263,7 +271,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                                     BorderRadius.circular(t.radiusButton),
                                 border: Border.all(
                                   color: t.accentBorder,
-                                  width: 1.5,
+                                  width: 1.0,
                                 ),
                               ),
                               clipBehavior: Clip.antiAlias,
@@ -283,9 +291,10 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                                               CrossAxisAlignment.start,
                                           children: <Widget>[
                                             Text(
-                                              'VISUAL CHECK HINT',
-                                              style: text.eyebrow
-                                                  .copyWith(color: t.accent),
+                                              'What to look for',
+                                              style: text.labelBold.copyWith(
+                                                color: t.accentPressed,
+                                              ),
                                             ),
                                             const SizedBox(
                                               height: AppSpacing.xs,
@@ -307,34 +316,42 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                           )
                         : const SizedBox.shrink(),
                   ),
-                  // Horizontal card-deck slide transition
+                  // Card-Deck Glide: outgoing glides left + scales to 0.96, incoming slides right
                   AnimatedSwitcher(
-                    duration: slideDuration,
+                    duration: glideDuration,
                     switchInCurve: Curves.easeOutCubic,
                     switchOutCurve: Curves.easeOutCubic,
                     transitionBuilder: (child, animation) {
-                      final isIncoming = child.key ==
-                          ValueKey<String>(
-                            '${node.id}_${_session.isDangerStopped}_${_session.isTerminal}',
-                          );
-                      final beginOffset = isIncoming
-                          ? Offset(_isForward ? 0.14 : -0.14, 0)
-                          : Offset(_isForward ? -0.14 : 0.14, 0);
+                      final isIncoming = child.key == activeCardKey;
+                      if (isIncoming) {
+                        return SlideTransition(
+                          position: Tween<Offset>(
+                            begin: Offset(_isForward ? 0.22 : -0.22, 0.0),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          ),
+                        );
+                      }
                       return SlideTransition(
                         position: Tween<Offset>(
-                          begin: beginOffset,
+                          begin: Offset(_isForward ? -0.18 : 0.18, 0.0),
                           end: Offset.zero,
                         ).animate(animation),
-                        child: FadeTransition(
-                          opacity: animation,
-                          child: child,
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: 0.96, end: 1.0)
+                              .animate(animation),
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          ),
                         ),
                       );
                     },
                     child: KeyedSubtree(
-                      key: ValueKey<String>(
-                        '${node.id}_${_session.isDangerStopped}_${_session.isTerminal}',
-                      ),
+                      key: activeCardKey,
                       child: _buildFocalCard(
                         context: context,
                         node: node,
@@ -399,7 +416,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
       return LedgerCard(
         elevated: true,
         color: isSafe ? t.safeWash : t.accentWash,
-        borderColor: isSafe ? t.safe : t.accent,
+        borderColor: isSafe ? t.safeBorder : t.accentBorder,
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,27 +455,13 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  'DIAGNOSTIC CHECK · STEP $stepNumber',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.eyebrow.copyWith(color: t.accent),
-                ),
-              ),
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: t.accent,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ],
+          Text(
+            'Step $stepNumber',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.labelBold.copyWith(color: t.accent),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           Text(node.question, style: text.sectionHeading),
           if (node.notSureHint.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
@@ -466,7 +469,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
               color: t.canvas,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(t.radiusControl),
-                side: BorderSide(color: t.hairline, width: 1.5),
+                side: BorderSide(color: t.hairline, width: 1.0),
               ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -490,7 +493,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                         Expanded(
                           child: Text(
                             _hintExpanded
-                                ? 'Hide visual inspection hint'
+                                ? 'Hide inspection hint'
                                 : 'How to inspect safely',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -504,7 +507,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                           child: Icon(
                             AppIcons.chevronDown,
                             size: 16,
-                            color: t.inkPrimary,
+                            color: t.inkMuted,
                           ),
                         ),
                       ],
@@ -528,7 +531,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                           borderRadius: BorderRadius.circular(t.radiusControl),
                           border: Border.all(
                             color: t.accentBorder,
-                            width: 1.5,
+                            width: 1.0,
                           ),
                         ),
                         child: Text(

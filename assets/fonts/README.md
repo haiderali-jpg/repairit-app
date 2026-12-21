@@ -1,22 +1,24 @@
-# Offline Bundled Font Checklist
+# Offline Bundled Fonts
 
-`RepairIt` sets `GoogleFonts.config.allowRuntimeFetching = false;` so the app runs 100% offline with zero network font requests.
+`RepairIt` bundles static `.ttf` font files directly inside `assets/fonts/` and registers them via the `fonts:` section of `pubspec.yaml`—zero runtime network fetching and zero `google_fonts` dependency.
 
-Download static `.ttf` files from Google Fonts (do **not** rename them) and place them directly in this folder (`assets/fonts/`):
+## Bundled Families
 
-## Required Weights (`w500` and `w700`)
-- `PlusJakartaSans-Medium.ttf` (`FontWeight.w500`)
-- `PlusJakartaSans-Bold.ttf` (`FontWeight.w700`)
-- `IBMPlexMono-Medium.ttf` (`FontWeight.w500`)
-- `IBMPlexMono-Bold.ttf` (`FontWeight.w700`)
+### Headings / Display — `BricolageGrotesque`
+- `BricolageGrotesque-SemiBold.ttf` (`600`)
+- `BricolageGrotesque-Bold.ttf` (`700`)
 
-## Recommended Safety Fallback (`w400` for internal Material widgets)
-- `PlusJakartaSans-Regular.ttf` (`FontWeight.w400`)
-- `IBMPlexMono-Regular.ttf` (`FontWeight.w400`)
+### Body & Controls — `DMSans`
+- `DMSans-Regular.ttf` (`400`)
+- `DMSans-Medium.ttf` (`500`)
+- `DMSans-SemiBold.ttf` (`600`)
+- `DMSans-Bold.ttf` (`700`)
 
-## Notes
-- Source URLs:
-  - Plus Jakarta Sans: https://fonts.google.com/specimen/Plus+Jakarta+Sans
-  - IBM Plex Mono: https://fonts.google.com/specimen/IBM+Plex+Mono
-- Keep these files under `assets/fonts/` (declared under `flutter: assets:` in `pubspec.yaml`). Do **not** add a separate `fonts:` block in `pubspec.yaml`; `google_fonts` discovers bundled files automatically.
-- After copying the `.ttf` files on the lab PC, run `flutter clean` followed by `flutter pub get`.
+### Error Codes & Timers Only — `JetBrainsMono` (with `FontFeature.tabularFigures()`)
+- `JetBrainsMono-Medium.ttf` (`500`)
+- `JetBrainsMono-Bold.ttf` (`700`)
+
+## Sources
+- Bricolage Grotesque: https://fonts.google.com/specimen/Bricolage+Grotesque
+- DM Sans: https://fonts.google.com/specimen/DM+Sans
+- JetBrains Mono: https://fonts.google.com/specimen/JetBrains+Mono

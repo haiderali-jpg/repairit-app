@@ -2,9 +2,10 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
-/// Single source of truth for RepairIt's Cobalt Blue (`#0175C2`), Deep Ink
-/// (`#111318`), and Crisp White (`#FFFFFF`) hardware-tactile design tokens,
-/// harmonized with the CI-generated Flutter Cobalt/Sky Blue launcher icon.
+/// Single source of truth for RepairIt's calm, daylight-friendly eye-comfort
+/// palette: Soft Mist (`#F3F5F8`), Soft Crisp White (`#FAFBFD`), Workshop
+/// Cobalt (`#2B6CB0`), Deep Slate Charcoal (`#1E2631`), and Midnight Slate
+/// (`#1F2937`). Zero pure `#000000`, zero harsh neon blue.
 ///
 /// Wired into [ThemeData.extensions] via [AppTheme.light] and read anywhere via
 /// `context.tokens`.
@@ -51,153 +52,153 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
     required this.radiusSheet,
   });
 
-  /// Canonical Cobalt Blue / Deep Ink / Crisp White theme matching RepairIt's icon.
+  /// Canonical eye-comfort palette for RepairIt.
   static const RepairItTokens light = RepairItTokens(
-    // Crisp Cool Light Gray Canvas
-    canvas: Color(0xFFF4F5F7),
-    // Pure White Elevated Surfaces
-    surface: Color(0xFFFFFFFF),
-    // Floating Deep Ink Bottom Dock
-    navBar: Color(0xFF111318),
-    surfaceRecessed: Color(0xFFE5E7EB),
-    surfacePressed: Color(0xFFD1D5DB),
-    // High-Contrast Deep Ink Typography
-    inkPrimary: Color(0xFF111318),
-    inkSecondary: Color(0xFF3F4550),
-    inkMuted: Color(0xFF6B7280),
-    // Sharp Structural Borders & Hard-Edged Offset Shadow
-    hairline: Color(0xFFE2E6EC),
-    borderInteractive: Color(0xFF111318),
-    ambientShadowColor: Color(0x16111318),
-    // Signature Cobalt Blue Action Accent (from app launcher icon)
-    accent: Color(0xFF0175C2),
-    accentPressed: Color(0xFF0166AB),
-    accentEdge: Color(0xFF015CA0),
-    carbonEdge: Color(0xFF05070A),
+    // Soft Mist Daylight Canvas
+    canvas: Color(0xFFF3F5F8),
+    // Soft Crisp White Card Surface
+    surface: Color(0xFFFAFBFD),
+    // Soft Midnight Slate Floating Dock
+    navBar: Color(0xFF1F2937),
+    surfaceRecessed: Color(0xFFEAEFF5),
+    surfacePressed: Color(0xFFDFE6F0),
+    // Soft Slate Ink Hierarchy
+    inkPrimary: Color(0xFF1E2631),
+    inkSecondary: Color(0xFF556274),
+    inkMuted: Color(0xFF8693A5),
+    // Whisper-Light Borders & Gentle Diffuse Elevation
+    hairline: Color(0xFFDCE3EC),
+    borderInteractive: Color(0xFFB8C6D8),
+    ambientShadowColor: Color(0x0D1E2631),
+    // Calmed Workshop Cobalt Accent
+    accent: Color(0xFF2B6CB0),
+    accentPressed: Color(0xFF22558C),
+    accentEdge: Color(0xFF1D4B7A),
+    carbonEdge: Color(0xFF141B24),
     onAccent: Color(0xFFFFFFFF),
-    accentWash: Color(0xFFE8F4FC),
-    accentBorder: Color(0xFF0175C2),
-    // Deep Ink Hero / Timer Dial / Viewfinder Surfaces
-    instrumentSurface: Color(0xFF111318),
-    instrumentWell: Color(0xFF1B1F27),
-    instrumentInkPrimary: Color(0xFFFFFFFF),
-    instrumentInkMuted: Color(0xFF9CA3AF),
-    instrumentBorder: Color(0xFF2B313D),
-    dockInactive: Color(0xFF8B93A1),
-    // Semantic Status Accents (Hard Safety Stop Crimson kept distinct from brand blue)
-    danger: Color(0xFFDC2626),
-    dangerWash: Color(0xFFFEF2F2),
-    dangerBorder: Color(0xFFDC2626),
-    caution: Color(0xFFB45309),
-    cautionWash: Color(0xFFFEF3C7),
-    cautionBorder: Color(0xFFF59E0B),
-    safe: Color(0xFF15803D),
-    safeWash: Color(0xFFECFDF3),
-    safeBorder: Color(0xFF86EFAC),
-    // Concentric Geometry Radii
+    accentWash: Color(0xFFEBF3FC),
+    accentBorder: Color(0xFFC7DCF7),
+    // Soft Midnight Slate Surfaces (dock / active timer / savings hero)
+    instrumentSurface: Color(0xFF1F2937),
+    instrumentWell: Color(0xFF283546),
+    instrumentInkPrimary: Color(0xFFF8FAFC),
+    instrumentInkMuted: Color(0xFF94A3B8),
+    instrumentBorder: Color(0xFF334155),
+    dockInactive: Color(0xFF94A3B8),
+    // Gentle Semantic Tints
+    danger: Color(0xFFC53030),
+    dangerWash: Color(0xFFFDECEC),
+    dangerBorder: Color(0xFFF5B8B8),
+    caution: Color(0xFF9A6310),
+    cautionWash: Color(0xFFFEF5E4),
+    cautionBorder: Color(0xFFF3D59B),
+    safe: Color(0xFF1E7A56),
+    safeWash: Color(0xFFE7F6EF),
+    safeBorder: Color(0xFFB5E2CE),
+    // Soft Concentric Geometry Radii
     radiusCard: 16.0,
     radiusControl: 10.0,
-    radiusButton: 12.0,
-    radiusSheet: 20.0,
+    radiusButton: 14.0,
+    radiusSheet: 22.0,
   );
 
-  /// Crisp cool light gray scaffold canvas (`#F3F4F6`).
+  /// Soft mist scaffold canvas (`#F3F5F8`).
   final Color canvas;
 
-  /// Pure white elevated card surface (`#FFFFFF`).
+  /// Soft crisp white elevated card surface (`#FAFBFD`).
   final Color surface;
 
-  /// Floating Carbon Black dock surface (`#111114`).
+  /// Midnight slate floating dock surface (`#1F2937`).
   final Color navBar;
 
-  /// Recessed neutral surface for inactive chips/wells (`#E5E7EB`).
+  /// Subtle recessed surface for inactive chips/wells (`#EAEFF5`).
   final Color surfaceRecessed;
 
-  /// Pressed neutral surface (`#D1D5DB`).
+  /// Pressed neutral surface (`#DFE6F0`).
   final Color surfacePressed;
 
-  /// Carbon Black primary ink (`#111114`).
+  /// Deep slate charcoal primary ink (`#1E2631`).
   final Color inkPrimary;
 
-  /// High-contrast secondary ink (`#3F3F46`).
+  /// Calm slate secondary ink (`#556274`).
   final Color inkSecondary;
 
-  /// Muted metadata ink (`#71717A`).
+  /// Muted metadata ink (`#8693A5`).
   final Color inkMuted;
 
-  /// Sharp resting card border (`#E5E7EB`).
+  /// Whisper-light `1px` resting border (`#DCE3EC`).
   final Color hairline;
 
-  /// Sharp active/selected card & control border (`#111114`).
+  /// Soft interactive slate border (`#B8C6D8`).
   final Color borderInteractive;
 
-  /// Hard-edged offset card shadow color (`Color(0x16111114)`).
+  /// Gentle diffuse card shadow color (`Color(0x0D1E2631)`).
   final Color ambientShadowColor;
 
-  /// Signature Cobalt Blue accent (`#0175C2`).
+  /// Calmed Workshop Cobalt accent (`#2B6CB0`).
   final Color accent;
 
-  /// Pressed Cobalt Blue fill (`#0166AB`).
+  /// Pressed Workshop Cobalt fill (`#22558C`).
   final Color accentPressed;
 
-  /// 4px physical bottom lip on Cobalt Blue buttons (`#015CA0`).
+  /// Subtle `2.5px` tonal bottom lip on cobalt buttons (`#1D4B7A`).
   final Color accentEdge;
 
-  /// 4px physical bottom lip on Deep Ink buttons (`#05070A`).
+  /// Subtle `2.5px` tonal bottom lip on slate buttons (`#141B24`).
   final Color carbonEdge;
 
-  /// Foreground ink on primary/dark buttons (`#FFFFFF`).
+  /// Foreground ink on primary/slate buttons (`#FFFFFF`).
   final Color onAccent;
 
-  /// Soft Cobalt Blue highlight tint (`#E8F4FC`).
+  /// Gentle sky highlight tint (`#EBF3FC`).
   final Color accentWash;
 
-  /// High-contrast Cobalt Blue border (`#0175C2`).
+  /// Soft cobalt border (`#C7DCF7`).
   final Color accentBorder;
 
-  /// Carbon Black focal card / timer dial / viewfinder background (`#111114`).
+  /// Midnight slate focal card / timer well / viewfinder (`#1F2937`).
   final Color instrumentSurface;
 
-  /// Recessed dark surface inside Carbon Black blocks (`#1A1A1F`).
+  /// Slightly lighter slate well inside midnight slate blocks (`#283546`).
   final Color instrumentWell;
 
-  /// Primary white ink on Carbon Black blocks (`#FFFFFF`).
+  /// Soft white ink on midnight slate blocks (`#F8FAFC`).
   final Color instrumentInkPrimary;
 
-  /// Muted zinc ink on Carbon Black blocks (`#A1A1AA`).
+  /// Muted cool slate ink on midnight slate blocks (`#94A3B8`).
   final Color instrumentInkMuted;
 
-  /// Dark structural border (`#2C2C34`).
+  /// Soft dark divider border (`#334155`).
   final Color instrumentBorder;
 
-  /// Inactive icon/label color on the floating Carbon Black dock (`#8E8E93`).
+  /// Inactive icon/label color on the floating midnight slate dock (`#94A3B8`).
   final Color dockInactive;
 
-  /// Deep crimson Hard Safety Stop ink and CTA (`#DC2626`).
+  /// High-contrast safety stop crimson (`#C53030`).
   final Color danger;
 
-  /// Hard Safety Stop wash (`#FEF2F2`).
+  /// Soft danger wash (`#FDECEC`).
   final Color dangerWash;
 
-  /// Hard Safety Stop sharp border (`#DC2626`).
+  /// Soft danger border (`#F5B8B8`).
   final Color dangerBorder;
 
-  /// Caution ink (`#B45309`).
+  /// Warm amber caution ink (`#9A6310`).
   final Color caution;
 
-  /// Caution wash (`#FEF3C7`).
+  /// Gentle caution wash (`#FEF5E4`).
   final Color cautionWash;
 
-  /// Caution border (`#F59E0B`).
+  /// Soft caution border (`#F3D59B`).
   final Color cautionBorder;
 
-  /// Safe / completed semantic ink (`#15803D`).
+  /// Calm sage green safe ink (`#1E7A56`).
   final Color safe;
 
-  /// Safe wash (`#ECFDF3`).
+  /// Gentle safe wash (`#E7F6EF`).
   final Color safeWash;
 
-  /// Safe border (`#86EFAC`).
+  /// Soft safe border (`#B5E2CE`).
   final Color safeBorder;
 
   /// Outer card corner radius (`16px`).
@@ -206,18 +207,18 @@ class RepairItTokens extends ThemeExtension<RepairItTokens> {
   /// Inner control/chip radius (`10px`).
   final double radiusControl;
 
-  /// Standalone button radius (`12px`).
+  /// Standalone button radius (`14px`).
   final double radiusButton;
 
-  /// Modal bottom sheet top corner radius (`20px`).
+  /// Modal bottom sheet top corner radius (`22px`).
   final double radiusSheet;
 
-  /// Crisp hard-edged tactile offset shadow for elevated cards.
+  /// Soft diffuse elevation shadow for resting elevated cards.
   List<BoxShadow> get ambientShadow => <BoxShadow>[
         BoxShadow(
           color: ambientShadowColor,
-          blurRadius: 0,
-          offset: const Offset(0, 3),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
         ),
       ];
 

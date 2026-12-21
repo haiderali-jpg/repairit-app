@@ -10,16 +10,15 @@ import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
-import '../widgets/appliance_glyph.dart';
-import '../widgets/appliance_morph_route.dart';
+import '../widgets/app_routes.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/status_badge.dart';
 import 'diagnostic_tree_screen.dart';
 
-/// High-contrast offline brand & error-code directory with Carbon Black code
-/// plaques and morphing guide transitions.
+/// Calm offline brand & error-code directory with `JetBrainsMono` tabular code
+/// plaques and crisp [SlideLeftRoute] transitions into diagnostic trees.
 class CodesTab extends StatefulWidget {
   /// Creates the Codes tab.
   const CodesTab({super.key});
@@ -85,14 +84,14 @@ class _CodesTabState extends State<CodesTab> {
             AppSpacing.xl,
           ),
           children: <Widget>[
+            Text('Error codes', style: text.screenDisplay),
+            const SizedBox(height: 2),
             Text(
-              'OFFLINE CODE INDEX · ${repair.errorCodes.length} ENTRIES',
+              '${repair.errorCodes.length} offline brand codes',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: text.eyebrow,
+              style: text.bodyCompact,
             ),
-            const SizedBox(height: 2),
-            Text('Error codes', style: text.screenDisplay),
             const SizedBox(height: AppSpacing.md),
             TextField(
               controller: _queryController,
@@ -121,7 +120,7 @@ class _CodesTabState extends State<CodesTab> {
                         icon: Icon(
                           AppIcons.close,
                           size: AppIcons.size,
-                          color: t.inkPrimary,
+                          color: t.inkMuted,
                         ),
                       )
                     : null,
@@ -129,10 +128,10 @@ class _CodesTabState extends State<CodesTab> {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'BRAND FILTER',
+              'Filter by brand',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: text.eyebrow,
+              style: text.labelBold.copyWith(color: t.inkSecondary),
             ),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
@@ -159,13 +158,14 @@ class _CodesTabState extends State<CodesTab> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: t.inkPrimary,
+                    color: t.surfaceRecessed,
                     borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: t.hairline, width: 1.0),
                   ),
                   child: Text(
                     '${matches.length}',
                     style: text.monoCaptionBold.copyWith(
-                      color: t.instrumentInkPrimary,
+                      color: t.inkSecondary,
                     ),
                   ),
                 ),
@@ -191,7 +191,7 @@ class _CodesTabState extends State<CodesTab> {
                     final guide = repair.guideById(code.linkedGuideId);
                     return Column(
                       children: <Widget>[
-                        if (index > 0) const Divider(height: 1.5),
+                        if (index > 0) const Divider(height: 1.0),
                         _CodeDirectoryRow(code: code, linkedGuide: guide),
                       ],
                     );
@@ -239,7 +239,7 @@ class _CodeDirectoryRow extends StatelessWidget {
                       '${code.brand} · ${code.applianceType}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.labelBold.copyWith(color: t.inkSecondary),
+                      style: text.label.copyWith(color: t.inkSecondary),
                     ),
                   ],
                 ),
@@ -264,7 +264,7 @@ class _CodeDirectoryRow extends StatelessWidget {
             child: Icon(
               AppIcons.chevronRight,
               size: 18,
-              color: t.inkPrimary,
+              color: t.inkMuted,
             ),
           ),
         ],
@@ -274,17 +274,24 @@ class _CodeDirectoryRow extends StatelessWidget {
     final guide = linkedGuide;
     if (guide == null) return rowContent;
 
-    return ApplianceMorphTile(
-      appliance: ApplianceKind.fromGuide(guide),
-      originColor: t.surface,
-      originRadius: 0,
-      borderRadius: BorderRadius.zero,
-      enablePressScale: false,
-      destinationBuilder: (_) => DiagnosticTreeScreen(
-        guide: guide,
-        errorCodeLabel: '${code.brand} ${code.code}',
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        splashColor: t.accent.withValues(alpha: 0.08),
+        highlightColor: t.accent.withValues(alpha: 0.04),
+        onTap: () {
+          unawaited(HapticFeedback.selectionClick());
+          Navigator.of(context).push(
+            SlideLeftRoute<void>(
+              builder: (_) => DiagnosticTreeScreen(
+                guide: guide,
+                errorCodeLabel: '${code.brand} ${code.code}',
+              ),
+            ),
+          );
+        },
+        child: rowContent,
       ),
-      child: rowContent,
     );
   }
 }

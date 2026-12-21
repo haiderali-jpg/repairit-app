@@ -11,7 +11,6 @@ dependencies:
     sdk: flutter
   provider: ^6.1.2
   http: ^1.2.2
-  google_fonts: ^6.2.1
   lucide_icons_flutter: ^4.0.5
   image_picker: ^1.1.2
   shared_preferences: ^2.3.2
@@ -27,4 +26,26 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/
-    - assets/fonts/
+  fonts:
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BricolageGrotesque-Bold.ttf
+          weight: 700
+    - family: DMSans
+      fonts:
+        - asset: assets/fonts/DMSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/DMSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/DMSans-Bold.ttf
+          weight: 700
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700
