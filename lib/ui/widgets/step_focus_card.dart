@@ -197,7 +197,7 @@ class _StepFocusViewState extends State<StepFocusView> {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
+                        horizontal: 10,
                       ),
                       child: Center(
                         child: Text(
@@ -246,27 +246,34 @@ class _StepFocusViewState extends State<StepFocusView> {
                     LedgerCard(
                       elevated: true,
                       borderRadius: 24.0,
-                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                        vertical: 20.0,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Row(
                             children: <Widget>[
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.md,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: checked ? t.safeWash : t.accentWash,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  checked
-                                      ? 'Completed · Step ${step.stepNumber}'
-                                      : 'Step ${step.stepNumber}',
-                                  style: text.labelBold.copyWith(
-                                    color: checked ? t.safe : t.onAccentWash,
+                              Flexible(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.md,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: checked ? t.safeWash : t.accentWash,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    checked
+                                        ? 'Completed · Step ${step.stepNumber}'
+                                        : 'Step ${step.stepNumber}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.labelBold.copyWith(
+                                      color: checked ? t.safe : t.onAccentWash,
+                                    ),
                                   ),
                                 ),
                               ),

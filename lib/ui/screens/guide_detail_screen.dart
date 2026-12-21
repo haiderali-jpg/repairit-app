@@ -604,10 +604,15 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),
-                            Text(
-                              '${_tickedSteps.length}/$totalSteps done',
-                              style: text.monoCaptionBold.copyWith(
-                                color: t.accent,
+                            Flexible(
+                              flex: 0,
+                              child: Text(
+                                '${_tickedSteps.length}/$totalSteps done',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.monoCaptionBold.copyWith(
+                                  color: t.accent,
+                                ),
                               ),
                             ),
                           ],
