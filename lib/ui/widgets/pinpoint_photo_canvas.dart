@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../theme/repairit_tokens.dart';
 
 /// Freeze-and-Pinpoint photo review canvas allowing the user to tap or drag

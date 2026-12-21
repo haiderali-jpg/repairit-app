@@ -925,8 +925,8 @@ class _CornerReticlesPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    final left = inset;
-    final top = inset;
+    const left = inset;
+    const top = inset;
     final right = size.width - inset;
     final bottom = size.height - inset;
 
