@@ -371,6 +371,9 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                   ),
                   Expanded(
                     child: ListView(
+                      key: PageStorageKey<String>(
+                        'guide_overview_${widget.guide.id}',
+                      ),
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.lg,

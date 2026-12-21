@@ -63,6 +63,7 @@ void main() {
         // Return to Overview and verify completion counter updated
         await tester.tap(find.text('All steps'));
         await tester.pumpAndSettle();
+        await scrollToAndEnsureVisible(tester, find.text('1/$totalSteps done'));
         expect(find.text('1/$totalSteps done'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
