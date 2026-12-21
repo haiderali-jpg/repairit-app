@@ -61,11 +61,9 @@ class ApplianceGuidesScreen extends StatelessWidget {
             AppSpacing.xl,
           ),
           children: <Widget>[
-            // Calm sky-tinted workshop category header card
+            // Soft tonal workshop category header card
             LedgerCard(
               color: t.accentWash,
-              borderColor: t.accentBorder,
-              elevated: true,
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Row(
                 children: <Widget>[
@@ -74,14 +72,13 @@ class ApplianceGuidesScreen extends StatelessWidget {
                     height: 60,
                     decoration: BoxDecoration(
                       color: t.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: t.accentBorder, width: 1.0),
+                      borderRadius: BorderRadius.circular(18),
                     ),
                     child: Center(
                       child: ApplianceGlyph(
                         kind: appliance,
                         size: 34,
-                        color: t.inkPrimary,
+                        color: t.onAccentWash,
                         accentColor: t.accent,
                         strokeWidth: 2.2,
                       ),
@@ -97,7 +94,7 @@ class ApplianceGuidesScreen extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: text.labelBold.copyWith(
-                            color: t.accentPressed,
+                            color: t.onAccentWash,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -105,7 +102,9 @@ class ApplianceGuidesScreen extends StatelessWidget {
                           appliance.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: text.screenTitle.copyWith(color: t.inkPrimary),
+                          style: text.screenTitle.copyWith(
+                            color: t.onAccentWash,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -113,7 +112,7 @@ class ApplianceGuidesScreen extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodyCompact.copyWith(
-                            color: t.inkSecondary,
+                            color: t.onAccentWash.withValues(alpha: 0.85),
                           ),
                         ),
                       ],

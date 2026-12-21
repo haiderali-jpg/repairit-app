@@ -30,6 +30,8 @@ class DiagnosticTreeScreen extends StatefulWidget {
     this.initialDraft,
     this.errorCodeLabel,
     this.thumbnailPath,
+    this.pinpointNormalized,
+    this.sourceLabel = 'Offline Guide',
   });
 
   /// Guide whose decision tree will be traversed.
@@ -43,6 +45,12 @@ class DiagnosticTreeScreen extends StatefulWidget {
 
   /// Optional local thumbnail captured during Photo Triage.
   final String? thumbnailPath;
+
+  /// Optional normalized pinpoint coordinate `[0..1, 0..1]` on [thumbnailPath].
+  final Offset? pinpointNormalized;
+
+  /// Tonal source pill label forwarded to [GuideDetailScreen].
+  final String sourceLabel;
 
   @override
   State<DiagnosticTreeScreen> createState() => _DiagnosticTreeScreenState();
@@ -149,6 +157,8 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
         builder: (_) => GuideDetailScreen(
           guide: widget.guide,
           thumbnailPath: widget.thumbnailPath,
+          pinpointNormalized: widget.pinpointNormalized,
+          sourceLabel: widget.sourceLabel,
         ),
       ),
     );
@@ -244,11 +254,8 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                             ? t.dangerWash
                             : t.accentWash,
                         foregroundColor: _session.isDangerStopped
-                            ? t.danger
-                            : t.accentPressed,
-                        borderColor: _session.isDangerStopped
-                            ? t.dangerBorder
-                            : t.accentBorder,
+                            ? t.onDangerWash
+                            : t.onAccentWash,
                       ),
                     ],
                   ),
@@ -450,7 +457,6 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
 
     return LedgerCard(
       elevated: true,
-      selected: true,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -466,11 +472,8 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
           if (node.notSureHint.isNotEmpty) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
             Material(
-              color: t.canvas,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(t.radiusControl),
-                side: BorderSide(color: t.hairline, width: 1.0),
-              ),
+              color: t.surfaceContainer,
+              borderRadius: BorderRadius.circular(t.radiusControl),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () {
@@ -529,14 +532,12 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                         decoration: BoxDecoration(
                           color: t.accentWash,
                           borderRadius: BorderRadius.circular(t.radiusControl),
-                          border: Border.all(
-                            color: t.accentBorder,
-                            width: 1.0,
-                          ),
                         ),
                         child: Text(
                           node.notSureHint,
-                          style: text.bodyCompact.copyWith(color: t.inkPrimary),
+                          style: text.bodyCompact.copyWith(
+                            color: t.onAccentWash,
+                          ),
                         ),
                       ),
                     )

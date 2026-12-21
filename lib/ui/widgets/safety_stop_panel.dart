@@ -68,14 +68,7 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
       decoration: BoxDecoration(
         color: t.dangerWash,
         borderRadius: radius,
-        border: Border.all(color: t.danger, width: 1.5),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: t.danger.withValues(alpha: 0.14),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: Border.all(color: t.dangerBorder, width: 1.0),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -83,30 +76,20 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            // Midnight Slate + Crimson emergency header stripe
+            // High-contrast emergency header stripe
             Container(
               width: double.infinity,
-              color: t.instrumentSurface,
+              color: t.dangerCta,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
                 vertical: AppSpacing.md,
               ),
               child: Row(
                 children: <Widget>[
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: t.danger,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        AppIcons.shieldAlert,
-                        size: 16,
-                        color: t.onAccent,
-                      ),
-                    ),
+                  const Icon(
+                    AppIcons.shieldAlert,
+                    size: 18,
+                    color: Color(0xFFFFFFFF),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
@@ -115,14 +98,13 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: text.labelBold.copyWith(
-                        color: t.instrumentInkPrimary,
+                        color: const Color(0xFFFFFFFF),
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            Container(height: 3, width: double.infinity, color: t.danger),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
@@ -130,13 +112,13 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
                 children: <Widget>[
                   Text(
                     'Stop — safety hazard detected',
-                    style: text.screenTitle.copyWith(color: t.danger),
+                    style: text.screenTitle.copyWith(color: t.onDangerWash),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     widget.reason,
                     style: text.body.copyWith(
-                      color: t.inkPrimary,
+                      color: t.onDangerWash,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -145,15 +127,15 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       widget.warningText!.trim(),
-                      style: text.bodyCompact.copyWith(color: t.inkPrimary),
+                      style: text.bodyCompact.copyWith(color: t.onDangerWash),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Do not attempt DIY repairs. Switch off the main breaker or gas valve only if safe to reach.',
                     style: text.bodyCompact.copyWith(
-                      color: t.danger,
-                      fontWeight: FontWeight.w700,
+                      color: t.onDangerWash,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -180,7 +162,7 @@ class _SafetyStopPanelState extends State<SafetyStopPanel> {
                         unawaited(HapticFeedback.lightImpact());
                         widget.onCopySummary!();
                       },
-                      style: TextButton.styleFrom(foregroundColor: t.danger),
+                      style: TextButton.styleFrom(foregroundColor: t.onDangerWash),
                       icon: const Icon(AppIcons.copy, size: 18),
                       label: const Text('Copy summary'),
                     ),

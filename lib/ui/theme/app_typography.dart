@@ -2,27 +2,32 @@ import 'package:flutter/material.dart';
 
 import 'repairit_tokens.dart';
 
-/// Offline-first human-crafted typography pairing bundled in `assets/fonts/`:
+/// Offline-first typography pairing bundled statically in `assets/fonts/`:
 /// - Headings / Display: `BricolageGrotesque` (`w600`, `w700`)
 /// - Body & Controls: `DMSans` (`w400`, `w500`, `w600`, `w700`)
-/// - Error Codes & Timers only: `JetBrainsMono` (`w500`, `w700`) with
+/// - Error Codes, Timers & Step Counts: `JetBrainsMono` (`w500`, `w700`) with
 ///   [FontFeature.tabularFigures]
 ///
-/// Zero runtime network fetching and zero `google_fonts` dependency.
+/// Colors are read dynamically from [tokens] so Light and Dark Mode always
+/// maintain WCAG AA/AAA contrast.
 class AppTypography {
-  /// Creates a typography scale. Set [useGoogleFonts] to `false` in widget
-  /// tests so Flutter's deterministic Ahem test font is used cleanly.
-  const AppTypography({required this.useGoogleFonts});
+  /// Creates a typography scale bound to [tokens]. Set [useGoogleFonts] to
+  /// `false` in widget tests to use Flutter's deterministic test font.
+  const AppTypography({
+    required this.useGoogleFonts,
+    this.tokens = RepairItTokens.light,
+  });
 
   /// When `true`, resolves styles to the bundled custom font families declared
   /// in `pubspec.yaml`. When `false` (in widget tests), uses default font.
   final bool useGoogleFonts;
 
+  /// Active palette tokens supplying Light/Dark ink colors.
+  final RepairItTokens tokens;
+
   static const List<FontFeature> _tabular = <FontFeature>[
     FontFeature.tabularFigures(),
   ];
-
-  static const RepairItTokens _t = RepairItTokens.light;
 
   TextStyle _display({
     required double fontSize,
@@ -37,7 +42,7 @@ class AppTypography {
       fontWeight: fontWeight,
       height: height,
       letterSpacing: letterSpacing,
-      color: color ?? _t.inkPrimary,
+      color: color ?? tokens.inkPrimary,
     );
   }
 
@@ -47,6 +52,7 @@ class AppTypography {
     required double height,
     double letterSpacing = 0.0,
     Color? color,
+    List<FontFeature>? fontFeatures,
   }) {
     return TextStyle(
       fontFamily: useGoogleFonts ? 'DMSans' : null,
@@ -54,7 +60,8 @@ class AppTypography {
       fontWeight: fontWeight,
       height: height,
       letterSpacing: letterSpacing,
-      color: color ?? _t.inkPrimary,
+      color: color ?? tokens.inkPrimary,
+      fontFeatures: fontFeatures,
     );
   }
 
@@ -71,7 +78,7 @@ class AppTypography {
       fontWeight: fontWeight,
       height: height,
       letterSpacing: letterSpacing,
-      color: color ?? _t.inkPrimary,
+      color: color ?? tokens.inkPrimary,
       fontFeatures: _tabular,
     );
   }
@@ -84,31 +91,31 @@ class AppTypography {
         letterSpacing: -0.4,
       );
 
-  /// `26sp Bricolage Grotesque w700` — top-level human screen headings.
+  /// `26sp Bricolage Grotesque w700` — top-level M3 `headlineMedium`.
   TextStyle get screenDisplay => _display(
         fontSize: 26,
         fontWeight: FontWeight.w700,
-        height: 1.15,
-        letterSpacing: -0.5,
+        height: 1.16,
+        letterSpacing: -0.4,
       );
 
-  /// `21sp Bricolage Grotesque w700` — card headlines, pushed titles, safety stop.
+  /// `21sp Bricolage Grotesque w700` — M3 `titleLarge` headlines & focus steps.
   TextStyle get screenTitle => _display(
         fontSize: 21,
         fontWeight: FontWeight.w700,
-        height: 1.20,
-        letterSpacing: -0.3,
+        height: 1.22,
+        letterSpacing: -0.25,
       );
 
-  /// `17.5sp Bricolage Grotesque w600` — section titles and diagnostic prompts.
+  /// `17.5sp Bricolage Grotesque w600` — section titles (`titleMedium`).
   TextStyle get sectionHeading => _display(
         fontSize: 17.5,
         fontWeight: FontWeight.w600,
-        height: 1.25,
+        height: 1.26,
         letterSpacing: -0.2,
       );
 
-  /// `15.5sp DM Sans w600` — row titles and primary CTAs.
+  /// `15.5sp DM Sans w600` — row titles and primary pill CTAs.
   TextStyle get cardTitle => _ui(
         fontSize: 15.5,
         fontWeight: FontWeight.w600,
@@ -116,22 +123,22 @@ class AppTypography {
         letterSpacing: -0.1,
       );
 
-  /// `14.5sp DM Sans w400` — primary left-aligned step instructions.
+  /// `15sp DM Sans w400` — primary readable instructions (`bodyLarge`).
   TextStyle get body => _ui(
-        fontSize: 14.5,
+        fontSize: 15,
         fontWeight: FontWeight.w400,
         height: 1.50,
       );
 
-  /// `14sp DM Sans w400` — secondary descriptions, hints, notes.
+  /// `14sp DM Sans w400` — secondary descriptions (`bodyMedium`).
   TextStyle get bodyCompact => _ui(
         fontSize: 14,
         fontWeight: FontWeight.w400,
         height: 1.45,
-        color: _t.inkSecondary,
+        color: tokens.inkSecondary,
       );
 
-  /// `14sp DM Sans w600` — interactive chip/button emphasis.
+  /// `14sp DM Sans w600` — interactive chip/button emphasis (`labelLarge`).
   TextStyle get bodyCompactBold => _ui(
         fontSize: 14,
         fontWeight: FontWeight.w600,
@@ -152,29 +159,30 @@ class AppTypography {
         height: 1.35,
       );
 
-  /// `12sp DM Sans w600` — calm human section sub-label.
+  /// `12sp DM Sans w600` — calm human section sub-label with tabular figures.
   TextStyle get eyebrow => _ui(
         fontSize: 12,
         fontWeight: FontWeight.w600,
         height: 1.25,
-        letterSpacing: 0.15,
-        color: _t.inkMuted,
+        letterSpacing: 0.1,
+        color: tokens.inkMuted,
+        fontFeatures: _tabular,
       );
 
-  /// `11.5sp DM Sans w500` — inactive bottom nav labels.
+  /// `12sp DM Sans w500` — inactive bottom nav labels.
   TextStyle get navLabel => _ui(
-        fontSize: 11.5,
+        fontSize: 12,
         fontWeight: FontWeight.w500,
         height: 1.20,
-        color: _t.inkMuted,
+        color: tokens.dockInactive,
       );
 
-  /// `11.5sp DM Sans w600` — active bottom nav labels.
+  /// `12sp DM Sans w600` — active bottom nav labels.
   TextStyle get navLabelActive => _ui(
-        fontSize: 11.5,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
         height: 1.20,
-        color: _t.accent,
+        color: tokens.onAccentWash,
       );
 
   /// `12.5sp DM Sans w400` — muted metadata and inline helper text.
@@ -182,14 +190,16 @@ class AppTypography {
         fontSize: 12.5,
         fontWeight: FontWeight.w400,
         height: 1.35,
-        color: _t.inkMuted,
+        color: tokens.inkMuted,
+        fontFeatures: _tabular,
       );
 
-  /// `12.5sp DM Sans w600` — status badges and emphasized labels.
+  /// `12.5sp DM Sans w600` — status pills and emphasized labels.
   TextStyle get labelBold => _ui(
         fontSize: 12.5,
         fontWeight: FontWeight.w600,
         height: 1.30,
+        fontFeatures: _tabular,
       );
 
   /// `12sp JetBrains Mono w500` — secondary counters, duration, error codes.
@@ -197,7 +207,7 @@ class AppTypography {
         fontSize: 12,
         fontWeight: FontWeight.w500,
         height: 1.30,
-        color: _t.inkSecondary,
+        color: tokens.inkSecondary,
       );
 
   /// `12sp JetBrains Mono w500` — badge codes and compact tabular counters.
@@ -207,13 +217,13 @@ class AppTypography {
         height: 1.30,
       );
 
-  /// Explicit [TextTheme] mapped to bundled `BricolageGrotesque` + `DMSans`.
+  /// Explicit Material 3 [TextTheme] mapped to bundled static fonts.
   TextTheme get textTheme => TextTheme(
         displayLarge: metricDisplay,
         displayMedium: screenDisplay,
         displaySmall: screenTitle,
         headlineLarge: screenDisplay,
-        headlineMedium: screenTitle,
+        headlineMedium: screenDisplay,
         headlineSmall: sectionHeading,
         titleLarge: screenTitle,
         titleMedium: sectionHeading,

@@ -5,146 +5,157 @@ import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 
-/// Soft, easy-on-the-eyes semantic badge for safety levels, difficulty tags,
-/// log statuses, and monospaced error code plaques (`JetBrainsMono` tabular).
+enum _StatusBadgeTone {
+  custom,
+  safe,
+  caution,
+  danger,
+  neutral,
+  accentWash,
+  code,
+  codeDanger,
+}
+
+/// Dynamic Light/Dark Material 3 status pill for safety levels, log statuses,
+/// source labels (`Offline Guide` / `AI Assisted` / `Demo Mode`), and tabular
+/// error code plaques (`JetBrainsMono`).
 class StatusBadge extends StatelessWidget {
   /// Creates a custom status badge.
   const StatusBadge({
     super.key,
     required this.label,
-    required this.backgroundColor,
-    required this.foregroundColor,
+    this.backgroundColor,
+    this.foregroundColor,
     this.borderColor,
     this.useMono = false,
     this.icon,
-  });
+  }) : _tone = _StatusBadgeTone.custom;
 
-  /// Semantic badge for [SafetyLevel] (`Safe`, `Caution`, `Danger`).
+  const StatusBadge._tone({
+    super.key,
+    required this.label,
+    required _StatusBadgeTone tone,
+    this.useMono = false,
+    this.icon,
+  })  : _tone = tone,
+        backgroundColor = null,
+        foregroundColor = null,
+        borderColor = null;
+
+  /// Semantic pill for [SafetyLevel] (`Safe`, `Caution`, `Danger`).
   factory StatusBadge.safety(SafetyLevel level, {Key? key}) {
-    const t = RepairItTokens.light;
     switch (level) {
       case SafetyLevel.safe:
-        return StatusBadge(
+        return StatusBadge._tone(
           key: key,
           label: level.label,
-          backgroundColor: t.safeWash,
-          foregroundColor: t.safe,
-          borderColor: t.safeBorder,
+          tone: _StatusBadgeTone.safe,
         );
       case SafetyLevel.caution:
-        return StatusBadge(
+        return StatusBadge._tone(
           key: key,
           label: level.label,
-          backgroundColor: t.cautionWash,
-          foregroundColor: t.caution,
-          borderColor: t.cautionBorder,
+          tone: _StatusBadgeTone.caution,
         );
       case SafetyLevel.danger:
-        return StatusBadge(
+        return StatusBadge._tone(
           key: key,
           label: level.label,
-          backgroundColor: t.dangerWash,
-          foregroundColor: t.danger,
-          borderColor: t.dangerBorder,
+          tone: _StatusBadgeTone.danger,
         );
     }
   }
 
   /// Soft neutral badge for [SkillTag].
   factory StatusBadge.skill(SkillTag tag, {Key? key}) {
-    const t = RepairItTokens.light;
-    return StatusBadge(
+    return StatusBadge._tone(
       key: key,
       label: tag.label,
-      backgroundColor: t.surfaceRecessed,
-      foregroundColor: t.inkSecondary,
-      borderColor: t.hairline,
+      tone: _StatusBadgeTone.neutral,
     );
   }
 
   /// Semantic badge for [RepairLogStatus].
   factory StatusBadge.logStatus(RepairLogStatus status, {Key? key}) {
-    const t = RepairItTokens.light;
     switch (status) {
       case RepairLogStatus.fixedDiy:
-        return StatusBadge(
+        return StatusBadge._tone(
           key: key,
           label: status.label,
-          backgroundColor: t.safeWash,
-          foregroundColor: t.safe,
-          borderColor: t.safeBorder,
+          tone: _StatusBadgeTone.safe,
         );
       case RepairLogStatus.calledTech:
-        return StatusBadge(
+        return StatusBadge._tone(
           key: key,
           label: status.label,
-          backgroundColor: t.accentWash,
-          foregroundColor: t.accentPressed,
-          borderColor: t.accentBorder,
+          tone: _StatusBadgeTone.accentWash,
         );
       case RepairLogStatus.inProgress:
-        return StatusBadge(
+        return StatusBadge._tone(
           key: key,
           label: status.label,
-          backgroundColor: t.surfaceRecessed,
-          foregroundColor: t.inkSecondary,
-          borderColor: t.hairline,
+          tone: _StatusBadgeTone.neutral,
         );
     }
   }
 
   /// High-clarity monospaced error code plaque (e.g., `E6`, `RED LOS`).
   factory StatusBadge.code(String code, {SafetyLevel? severity, Key? key}) {
-    const t = RepairItTokens.light;
-    final isDanger = severity == SafetyLevel.danger;
-    return StatusBadge(
+    return StatusBadge._tone(
       key: key,
       label: code,
       useMono: true,
-      backgroundColor: isDanger ? t.danger : t.instrumentSurface,
-      foregroundColor: t.onAccent,
+      tone: severity == SafetyLevel.danger
+          ? _StatusBadgeTone.codeDanger
+          : _StatusBadgeTone.code,
     );
   }
 
-  /// Gentle caution label badge (e.g., `"Unverified AI suggestion"`).
-  factory StatusBadge.caution(String label, {Key? key}) {
-    const t = RepairItTokens.light;
-    return StatusBadge(
+  /// Subtle tonal source pill (e.g., `Offline Guide`, `AI Assisted`, `Demo Mode`).
+  factory StatusBadge.source(String label, {IconData? icon, Key? key}) {
+    return StatusBadge._tone(
       key: key,
       label: label,
-      backgroundColor: t.cautionWash,
-      foregroundColor: t.caution,
-      borderColor: t.cautionBorder,
+      icon: icon,
+      tone: _StatusBadgeTone.accentWash,
     );
   }
 
-  /// Subtle recessed technical telemetry chip (e.g., `220V`, `15 min`).
+  /// Caution label badge (e.g., `"Unverified AI suggestion"`).
+  factory StatusBadge.caution(String label, {Key? key}) {
+    return StatusBadge._tone(
+      key: key,
+      label: label,
+      tone: _StatusBadgeTone.caution,
+    );
+  }
+
+  /// Subtle recessed technical chip (e.g., `220V`, `15 min`).
   factory StatusBadge.spec(String label, {IconData? icon, Key? key}) {
-    const t = RepairItTokens.light;
-    return StatusBadge(
+    return StatusBadge._tone(
       key: key,
       label: label,
       useMono: true,
       icon: icon,
-      backgroundColor: t.surfaceRecessed,
-      foregroundColor: t.inkSecondary,
-      borderColor: t.hairline,
+      tone: _StatusBadgeTone.neutral,
     );
   }
+
+  final _StatusBadgeTone _tone;
 
   /// Text rendered inside the badge.
   final String label;
 
-  /// Background fill color.
-  final Color backgroundColor;
+  /// Optional explicit background fill color (for custom tone).
+  final Color? backgroundColor;
 
-  /// Text and icon foreground color.
-  final Color foregroundColor;
+  /// Optional explicit foreground color (for custom tone).
+  final Color? foregroundColor;
 
-  /// Optional `1px` border color.
+  /// Optional explicit `1dp` border color (for custom tone).
   final Color? borderColor;
 
-  /// Uses `JetBrainsMono` tabular figures when true (error codes & counters).
+  /// Uses `JetBrainsMono` tabular figures when true.
   final bool useMono;
 
   /// Optional leading icon.
@@ -152,27 +163,82 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
+    final Color bg;
+    final Color fg;
+    final Color? border;
+    final double radius;
+
+    switch (_tone) {
+      case _StatusBadgeTone.safe:
+        bg = t.safeWash;
+        fg = t.safe;
+        border = null;
+        radius = 999.0;
+        break;
+      case _StatusBadgeTone.caution:
+        bg = t.cautionWash;
+        fg = t.caution;
+        border = null;
+        radius = 999.0;
+        break;
+      case _StatusBadgeTone.danger:
+        bg = t.dangerWash;
+        fg = t.onDangerWash;
+        border = null;
+        radius = 999.0;
+        break;
+      case _StatusBadgeTone.neutral:
+        bg = t.surfaceRecessed;
+        fg = t.inkSecondary;
+        border = null;
+        radius = 999.0;
+        break;
+      case _StatusBadgeTone.accentWash:
+        bg = t.accentWash;
+        fg = t.onAccentWash;
+        border = null;
+        radius = 999.0;
+        break;
+      case _StatusBadgeTone.code:
+        bg = t.instrumentSurface;
+        fg = t.instrumentInkPrimary;
+        border = t.instrumentBorder;
+        radius = 10.0;
+        break;
+      case _StatusBadgeTone.codeDanger:
+        bg = t.dangerCta;
+        fg = const Color(0xFFFFFFFF);
+        border = null;
+        radius = 10.0;
+        break;
+      case _StatusBadgeTone.custom:
+        bg = backgroundColor ?? t.surfaceRecessed;
+        fg = foregroundColor ?? t.inkSecondary;
+        border = borderColor;
+        radius = 999.0;
+        break;
+    }
+
     final textStyle = useMono
-        ? context.appText.monoCaptionBold.copyWith(color: foregroundColor)
-        : context.appText.labelBold.copyWith(color: foregroundColor);
+        ? context.appText.monoCaptionBold.copyWith(color: fg)
+        : context.appText.labelBold.copyWith(color: fg);
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 3,
+        horizontal: AppSpacing.sm + 2,
+        vertical: 4,
       ),
       decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(8),
-        border: borderColor != null
-            ? Border.all(color: borderColor!, width: 1.0)
-            : null,
+        color: bg,
+        borderRadius: BorderRadius.circular(radius),
+        border: border != null ? Border.all(color: border, width: 1.0) : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (icon != null) ...<Widget>[
-            Icon(icon, size: 13, color: foregroundColor),
+            Icon(icon, size: 13, color: fg),
             const SizedBox(width: 4),
           ],
           Flexible(

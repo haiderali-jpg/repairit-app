@@ -1,4 +1,4 @@
-/// Strict 4px/8px Gestalt spacing scale.
+/// Strict 4dp/8dp Material 3 spacing scale and Android touch-target minimums.
 abstract final class AppSpacing {
   static const double xs = 4.0;
   static const double sm = 8.0;
@@ -7,27 +7,28 @@ abstract final class AppSpacing {
   static const double xl = 24.0;
   static const double xxl = 32.0;
 
-  /// Minimum interactive tap target dimension.
-  static const double minTapTarget = 44.0;
+  /// Official Android minimum interactive touch target (`48x48dp`).
+  static const double minTapTarget = 48.0;
 
-  /// Standard primary and secondary button height.
+  /// Standard primary and secondary pill button height (`48dp`).
   static const double buttonHeight = 48.0;
 }
 
-/// Concentric corner-radius hierarchy.
+/// Soft Material 3 corner-radius hierarchy.
 ///
-/// Outer cards (`16px`) hold inner controls/chips (`10px`) for a `6px`
-/// concentric inset delta. Standalone buttons use `12px`; modal sheets `20px`.
+/// Cards and containers use `22dp` (`20–24dp`), thumbnails/controls/banners
+/// use `14dp` (`12–16dp`), primary buttons and chips use `StadiumBorder`
+/// (`999dp`), and modal sheets use `28dp` top corners.
 abstract final class AppRadii {
-  /// Outer elevated/grouped containers (`16px`).
-  static const double container = 16.0;
+  /// Outer tonal cards and containers (`22dp`).
+  static const double container = 22.0;
 
-  /// Standalone primary and secondary buttons (`12px`).
-  static const double button = 12.0;
+  /// Standalone primary and secondary `StadiumBorder` pill buttons (`999dp`).
+  static const double button = 999.0;
 
-  /// Inner controls, filter pills, recessed timer wells, badges (`10px`).
-  static const double control = 10.0;
+  /// Inner controls, thumbnails, banners, and inputs (`14dp`).
+  static const double control = 14.0;
 
-  /// Modal bottom sheet top corners (`20px`).
-  static const double sheet = 20.0;
+  /// Modal bottom sheet top corners (`28dp`).
+  static const double sheet = 28.0;
 }

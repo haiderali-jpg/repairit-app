@@ -177,18 +177,17 @@ class LogTab extends StatelessWidget {
                 child: Row(
                   children: <Widget>[
                     Container(
-                      width: 38,
-                      height: 38,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
                         color: t.accentWash,
-                        borderRadius: BorderRadius.circular(t.radiusControl),
-                        border: Border.all(color: t.accentBorder, width: 1.0),
+                        borderRadius: BorderRadius.circular(13),
                       ),
                       child: Center(
                         child: Icon(
                           AppIcons.bookmark,
                           size: 18,
-                          color: t.accent,
+                          color: t.onAccentWash,
                         ),
                       ),
                     ),

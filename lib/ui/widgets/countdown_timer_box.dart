@@ -125,7 +125,7 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final text = context.appText;
-    final ringColor = _isComplete ? t.safe : t.accent;
+    final ringColor = _isComplete ? t.safe : const Color(0xFF68A8EB);
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md),
@@ -136,7 +136,6 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
           color: t.instrumentSurface,
           borderRadius: BorderRadius.circular(t.radiusCard),
           border: Border.all(color: t.instrumentBorder, width: 1.0),
-          boxShadow: t.ambientShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -237,7 +236,7 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
                 KineticButton(
                   label: 'Reset',
                   icon: AppIcons.refresh,
-                  variant: KineticButtonVariant.surface,
+                  variant: KineticButtonVariant.carbon,
                   fullWidth: false,
                   compact: true,
                   onPressed: _reset,

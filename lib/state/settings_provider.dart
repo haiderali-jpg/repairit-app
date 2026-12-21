@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import '../services/services.dart';
 
@@ -36,6 +36,7 @@ class SettingsProvider extends ChangeNotifier {
 
   bool _demoModeEnabled = false;
   String _userApiKey = '';
+  ThemeMode _themeMode = ThemeMode.system;
   bool _isTestingKey = false;
   ApiKeyTestResult? _lastKeyTestResult;
   bool _didRecoverFromCorruption = false;
@@ -45,6 +46,9 @@ class SettingsProvider extends ChangeNotifier {
 
   /// User-entered API key override saved in local preferences.
   String get userApiKey => _userApiKey;
+
+  /// Active Material 3 theme mode preference (`system`, `light`, or `dark`).
+  ThemeMode get themeMode => _themeMode;
 
   /// True when a `--dart-define=GEMINI_API_KEY=...` value is compiled in.
   bool get hasBuildTimeKey => _buildTimeApiKey.isNotEmpty;
@@ -74,7 +78,43 @@ class SettingsProvider extends ChangeNotifier {
     final stored = await _storageService.loadSettings();
     _demoModeEnabled = stored.demoModeEnabled;
     _userApiKey = stored.userApiKey;
+    _themeMode = _themeModeFromKey(stored.themeMode);
     _didRecoverFromCorruption = stored.didRecoverFromCorruption;
+    notifyListeners();
+  }
+
+  static ThemeMode _themeModeFromKey(String key) {
+    switch (key) {
+      case 'light':
+        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
+      case 'system':
+      default:
+        return ThemeMode.system;
+    }
+  }
+
+  static String _themeModeToKey(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return 'light';
+      case ThemeMode.dark:
+        return 'dark';
+      case ThemeMode.system:
+        return 'system';
+    }
+  }
+
+  /// Updates the active theme mode and persists immediately.
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    await _storageService.saveSettings(
+      demoModeEnabled: _demoModeEnabled,
+      userApiKey: _userApiKey,
+      themeMode: _themeModeToKey(_themeMode),
+    );
     notifyListeners();
   }
 
@@ -92,6 +132,7 @@ class SettingsProvider extends ChangeNotifier {
     await _storageService.saveSettings(
       demoModeEnabled: _demoModeEnabled,
       userApiKey: _userApiKey,
+      themeMode: _themeModeToKey(_themeMode),
     );
     notifyListeners();
   }
@@ -103,6 +144,7 @@ class SettingsProvider extends ChangeNotifier {
     await _storageService.saveSettings(
       demoModeEnabled: _demoModeEnabled,
       userApiKey: _userApiKey,
+      themeMode: _themeModeToKey(_themeMode),
     );
     notifyListeners();
   }
@@ -114,6 +156,7 @@ class SettingsProvider extends ChangeNotifier {
     await _storageService.saveSettings(
       demoModeEnabled: _demoModeEnabled,
       userApiKey: _userApiKey,
+      themeMode: _themeModeToKey(_themeMode),
     );
     notifyListeners();
   }

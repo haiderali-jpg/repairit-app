@@ -154,13 +154,12 @@ class _CodesTabState extends State<CodesTab> {
                 const SizedBox(width: AppSpacing.sm),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+                    horizontal: AppSpacing.sm + 2,
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: t.surfaceRecessed,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: t.hairline, width: 1.0),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     '${matches.length}',
@@ -252,7 +251,7 @@ class _CodeDirectoryRow extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     'Typical meaning — confirm against unit label',
-                    style: text.label.copyWith(color: t.accentPressed),
+                    style: text.label.copyWith(color: t.accent),
                   ),
                 ],
               ],

@@ -24,7 +24,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showRepairItToast(
       elevation: 0,
       backgroundColor: t.instrumentSurface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(t.radiusButton),
+        borderRadius: BorderRadius.circular(16.0),
         side: BorderSide(color: t.instrumentBorder, width: 1.0),
       ),
       action: action,

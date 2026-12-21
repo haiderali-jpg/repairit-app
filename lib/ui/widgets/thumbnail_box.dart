@@ -36,12 +36,11 @@ class ThumbnailBox extends StatelessWidget {
     }
 
     return Container(
-      width: 48,
-      height: 48,
+      width: 52,
+      height: 52,
       decoration: BoxDecoration(
-        color: t.canvas,
+        color: t.surfaceRecessed,
         borderRadius: BorderRadius.circular(t.radiusControl),
-        border: Border.all(color: t.hairline, width: 1.0),
       ),
       clipBehavior: Clip.antiAlias,
       child: fileExists && file != null

@@ -17,8 +17,11 @@ import '../widgets/repairit_toast.dart';
 import '../widgets/sheet_drag_handle.dart';
 import '../widgets/status_badge.dart';
 
-/// Calm, clean Settings tab with whisper-light `1px` borders and balanced
-/// side-by-side `Test key` / `Save key` buttons (`height: 46px`).
+/// Material 3 Settings tab featuring:
+/// - Accessible **Appearance** `SegmentedButton<ThemeMode>` (`System`, `Light`, `Dark`)
+/// - Offline Demo Mode switch
+/// - Balanced equal-height (`48dp`) side-by-side `Test key` / `Save key` pills
+/// - Archive stats, sample seeding, and safe bottom-sheet data reset
 class SettingsTab extends StatefulWidget {
   /// Creates the Settings tab.
   const SettingsTab({super.key});
@@ -94,7 +97,7 @@ class _SettingsTabState extends State<SettingsTab> {
                 Text('Reset local data?', style: text.screenTitle),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'This clears saved bookmarks, repair log entries, drafts, and thumbnails. Your API key setting stays saved.',
+                  'This clears saved bookmarks, repair log entries, drafts, and thumbnails. Your API key and theme preference stay saved.',
                   style: text.bodyCompact,
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -149,6 +152,65 @@ class _SettingsTabState extends State<SettingsTab> {
             Text('Settings', style: text.screenDisplay),
             const SizedBox(height: AppSpacing.xl),
             Text(
+              'Appearance',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.sectionHeading,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            LedgerCard(
+              elevated: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Choose a calm light theme or comfortable dark mode for dim spaces.',
+                    style: text.bodyCompact,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      showSelectedIcon: false,
+                      segments: const <ButtonSegment<ThemeMode>>[
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.system,
+                          label: Text(
+                            'System',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.light,
+                          label: Text(
+                            'Light',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.dark,
+                          label: Text(
+                            'Dark',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                      selected: <ThemeMode>{settings.themeMode},
+                      onSelectionChanged: (selection) {
+                        if (selection.isEmpty) return;
+                        unawaited(HapticFeedback.selectionClick());
+                        unawaited(settings.setThemeMode(selection.first));
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Text(
               'Offline mode',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -174,7 +236,7 @@ class _SettingsTabState extends State<SettingsTab> {
                 value: settings.demoModeEnabled,
                 onChanged: (value) {
                   unawaited(HapticFeedback.selectionClick());
-                  settings.setDemoMode(value);
+                  unawaited(settings.setDemoMode(value));
                 },
               ),
             ),
@@ -209,11 +271,7 @@ class _SettingsTabState extends State<SettingsTab> {
                         foregroundColor:
                             settings.activeKeySource == ApiKeySource.none
                                 ? t.inkSecondary
-                                : t.accentPressed,
-                        borderColor:
-                            settings.activeKeySource == ApiKeySource.none
-                                ? t.hairline
-                                : t.accentBorder,
+                                : t.onAccentWash,
                       ),
                     ],
                   ),
@@ -251,7 +309,6 @@ class _SettingsTabState extends State<SettingsTab> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  // Balanced side-by-side equal-height (46px) action row
                   Row(
                     children: <Widget>[
                       Expanded(
@@ -259,7 +316,7 @@ class _SettingsTabState extends State<SettingsTab> {
                           label: settings.isTestingKey ? 'Testing...' : 'Test key',
                           variant: KineticButtonVariant.surface,
                           compact: true,
-                          height: 46,
+                          height: 48,
                           onPressed: settings.isTestingKey
                               ? null
                               : () => _testKey(settings),
@@ -271,7 +328,7 @@ class _SettingsTabState extends State<SettingsTab> {
                           label: 'Save key',
                           variant: KineticButtonVariant.primary,
                           compact: true,
-                          height: 46,
+                          height: 48,
                           onPressed: () => _saveKey(settings),
                         ),
                       ),
@@ -285,7 +342,7 @@ class _SettingsTabState extends State<SettingsTab> {
                         onPressed: () {
                           unawaited(HapticFeedback.selectionClick());
                           _keyController.clear();
-                          settings.clearUserApiKey();
+                          unawaited(settings.clearUserApiKey());
                         },
                         child: const Text('Clear override'),
                       ),
@@ -293,7 +350,7 @@ class _SettingsTabState extends State<SettingsTab> {
                   ],
                   if (settings.lastKeyTestResult != null) ...<Widget>[
                     const SizedBox(height: AppSpacing.md),
-                    const Divider(height: 1.0),
+                    Divider(height: 1.0, color: t.hairline),
                     const SizedBox(height: AppSpacing.md),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,21 +399,17 @@ class _SettingsTabState extends State<SettingsTab> {
                     child: Row(
                       children: <Widget>[
                         Container(
-                          width: 38,
-                          height: 38,
+                          width: 40,
+                          height: 40,
                           decoration: BoxDecoration(
                             color: t.accentWash,
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(
-                              color: t.accentBorder,
-                              width: 1.0,
-                            ),
+                            borderRadius: BorderRadius.circular(13),
                           ),
                           child: Center(
                             child: Icon(
                               AppIcons.database,
                               size: 18,
-                              color: t.accent,
+                              color: t.onAccentWash,
                             ),
                           ),
                         ),
@@ -377,7 +430,7 @@ class _SettingsTabState extends State<SettingsTab> {
                       ],
                     ),
                   ),
-                  const Divider(height: 1.0),
+                  Divider(height: 1.0, color: t.hairline),
                   _SettingsActionRow(
                     icon: AppIcons.fileText,
                     label: 'Seed sample log',
@@ -393,7 +446,7 @@ class _SettingsTabState extends State<SettingsTab> {
                       );
                     },
                   ),
-                  const Divider(height: 1.0),
+                  Divider(height: 1.0, color: t.hairline),
                   _SettingsActionRow(
                     icon: AppIcons.delete,
                     label: 'Reset local data',

@@ -5,11 +5,11 @@ import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 import 'kinetic_press_shell.dart';
 
-/// Soft tactile filter pill (`>= 44px` height, `10px` radius): calm `#FAFBFD`
-/// resting surface with a whisper-light `1px` border, snapping to Workshop
-/// Cobalt (`#2B6CB0`) when selected.
+/// Material 3 tonal `StadiumBorder` filter chip (`>= 48dp` touch target):
+/// soft recessed neutral at rest snapping cleanly to `accentWash` /
+/// `onAccentWash` when selected across both Light and Dark themes.
 class FilterPill extends StatelessWidget {
-  /// Creates a tactile filter pill.
+  /// Creates a tonal Material 3 filter chip.
   const FilterPill({
     super.key,
     required this.label,
@@ -38,38 +38,36 @@ class FilterPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final text = context.appText;
-    final radius = BorderRadius.circular(t.radiusControl);
+    final radius = BorderRadius.circular(999.0);
+    final fg = selected ? t.onAccentWash : t.inkPrimary;
 
     return KineticPressShell(
       onTap: onTap,
-      faceColor: selected ? t.accent : t.surface,
-      pressedFaceColor: selected ? t.accentPressed : t.surfaceRecessed,
-      lipColor: selected ? t.accentEdge : const Color(0xFFD3DCE8),
+      faceColor: selected ? t.accentWash : t.surfaceRecessed,
+      pressedFaceColor: selected ? t.accentBorder : t.surfacePressed,
+      lipColor: selected ? t.accentBorder : t.hairline,
       border: BorderSide(
-        color: selected ? t.accent : t.hairline,
-        width: 1.0,
+        color: selected ? t.accentBorder : Colors.transparent,
+        width: selected ? 1.0 : 0.0,
       ),
       borderRadius: radius,
-      lipHeight: 2.0,
-      splashColor: selected
-          ? t.onAccent.withValues(alpha: 0.16)
-          : t.accent.withValues(alpha: 0.10),
+      lipHeight: 1.5,
+      splashColor: t.accent.withValues(alpha: 0.12),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSpacing.minTapTarget),
+        constraints: const BoxConstraints(
+          minHeight: AppSpacing.minTapTarget,
+          minWidth: AppSpacing.minTapTarget,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
+            horizontal: AppSpacing.lg,
             vertical: AppSpacing.sm,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (icon != null) ...<Widget>[
-                Icon(
-                  icon,
-                  size: 16,
-                  color: selected ? t.onAccent : t.inkSecondary,
-                ),
+                Icon(icon, size: 17, color: selected ? t.onAccentWash : t.inkSecondary),
                 const SizedBox(width: 6),
               ],
               Flexible(
@@ -77,12 +75,10 @@ class FilterPill extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: selected
-                      ? text.bodyCompactBold.copyWith(color: t.onAccent)
-                      : text.bodyCompactBold.copyWith(
-                          color: t.inkPrimary,
-                          fontWeight: FontWeight.w500,
-                        ),
+                  style: text.bodyCompactBold.copyWith(
+                    color: fg,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
                 ),
               ),
               if (trailingCount != null) ...<Widget>[
@@ -91,7 +87,7 @@ class FilterPill extends StatelessWidget {
                   '$trailingCount',
                   style: text.monoCaptionBold.copyWith(
                     color: selected
-                        ? t.onAccent.withValues(alpha: 0.85)
+                        ? t.onAccentWash.withValues(alpha: 0.8)
                         : t.inkMuted,
                   ),
                 ),

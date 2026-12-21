@@ -9,10 +9,8 @@ import 'ui/screens/home_shell.dart';
 import 'ui/theme/app_theme.dart';
 import 'ui/theme/app_typography.dart';
 
-/// Root Material 3 daylight field-instrument application widget for RepairIt.
-///
-/// Accepts injected providers/services and [useGoogleFonts] for deterministic
-/// offline widget tests.
+/// Root Material 3 application widget for RepairIt supporting locked Light and
+/// Dark palettes, edge-to-edge system bars, and deterministic offline testing.
 class RepairItApp extends StatelessWidget {
   /// Creates the RepairIt app widget.
   const RepairItApp({
@@ -28,7 +26,7 @@ class RepairItApp extends StatelessWidget {
   /// Repair guides, codes, bookmarks, drafts, and history state.
   final RepairProvider repairProvider;
 
-  /// Demo Mode and Gemini API key settings state.
+  /// ThemeMode, Demo Mode, and Gemini API key settings state.
   final SettingsProvider settingsProvider;
 
   /// Image capture/gallery and thumbnail cleanup service.
@@ -40,7 +38,7 @@ class RepairItApp extends StatelessWidget {
   /// Emergency dialer launcher with clipboard fallback.
   final EmergencyCallService emergencyCallService;
 
-  /// Uses bundled `GoogleFonts` in production; false in unit/widget tests.
+  /// Uses bundled static fonts in production; `false` in widget tests.
   final bool useGoogleFonts;
 
   @override
@@ -57,15 +55,26 @@ class RepairItApp extends StatelessWidget {
       ],
       child: AppTextScope(
         typography: typography,
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: AppTheme.systemUiOverlayStyle,
-          child: MaterialApp(
-            title: 'RepairIt',
-            debugShowCheckedModeBanner: false,
-            themeMode: ThemeMode.light,
-            theme: AppTheme.light(useGoogleFonts: useGoogleFonts),
-            home: const HomeShell(),
-          ),
+        child: Consumer<SettingsProvider>(
+          builder: (context, settings, _) {
+            return MaterialApp(
+              title: 'RepairIt',
+              debugShowCheckedModeBanner: false,
+              themeMode: settings.themeMode,
+              theme: AppTheme.light(useGoogleFonts: useGoogleFonts),
+              darkTheme: AppTheme.dark(useGoogleFonts: useGoogleFonts),
+              builder: (context, child) {
+                final overlay = AppTheme.systemUiOverlayStyleFor(
+                  Theme.of(context).brightness,
+                );
+                return AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: overlay,
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
+              home: const HomeShell(),
+            );
+          },
         ),
       ),
     );

@@ -4,24 +4,25 @@ import '../theme/app_spacing.dart';
 import '../theme/repairit_tokens.dart';
 import 'grain_overlay.dart';
 
-/// Crisp calm container with whisper-light `1px` borders (`#DCE3EC` resting,
-/// `#C7DCF7` when [selected]), optional soft diffuse shadow, and Midnight Slate
-/// polarity for focal instrument blocks.
+/// Soft Material 3 tonal surface container (`22dp` radius by default).
 ///
+/// Uses tonal surface elevation instead of wireframe borders; only paints a
+/// subtle outline when [borderColor] is passed or [selected] is true.
 /// Wraps content in `Material(type: MaterialType.transparency)` so child
 /// `InkWell` / `SwitchListTile` widgets never throw ink-splash assertions.
 class LedgerCard extends StatelessWidget {
-  /// Creates a crisp structured container card.
+  /// Creates a tonal Material 3 surface card.
   const LedgerCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(AppSpacing.lg),
     this.color,
     this.borderColor,
-    this.borderWidth = 1.0,
+    this.borderWidth = 0.0,
     this.borderRadius,
     this.elevated = false,
     this.selected = false,
+    this.tonal = false,
     this.recessed = false,
     this.darkInstrument = false,
     this.grain = false,
@@ -30,7 +31,7 @@ class LedgerCard extends StatelessWidget {
   /// Content displayed inside the card.
   final Widget child;
 
-  /// Internal padding (defaults to `16px`).
+  /// Internal padding (defaults to `16dp`).
   final EdgeInsetsGeometry padding;
 
   /// Optional explicit surface background override.
@@ -39,25 +40,28 @@ class LedgerCard extends StatelessWidget {
   /// Optional explicit border color override.
   final Color? borderColor;
 
-  /// Border stroke thickness (defaults to crisp `1.5px`).
+  /// Border stroke thickness (defaults to `0.0` for clean tonal elevation).
   final double borderWidth;
 
-  /// Optional explicit corner radius (defaults to `16px`).
+  /// Optional explicit corner radius (defaults to `22dp`).
   final double? borderRadius;
 
-  /// Adds hard-edged tactile offset shadow (`0, 3`, `blurRadius: 0`).
+  /// Adds restrained soft diffuse Material 3 elevation shadow.
   final bool elevated;
 
-  /// Switches resting border to sharp Carbon Black (`#111114`).
+  /// Paints a soft `1dp` accent outline when true.
   final bool selected;
 
-  /// Uses recessed cool gray fill (`#E5E7EB`).
+  /// Uses `surfaceContainer` tonal fill.
+  final bool tonal;
+
+  /// Uses `surfaceRecessed` tonal fill.
   final bool recessed;
 
-  /// Uses bold Carbon Black surface (`#111114`) with dark border.
+  /// Uses soft charcoal `instrumentSurface` fill.
   final bool darkInstrument;
 
-  /// Overlays subtle deterministic noise for tactile hardware depth.
+  /// Overlays subtle deterministic noise for tactile depth.
   final bool grain;
 
   @override
@@ -71,7 +75,15 @@ class LedgerCard extends StatelessWidget {
             ? t.instrumentSurface
             : recessed
                 ? t.surfaceRecessed
-                : t.surface);
+                : tonal
+                    ? t.surfaceContainer
+                    : t.surface);
+
+    final effectiveBorderWidth = borderWidth > 0.0
+        ? borderWidth
+        : (borderColor != null || selected)
+            ? 1.0
+            : 0.0;
 
     final resolvedBorder = borderColor ??
         (darkInstrument
@@ -95,7 +107,9 @@ class LedgerCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: resolvedColor,
         borderRadius: radius,
-        border: Border.all(color: resolvedBorder, width: borderWidth),
+        border: effectiveBorderWidth > 0.0
+            ? Border.all(color: resolvedBorder, width: effectiveBorderWidth)
+            : null,
         boxShadow: elevated ? t.ambientShadow : null,
       ),
       child: grain

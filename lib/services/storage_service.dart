@@ -49,14 +49,16 @@ class StoredSettings {
   const StoredSettings({
     required this.demoModeEnabled,
     required this.userApiKey,
+    this.themeMode = 'system',
     this.didRecoverFromCorruption = false,
   });
 
-  /// Default settings snapshot (Demo Mode OFF, empty key override).
+  /// Default settings snapshot (Demo Mode OFF, empty key override, system theme).
   factory StoredSettings.defaults({bool didRecoverFromCorruption = false}) {
     return StoredSettings(
       demoModeEnabled: false,
       userApiKey: '',
+      themeMode: 'system',
       didRecoverFromCorruption: didRecoverFromCorruption,
     );
   }
@@ -66,6 +68,9 @@ class StoredSettings {
 
   /// Optional user-entered Gemini API key override.
   final String userApiKey;
+
+  /// Persisted theme preference (`'system'`, `'light'`, or `'dark'`).
+  final String themeMode;
 
   /// True if corrupt JSON or an incompatible schema forced a safe reset.
   final bool didRecoverFromCorruption;
@@ -185,22 +190,37 @@ class StorageService {
       return StoredSettings(
         demoModeEnabled: map['demoModeEnabled'] == true,
         userApiKey: (map['userApiKey'] as String?)?.trim() ?? '',
+        themeMode: _parseThemeModeKey(map['themeMode']),
       );
     } on FormatException {
       return _recoverSettings(prefs);
     }
   }
 
+  static String _parseThemeModeKey(Object? raw) {
+    if (raw is String) {
+      final normalized = raw.trim().toLowerCase();
+      if (normalized == 'light' ||
+          normalized == 'dark' ||
+          normalized == 'system') {
+        return normalized;
+      }
+    }
+    return 'system';
+  }
+
   /// Persists settings wrapped with `schemaVersion: 1`.
   Future<void> saveSettings({
     required bool demoModeEnabled,
     required String userApiKey,
+    String themeMode = 'system',
   }) async {
     final prefs = await _prefs();
     final payload = <String, dynamic>{
       'schemaVersion': currentSchemaVersion,
       'demoModeEnabled': demoModeEnabled,
       'userApiKey': userApiKey.trim(),
+      'themeMode': _parseThemeModeKey(themeMode),
     };
     await prefs.setString(settingsKey, jsonEncode(payload));
   }
@@ -288,6 +308,7 @@ class StorageService {
         'schemaVersion': currentSchemaVersion,
         'demoModeEnabled': false,
         'userApiKey': '',
+        'themeMode': 'system',
       }),
     );
     return defaults;

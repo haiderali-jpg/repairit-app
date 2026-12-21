@@ -27,8 +27,8 @@ class ApplianceSwellRoute<T> extends PageRouteBuilder<T> {
     required WidgetBuilder builder,
     required this.appliance,
     this.originRect,
-    this.originColor = const Color(0xFFFAFBFD),
-    this.originRadius = 16.0,
+    this.originColor,
+    this.originRadius = 22.0,
   }) : super(
           transitionDuration: const Duration(milliseconds: 420),
           reverseTransitionDuration: const Duration(milliseconds: 300),
@@ -53,7 +53,7 @@ class ApplianceSwellRoute<T> extends PageRouteBuilder<T> {
   final Rect? originRect;
 
   /// Resting surface color of the tapped tile.
-  final Color originColor;
+  final Color? originColor;
 
   /// Resting corner radius of the tapped tile.
   final double originRadius;
@@ -72,7 +72,7 @@ class _ApplianceSwellView extends StatelessWidget {
   final Animation<double> animation;
   final ApplianceKind appliance;
   final Rect? originRect;
-  final Color originColor;
+  final Color? originColor;
   final double originRadius;
   final Widget child;
 
@@ -107,8 +107,9 @@ class _ApplianceSwellView extends StatelessWidget {
         final currentRect = Rect.lerp(startRect, screenRect, swellProgress)!;
         final currentRadius = lerpDouble(originRadius, 0.0, swellProgress)!;
         final colorBlend = (v / 0.60).clamp(0.0, 1.0);
+        final baseOrigin = originColor ?? t.surface;
         final currentColor = Color.lerp(
-          Color.lerp(originColor, t.accentWash, (colorBlend * 1.4).clamp(0.0, 1.0)),
+          Color.lerp(baseOrigin, t.accentWash, (colorBlend * 1.4).clamp(0.0, 1.0)),
           t.canvas,
           ((v - 0.35) / 0.30).clamp(0.0, 1.0),
         )!;
@@ -204,7 +205,7 @@ class ApplianceSwellTile extends StatefulWidget {
     required this.destinationBuilder,
     required this.child,
     this.originColor,
-    this.originRadius = 16.0,
+    this.originRadius = 22.0,
   });
 
   /// Appliance silhouette centered inside the swelling card.
@@ -261,11 +262,11 @@ class _ApplianceSwellTileState extends State<ApplianceSwellTile> {
       child: KineticPressShell(
         onTap: _launch,
         faceColor: face,
-        pressedFaceColor: t.accentWash,
-        lipColor: const Color(0xFFD4DEE9),
+        pressedFaceColor: t.surfaceRecessed,
+        lipColor: t.hairline,
         borderRadius: radius,
-        border: BorderSide(color: t.hairline, width: 1.0),
-        lipHeight: 2.5,
+        border: BorderSide.none,
+        lipHeight: 1.5,
         fullWidth: true,
         splashColor: t.accent.withValues(alpha: 0.10),
         highlightColor: t.accent.withValues(alpha: 0.04),

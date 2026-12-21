@@ -55,11 +55,10 @@ class EmptyStateCard extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               color: t.accentWash,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: t.accentBorder, width: 1.0),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Center(
-              child: Icon(icon, size: 22, color: t.accent),
+              child: Icon(icon, size: 22, color: t.onAccentWash),
             ),
           ),
           const SizedBox(height: AppSpacing.md),

@@ -13,11 +13,10 @@ enum KineticButtonVariant {
   surface,
 }
 
-/// Natural tactile button with soft `14px` corners, subtle `2.5px` tonal
-/// bottom depth (never harsh black outlines), and crisp `0.97` spring press
-/// driven by [KineticPressShell].
+/// Material 3 `StadiumBorder` pill button (`>= 48dp` target) with subtle
+/// `2dp` tonal depth and tactile `0.97` spring press via [KineticPressShell].
 class KineticButton extends StatelessWidget {
-  /// Creates a tactile button.
+  /// Creates a tactile pill button.
   const KineticButton({
     super.key,
     required this.label,
@@ -30,10 +29,10 @@ class KineticButton extends StatelessWidget {
     this.iconOffset = Offset.zero,
   });
 
-  /// Button caption text (ellipsized safely for `1.15x` Ahem test scaling).
+  /// Button caption text (ellipsized safely for `1.15x`–`1.3x` text scaling).
   final String label;
 
-  /// Tap callback. When null, renders disabled with muted surface.
+  /// Tap callback. When null, renders disabled with muted tonal surface.
   final VoidCallback? onPressed;
 
   /// Optional leading icon.
@@ -48,10 +47,10 @@ class KineticButton extends StatelessWidget {
   /// Uses slightly tighter horizontal padding inside compact control rows.
   final bool compact;
 
-  /// Optional explicit minimum height (for example `46px` equal-height pairs).
+  /// Optional explicit minimum height (defaults to `48dp`).
   final double? height;
 
-  /// Optional optical nudge for asymmetric icons (e.g., Play `+1.5px` right).
+  /// Optional optical nudge for asymmetric icons (e.g., Play `+1.5dp` right).
   final Offset iconOffset;
 
   @override
@@ -65,14 +64,14 @@ class KineticButton extends StatelessWidget {
     final Color pressedColor;
     final Color lipColor;
     final Color foreground;
-    final BorderSide border;
+    final double lipHeight;
 
     if (!enabled) {
       faceColor = t.surfaceRecessed;
       pressedColor = t.surfaceRecessed;
-      lipColor = t.surfacePressed;
+      lipColor = t.surfaceRecessed;
       foreground = t.inkMuted;
-      border = BorderSide(color: t.hairline, width: 1.0);
+      lipHeight = 0.0;
     } else {
       switch (variant) {
         case KineticButtonVariant.primary:
@@ -80,33 +79,33 @@ class KineticButton extends StatelessWidget {
           pressedColor = t.accentPressed;
           lipColor = t.accentEdge;
           foreground = t.onAccent;
-          border = BorderSide.none;
+          lipHeight = 2.0;
           break;
         case KineticButtonVariant.carbon:
           faceColor = t.instrumentSurface;
           pressedColor = t.instrumentWell;
           lipColor = t.carbonEdge;
           foreground = t.instrumentInkPrimary;
-          border = BorderSide.none;
+          lipHeight = 2.0;
           break;
         case KineticButtonVariant.danger:
-          faceColor = t.danger;
+          faceColor = t.dangerCta;
           pressedColor = const Color(0xFFA62424);
-          lipColor = const Color(0xFF8E1E1E);
-          foreground = t.onAccent;
-          border = BorderSide.none;
+          lipColor = const Color(0xFF8C1D1D);
+          foreground = const Color(0xFFFFFFFF);
+          lipHeight = 2.0;
           break;
         case KineticButtonVariant.surface:
-          faceColor = t.surface;
-          pressedColor = t.surfaceRecessed;
-          lipColor = const Color(0xFFD3DCE8);
+          faceColor = t.surfaceRecessed;
+          pressedColor = t.surfacePressed;
+          lipColor = t.hairline;
           foreground = t.inkPrimary;
-          border = BorderSide(color: t.hairline, width: 1.0);
+          lipHeight = 1.5;
           break;
       }
     }
 
-    final resolvedHeight = height ?? (compact ? 44.0 : AppSpacing.buttonHeight);
+    final resolvedHeight = height ?? AppSpacing.buttonHeight;
 
     final content = ConstrainedBox(
       constraints: BoxConstraints(
@@ -127,7 +126,7 @@ class KineticButton extends StatelessWidget {
                 offset: iconOffset,
                 child: Icon(
                   icon,
-                  size: compact ? 17 : 19,
+                  size: compact ? 18 : 20,
                   color: foreground,
                 ),
               ),
@@ -139,7 +138,7 @@ class KineticButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: text.cardTitle.copyWith(
-                  fontSize: compact ? 14 : 15.5,
+                  fontSize: compact ? 14 : 15,
                   color: foreground,
                 ),
               ),
@@ -154,9 +153,9 @@ class KineticButton extends StatelessWidget {
       faceColor: faceColor,
       pressedFaceColor: pressedColor,
       lipColor: lipColor,
-      border: border,
+      border: BorderSide.none,
       borderRadius: radius,
-      lipHeight: 2.5,
+      lipHeight: lipHeight,
       hapticDanger: variant == KineticButtonVariant.danger,
       splashColor: foreground.withValues(alpha: 0.14),
       highlightColor: foreground.withValues(alpha: 0.06),
