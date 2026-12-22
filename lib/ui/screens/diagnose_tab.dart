@@ -413,7 +413,7 @@ class _BrandHeader extends StatelessWidget {
                 onTap: () {
                   unawaited(HapticFeedback.selectionClick());
                   Navigator.of(context).push(
-                    BottomSheetSpringRoute<void>(
+                    SlideLeftRoute<void>(
                       builder: (_) => const AuthScreen(),
                     ),
                   );

@@ -23,8 +23,9 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // Trigger Demo Mode: Gree AC showing E6
-        await scrollToAndEnsureVisible(tester, find.text('Gree AC showing E6'));
-        await tester.tap(find.text('Gree AC showing E6'));
+        final greeScenario = find.text('Gree AC showing E6');
+        await scrollToAndEnsureVisible(tester, greeScenario);
+        await tester.tap(greeScenario);
         await tester.pumpAndSettle();
         await scrollToAndEnsureVisible(
           tester,
@@ -35,18 +36,23 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // Trigger Demo Mode: Main DB breaker burnt smell -> Hard Safety Stop
-        await scrollToAndEnsureVisible(
-          tester,
-          find.text('Main DB breaker burnt smell'),
-        );
-        await tester.tap(find.text('Main DB breaker burnt smell'));
+        final breakerScenario = find.text('Main DB breaker burnt smell');
+        await scrollToAndEnsureVisible(tester, breakerScenario);
+        await tester.ensureVisible(breakerScenario);
+        await tester.pumpAndSettle();
+        await tester.tap(breakerScenario);
         await tester.pumpAndSettle();
         await scrollToAndEnsureVisible(
           tester,
           find.text('Stop — safety hazard detected'),
         );
         expect(find.text('Stop — safety hazard detected'), findsOneWidget);
+        await scrollToAndEnsureVisible(tester, find.text('Call Rescue 1122'));
         expect(find.text('Call Rescue 1122'), findsOneWidget);
+        await scrollToAndEnsureVisible(
+          tester,
+          find.text('Call Gas 1199 (SNGPL / SSGC)'),
+        );
         expect(find.text('Call Gas 1199 (SNGPL / SSGC)'), findsOneWidget);
         expect(find.text('Open top match'), findsNothing);
         expect(tester.takeException(), isNull);

@@ -91,27 +91,35 @@ class _SuccessPulseState extends State<SuccessPulse>
       builder: (context, child) {
         final t = _controller.value;
         final isActive = _controller.isAnimating || (t > 0.0 && t < 1.0);
-        if (!isActive) return child!;
-
         final double scale;
-        if (t < 0.42) {
-          final up = Curves.easeOutBack.transform((t / 0.42).clamp(0.0, 1.0));
-          scale = 1.0 + 0.14 * up;
+        final double ringProgress;
+        final double ringOpacity;
+
+        if (!isActive) {
+          scale = 1.0;
+          ringProgress = 0.0;
+          ringOpacity = 0.0;
         } else {
-          final down =
-              Curves.easeOutCubic.transform(((t - 0.42) / 0.58).clamp(0.0, 1.0));
-          scale = 1.14 - 0.14 * down;
+          if (t < 0.42) {
+            final up = Curves.easeOutBack.transform((t / 0.42).clamp(0.0, 1.0));
+            scale = 1.0 + 0.14 * up;
+          } else {
+            final down = Curves.easeOutCubic
+                .transform(((t - 0.42) / 0.58).clamp(0.0, 1.0));
+            scale = 1.14 - 0.14 * down;
+          }
+          ringProgress = Curves.easeOutCubic.transform(t);
+          ringOpacity = (0.35 * (1.0 - t)).clamp(0.0, 0.35);
         }
 
-        final ringProgress = Curves.easeOutCubic.transform(t);
-        final ringOpacity = (0.35 * (1.0 - t)).clamp(0.0, 0.35);
-
         return CustomPaint(
-          painter: _SuccessHaloPainter(
-            progress: ringProgress,
-            color: ringColor.withValues(alpha: ringOpacity),
-            expansion: widget.haloPadding,
-          ),
+          painter: isActive
+              ? _SuccessHaloPainter(
+                  progress: ringProgress,
+                  color: ringColor.withValues(alpha: ringOpacity),
+                  expansion: widget.haloPadding,
+                )
+              : null,
           child: Transform.scale(
             scale: scale,
             child: child,
@@ -324,20 +332,45 @@ class _MaskRevealState extends State<MaskReveal>
       animation: _controller,
       child: widget.child,
       builder: (context, child) {
-        final v = Curves.easeOutQuart.transform(_controller.value);
-        if (v >= 0.999) return child!;
+        final v = Curves.easeOutQuart.transform(_controller.value).clamp(0.0, 1.0);
         return ClipRect(
-          child: Align(
+          clipper: _VerticalMaskClipper(
+            factor: v,
             alignment: widget.alignment,
-            heightFactor: v.clamp(0.0, 1.0),
-            child: Opacity(
-              opacity: (0.2 + 0.8 * v).clamp(0.0, 1.0),
-              child: child,
-            ),
+          ),
+          child: Opacity(
+            opacity: v >= 0.999 ? 1.0 : (0.2 + 0.8 * v).clamp(0.0, 1.0),
+            child: child,
           ),
         );
       },
     );
+  }
+}
+
+class _VerticalMaskClipper extends CustomClipper<Rect> {
+  const _VerticalMaskClipper({
+    required this.factor,
+    required this.alignment,
+  });
+
+  final double factor;
+  final Alignment alignment;
+
+  @override
+  Rect getClip(Size size) {
+    final clamped = factor.clamp(0.0, 1.0);
+    if (clamped >= 0.999) {
+      return Offset.zero & size;
+    }
+    final h = size.height * clamped;
+    final top = (size.height - h) * ((alignment.y + 1.0) / 2.0);
+    return Rect.fromLTWH(0.0, top, size.width, h);
+  }
+
+  @override
+  bool shouldReclip(covariant _VerticalMaskClipper oldClipper) {
+    return oldClipper.factor != factor || oldClipper.alignment != alignment;
   }
 }
 
@@ -535,11 +568,11 @@ class _StaggeredListItemState extends State<StaggeredListItem>
       child: widget.child,
       builder: (context, child) {
         final v = _progress.value;
-        if (v >= 0.999) return child!;
+        final isDone = v >= 0.999;
         return Opacity(
-          opacity: v.clamp(0.0, 1.0),
+          opacity: isDone ? 1.0 : v.clamp(0.0, 1.0),
           child: Transform.translate(
-            offset: Offset(0, widget.slideOffsetY * (1.0 - v)),
+            offset: isDone ? Offset.zero : Offset(0, widget.slideOffsetY * (1.0 - v)),
             child: child,
           ),
         );
@@ -829,11 +862,11 @@ class _FollowThroughBlockState extends State<FollowThroughBlock>
       child: widget.child,
       builder: (context, child) {
         final v = _progress.value;
-        if (v >= 0.999) return child!;
+        final isDone = v >= 0.999;
         return Opacity(
-          opacity: v.clamp(0.0, 1.0),
+          opacity: isDone ? 1.0 : v.clamp(0.0, 1.0),
           child: Transform.translate(
-            offset: Offset(0, widget.offsetY * (1.0 - v)),
+            offset: isDone ? Offset.zero : Offset(0, widget.offsetY * (1.0 - v)),
             child: child,
           ),
         );

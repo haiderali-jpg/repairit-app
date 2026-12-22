@@ -161,7 +161,7 @@ class _SettingsTabState extends State<SettingsTab> {
   void _openAuth() {
     unawaited(HapticFeedback.selectionClick());
     Navigator.of(context).push(
-      BottomSheetSpringRoute<void>(
+      SlideLeftRoute<void>(
         builder: (_) => const AuthScreen(),
       ),
     );

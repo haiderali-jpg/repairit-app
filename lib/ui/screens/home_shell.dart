@@ -109,10 +109,7 @@ class _HomeShellState extends State<HomeShell>
         child: activeStack,
         builder: (context, child) {
           final v = _tabController.value;
-          if (v >= 0.999) {
-            return child!;
-          }
-          final curved = Curves.easeOutCubic.transform(v);
+          final curved = v >= 0.999 ? 1.0 : Curves.easeOutCubic.transform(v);
           final dx = (1.0 - curved) * 16.0 * _slideDirection;
           final opacity = 0.25 + (0.75 * curved);
           return Opacity(

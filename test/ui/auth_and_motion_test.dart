@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:repairit/ui/screens/auth_screen.dart';
 import 'package:repairit/ui/theme/app_icons.dart';
 import 'package:repairit/ui/theme/app_theme.dart';
 import 'package:repairit/ui/widgets/motion_primitives.dart';
@@ -29,10 +30,20 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // Invalid email validation
-        final fields = find.byType(TextField);
+        final fields = find.descendant(
+          of: find.byType(AuthScreen),
+          matching: find.byType(TextField),
+        );
+        final signInSubmit = find.descendant(
+          of: find.byType(AuthScreen),
+          matching: find.text('Sign in'),
+        ).last;
+
         await tester.enterText(fields.at(0), 'not-an-email');
         await tester.enterText(fields.at(1), 'secret1');
-        await tester.tap(find.text('Sign in').last);
+        await tester.ensureVisible(signInSubmit);
+        await tester.pumpAndSettle();
+        await tester.tap(signInSubmit);
         await tester.pumpAndSettle();
         expect(find.text('Enter a valid email address.'), findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -40,7 +51,9 @@ void main() {
         // Short password validation
         await tester.enterText(fields.at(0), 'sara@example.com');
         await tester.enterText(fields.at(1), '123');
-        await tester.tap(find.text('Sign in').last);
+        await tester.ensureVisible(signInSubmit);
+        await tester.pumpAndSettle();
+        await tester.tap(signInSubmit);
         await tester.pumpAndSettle();
         expect(
           find.text('Password must be at least 6 characters.'),
@@ -49,21 +62,37 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // Switch to Create account & toggle password visibility blur-crossfade
-        await tester.tap(find.text('Create account').first);
+        final createTab = find.descendant(
+          of: find.byType(AuthScreen),
+          matching: find.text('Create account'),
+        ).first;
+        await tester.ensureVisible(createTab);
+        await tester.pumpAndSettle();
+        await tester.tap(createTab);
         await tester.pumpAndSettle();
         expect(find.text('Full name (optional)'), findsOneWidget);
 
-        await tester.tap(find.byTooltip('Show password'));
+        final showPassword = find.byTooltip('Show password');
+        await tester.ensureVisible(showPassword);
+        await tester.pumpAndSettle();
+        await tester.tap(showPassword);
         await tester.pumpAndSettle();
         expect(find.byTooltip('Hide password'), findsOneWidget);
 
-        final createFields = find.byType(TextField);
+        final createFields = find.descendant(
+          of: find.byType(AuthScreen),
+          matching: find.byType(TextField),
+        );
         await tester.enterText(createFields.at(0), 'Sara Tariq');
         await tester.enterText(createFields.at(1), 'sara@example.com');
         await tester.enterText(createFields.at(2), 'repair2026');
-        await tester.ensureVisible(find.text('Create account').last);
+        final createSubmit = find.descendant(
+          of: find.byType(AuthScreen),
+          matching: find.text('Create account'),
+        ).last;
+        await tester.ensureVisible(createSubmit);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Create account').last);
+        await tester.tap(createSubmit);
         await tester.pumpAndSettle();
 
         // Returned to HomeShell signed in
@@ -87,16 +116,19 @@ void main() {
         // Open AuthScreen from Settings Account card & test Continue with Google
         await tester.tap(find.text('Sign in').hitTestable());
         await tester.pumpAndSettle();
-        await scrollToAndEnsureVisible(
-          tester,
-          find.text('Continue with Google'),
-        );
-        await tester.tap(find.text('Continue with Google'));
+        final googleButton = find.text('Continue with Google');
+        await scrollToAndEnsureVisible(tester, googleButton);
+        await tester.ensureVisible(googleButton);
+        await tester.pumpAndSettle();
+        await tester.tap(googleButton);
         await tester.pumpAndSettle();
 
         expect(find.text('Choose a Google account'), findsOneWidget);
         expect(find.text('Local preview'), findsOneWidget);
-        await tester.tap(find.text('Amina Khan'));
+        final aminaChoice = find.text('Amina Khan');
+        await tester.ensureVisible(aminaChoice);
+        await tester.pumpAndSettle();
+        await tester.tap(aminaChoice);
         await tester.pumpAndSettle();
 
         expect(harness.authProvider.isSignedIn, isTrue);
