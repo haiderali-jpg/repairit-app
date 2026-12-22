@@ -1,13 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../services/auth_repository.dart';
 
 export '../services/auth_repository.dart';
 
-/// Manages RepairIt's non-blocking, offline-safe authentication state.
+/// Manages RepairIt's gatekeeper authentication state.
 ///
-/// Backed by any [AuthRepository] implementation (defaults to
-/// [LocalAuthRepository] so builds require zero Firebase config).
+/// Backed by any [AuthRepository] implementation (production uses
+/// `FirebaseAuthRepository`; tests inject a fake or [LocalAuthRepository] so
+/// widget tests never require live Firebase initialization).
 class AuthProvider extends ChangeNotifier {
   /// Creates an auth state controller backed by [repository].
   AuthProvider({AuthRepository? repository})
@@ -15,11 +18,12 @@ class AuthProvider extends ChangeNotifier {
 
   final AuthRepository _repository;
 
+  StreamSubscription<AuthUser?>? _authSub;
   AuthUser? _currentUser;
   bool _isBusy = false;
   String? _errorMessage;
 
-  /// Active signed-in user profile, or null when browsing offline as a guest.
+  /// Active signed-in user profile, or null when unauthenticated.
   AuthUser? get currentUser => _currentUser;
 
   /// True when an account session is active.
@@ -28,14 +32,32 @@ class AuthProvider extends ChangeNotifier {
   /// True while an auth operation is running.
   bool get isBusy => _isBusy;
 
+  /// True when Google Sign-In launches the native OAuth provider directly.
+  bool get usesNativeGoogleSignIn => _repository.usesNativeGoogleSignIn;
+
   /// Latest inline validation or auth error message, if any.
   String? get errorMessage => _errorMessage;
 
-  /// Restores the active session from persistent storage on startup.
+  /// Restores the active session and subscribes to live auth state updates.
   Future<void> load() async {
+    await _authSub?.cancel();
     _currentUser = await _repository.loadActiveSession();
     _errorMessage = null;
+    _authSub = _repository.authStateChanges.listen((user) {
+      if (_currentUser?.id == user?.id && _currentUser?.email == user?.email) {
+        return;
+      }
+      _currentUser = user;
+      notifyListeners();
+    });
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_authSub?.cancel());
+    _authSub = null;
+    super.dispose();
   }
 
   /// Clears any displayed inline auth error message.
@@ -70,9 +92,34 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
+  /// Sends a password reset email through the active repository.
+  Future<AuthActionResult> sendPasswordResetEmail({
+    required String email,
+  }) async {
+    _isBusy = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final result = await _repository.sendPasswordResetEmail(email: email);
+      if (!result.isSuccess) {
+        _errorMessage = result.message;
+      }
+      return result;
+    } catch (_) {
+      const failure = AuthActionResult.failure(
+        'Could not send password reset email. Please try again.',
+      );
+      _errorMessage = failure.message;
+      return failure;
+    } finally {
+      _isBusy = false;
+      notifyListeners();
+    }
+  }
+
   /// Signs in via the Google provider path.
   Future<AuthResult> signInWithGoogle({
-    required String email,
+    String? email,
     String? displayName,
   }) {
     return _runAuthOperation(

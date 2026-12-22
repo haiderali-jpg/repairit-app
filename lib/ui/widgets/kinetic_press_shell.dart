@@ -99,7 +99,7 @@ class _KineticPressShellState extends State<KineticPressShell>
     unawaited(
       widget.hapticDanger
           ? HapticFeedback.heavyImpact()
-          : HapticFeedback.mediumImpact(),
+          : HapticFeedback.lightImpact(),
     );
     if (mounted && !MediaQuery.of(context).disableAnimations) {
       _controller.forward();

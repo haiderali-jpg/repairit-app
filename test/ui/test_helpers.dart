@@ -58,6 +58,7 @@ class TestHarness {
   static Future<TestHarness> create({
     Map<String, Object> initialPrefs = const <String, Object>{},
     bool launchDialerSucceeds = true,
+    AuthRepository? authRepository,
   }) async {
     SharedPreferences.setMockInitialValues(initialPrefs);
     final calledNumbers = <String>[];
@@ -90,7 +91,7 @@ class TestHarness {
       geminiService: geminiService,
       buildTimeApiKey: '',
     );
-    final authProvider = AuthProvider();
+    final authProvider = AuthProvider(repository: authRepository);
 
     await repairProvider.initialize();
     await settingsProvider.load();
@@ -108,7 +109,13 @@ class TestHarness {
   }
 
   /// Wraps the full [RepairItApp] with explicit text scaling for tests.
-  Widget buildApp({required double textScale}) {
+  ///
+  /// Defaults [requireAuthGate] to `false` so existing tab and layout tests
+  /// open [HomeShell] directly; auth gate tests pass `requireAuthGate: true`.
+  Widget buildApp({
+    required double textScale,
+    bool requireAuthGate = false,
+  }) {
     return MediaQuery(
       data: MediaQueryData(
         size: const Size(360, 800),
@@ -121,6 +128,7 @@ class TestHarness {
         mediaService: mediaService,
         geminiService: geminiService,
         emergencyCallService: emergencyCallService,
+        requireAuthGate: requireAuthGate,
         useGoogleFonts: false,
       ),
     );

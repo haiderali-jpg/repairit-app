@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 import '../widgets/app_routes.dart';
 import '../widgets/kinetic_button.dart';
+import '../widgets/kinetic_press_shell.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/motion_primitives.dart';
 import '../widgets/repairit_logo.dart';
@@ -20,15 +21,18 @@ import '../widgets/sheet_drag_handle.dart';
 import '../widgets/status_badge.dart';
 
 /// Calm two-path Material 3 authentication screen supporting:
-/// 1. Email & Password (Sign In / Create Account) with local persistence.
-/// 2. Continue with Google (routed through [AuthRepository.signInWithGoogle]
-///    with a local preview account picker until Firebase OAuth is linked).
-///
-/// Always non-blocking: users can tap `"Continue offline"` or close at any
-/// time to return straight to offline manuals and emergency tools.
+/// 1. Email & Password (Sign In / Create Account / Password Reset).
+/// 2. Continue with Google (native Firebase Credential Manager OAuth when
+///    backed by `FirebaseAuthRepository`, or local preview picker in tests).
 class AuthScreen extends StatefulWidget {
   /// Creates the authentication screen.
-  const AuthScreen({super.key});
+  const AuthScreen({
+    super.key,
+    this.isGatekeeper = false,
+  });
+
+  /// When true, acts as the mandatory root gatekeeper (no close / bypass).
+  final bool isGatekeeper;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -42,9 +46,10 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _isCreateAccount = false;
   bool _obscurePassword = true;
   bool _isSubmitting = false;
-  bool _googleSheetOpen = false;
+  bool _sheetOpen = false;
   bool _shouldPopAfterPulse = false;
   int _successPulseTick = 0;
+  int _shakeTick = 0;
   String? _inlineError;
 
   @override
@@ -65,6 +70,14 @@ class _AuthScreenState extends State<AuthScreen> {
     });
   }
 
+  void _showError(String message) {
+    unawaited(HapticFeedback.lightImpact());
+    setState(() {
+      _inlineError = message;
+      _shakeTick++;
+    });
+  }
+
   Future<void> _submitEmailAuth() async {
     if (_isSubmitting) return;
     FocusScope.of(context).unfocus();
@@ -74,13 +87,11 @@ class _AuthScreenState extends State<AuthScreen> {
     final password = _passwordController.text;
 
     if (!LocalAuthRepository.isValidEmail(email)) {
-      setState(() => _inlineError = 'Enter a valid email address.');
+      _showError('Enter a valid email address.');
       return;
     }
     if (password.length < 6) {
-      setState(
-        () => _inlineError = 'Password must be at least 6 characters.',
-      );
+      _showError('Password must be at least 6 characters.');
       return;
     }
 
@@ -107,17 +118,34 @@ class _AuthScreenState extends State<AuthScreen> {
     if (result.isSuccess && result.user != null) {
       _onAuthSuccess(result.user!);
     } else {
-      setState(() {
-        _inlineError = result.errorMessage ?? 'Unable to sign in right now.';
-      });
+      _showError(result.errorMessage ?? 'Unable to sign in right now.');
     }
   }
 
-  Future<void> _openGooglePicker() async {
+  Future<void> _handleGoogleSignIn() async {
     if (_isSubmitting) return;
     FocusScope.of(context).unfocus();
+    final auth = context.read<AuthProvider>();
+
+    if (auth.usesNativeGoogleSignIn) {
+      setState(() {
+        _isSubmitting = true;
+        _inlineError = null;
+      });
+      final result = await auth.signInWithGoogle();
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+
+      if (result.isSuccess && result.user != null) {
+        _onAuthSuccess(result.user!);
+      } else {
+        _showError(result.errorMessage ?? 'Could not complete Google sign in.');
+      }
+      return;
+    }
+
     setState(() {
-      _googleSheetOpen = true;
+      _sheetOpen = true;
       _inlineError = null;
     });
 
@@ -128,12 +156,11 @@ class _AuthScreenState extends State<AuthScreen> {
     );
 
     if (!mounted) return;
-    setState(() => _googleSheetOpen = false);
+    setState(() => _sheetOpen = false);
 
     if (selected == null) return;
 
     setState(() => _isSubmitting = true);
-    final auth = context.read<AuthProvider>();
     final result = await auth.signInWithGoogle(
       email: selected.email,
       displayName: selected.displayName,
@@ -145,72 +172,106 @@ class _AuthScreenState extends State<AuthScreen> {
     if (result.isSuccess && result.user != null) {
       _onAuthSuccess(result.user!);
     } else {
-      setState(() {
-        _inlineError =
-            result.errorMessage ?? 'Could not complete Google sign in.';
-      });
+      _showError(result.errorMessage ?? 'Could not complete Google sign in.');
+    }
+  }
+
+  Future<void> _openPasswordResetSheet() async {
+    if (_isSubmitting) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _sheetOpen = true;
+      _inlineError = null;
+    });
+
+    final resultMessage = await showRepairItBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _PasswordResetSheet(
+        initialEmail: _emailController.text.trim(),
+      ),
+    );
+
+    if (!mounted) return;
+    setState(() => _sheetOpen = false);
+
+    if (resultMessage != null && resultMessage.isNotEmpty) {
+      showRepairItToast(
+        context,
+        resultMessage,
+        icon: AppIcons.mail,
+      );
     }
   }
 
   void _onAuthSuccess(AuthUser user) {
-    unawaited(HapticFeedback.mediumImpact());
+    unawaited(HapticFeedback.lightImpact());
     showRepairItToast(
       context,
       'Signed in as ${user.displayName}.',
       icon: AppIcons.check,
     );
-    _shouldPopAfterPulse = true;
-    setState(() => _successPulseTick++);
+    if (!widget.isGatekeeper) {
+      _shouldPopAfterPulse = true;
+      setState(() => _successPulseTick++);
+    }
   }
 
   void _handleSuccessPulseDone() {
     if (!_shouldPopAfterPulse || !mounted) return;
     _shouldPopAfterPulse = false;
-    Navigator.of(context).pop(true);
+    if (!widget.isGatekeeper && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop(true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final text = context.appText;
+    final usesNativeGoogle = context.select<AuthProvider, bool>(
+      (auth) => auth.usesNativeGoogleSignIn,
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          constraints: const BoxConstraints(
-            minWidth: AppSpacing.minTapTarget,
-            minHeight: AppSpacing.minTapTarget,
-          ),
-          tooltip: 'Close',
-          onPressed: () => Navigator.of(context).pop(false),
-          icon: const Icon(AppIcons.close, size: AppIcons.size),
-        ),
-        actions: <Widget>[
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
-            child: TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text(
-                'Continue offline',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+      appBar: widget.isGatekeeper
+          ? null
+          : AppBar(
+              leading: IconButton(
+                constraints: const BoxConstraints(
+                  minWidth: AppSpacing.minTapTarget,
+                  minHeight: AppSpacing.minTapTarget,
+                ),
+                tooltip: 'Close',
+                onPressed: () => Navigator.of(context).pop(false),
+                icon: const Icon(AppIcons.close, size: AppIcons.size),
               ),
+              actions: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text(
+                      'Continue offline',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
       body: StageFocusContainer(
-        recessed: _googleSheetOpen,
+        recessed: _sheetOpen,
         child: SafeArea(
-          top: false,
+          top: widget.isGatekeeper,
           child: ListView(
             key: const PageStorageKey<String>('auth_screen_scroll'),
             physics: const BouncingScrollPhysics(
               parent: AlwaysScrollableScrollPhysics(),
             ),
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.lg,
-              AppSpacing.sm,
+              widget.isGatekeeper ? AppSpacing.xl : AppSpacing.sm,
               AppSpacing.lg,
               AppSpacing.xl,
             ),
@@ -233,15 +294,19 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Sync your profile locally. Offline manuals always stay unlocked.',
+                _isCreateAccount
+                    ? 'Create your account to keep repair logs synced.'
+                    : 'Sign in to access offline manuals and photo diagnostics.',
                 textAlign: TextAlign.center,
                 style: text.bodyCompact,
               ),
               const SizedBox(height: AppSpacing.lg),
-              LedgerCard(
-                elevated: true,
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
+              ShakeFeedback(
+                trigger: _shakeTick,
+                child: LedgerCard(
+                  elevated: true,
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     // Animated pill switcher (Sign in / Create account)
@@ -352,8 +417,34 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                             ),
                           ),
+                          SnappyDisclosure(
+                            expanded: !_isCreateAccount,
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: _isSubmitting
+                                    ? null
+                                    : () => unawaited(_openPasswordResetSheet()),
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.sm,
+                                    vertical: AppSpacing.xs,
+                                  ),
+                                  minimumSize: const Size(48, 36),
+                                ),
+                                child: Text(
+                                  'Forgot password?',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.labelBold.copyWith(
+                                    color: t.accent,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                           if (_inlineError != null) ...<Widget>[
-                            const SizedBox(height: AppSpacing.md),
+                            const SizedBox(height: AppSpacing.sm),
                             MaskReveal(
                               key: ValueKey<String>(_inlineError!),
                               child: Container(
@@ -422,7 +513,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           const SizedBox(height: AppSpacing.md),
                           _GoogleSignInButton(
                             enabled: !_isSubmitting,
-                            onPressed: () => unawaited(_openGooglePicker()),
+                            onPressed: () => unawaited(_handleGoogleSignIn()),
                           ),
                         ],
                       ),
@@ -430,9 +521,12 @@ class _AuthScreenState extends State<AuthScreen> {
                   ],
                 ),
               ),
+              ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Stored locally on this device until Firebase OAuth is linked.',
+                usesNativeGoogle
+                    ? 'Secured with Firebase Authentication.'
+                    : 'Stored locally on this device.',
                 textAlign: TextAlign.center,
                 style: text.label.copyWith(color: t.inkMuted),
               ),
@@ -459,12 +553,13 @@ class _AuthModeSwitcher extends StatelessWidget {
     final text = context.appText;
     final duration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 200),
+      const Duration(milliseconds: 260),
     );
 
     return Container(
       height: 52,
       padding: const EdgeInsets.all(4),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: t.surfaceRecessed,
         borderRadius: BorderRadius.circular(999),
@@ -473,7 +568,7 @@ class _AuthModeSwitcher extends StatelessWidget {
         children: <Widget>[
           AnimatedAlign(
             duration: duration,
-            curve: Curves.easeOutCubic,
+            curve: Curves.easeOutBack,
             alignment: isCreateAccount
                 ? Alignment.centerRight
                 : Alignment.centerLeft,
@@ -561,39 +656,51 @@ class _GoogleSignInButton extends StatelessWidget {
     final t = context.tokens;
     final text = context.appText;
 
-    return OutlinedButton(
-      onPressed: enabled ? onPressed : null,
-      style: OutlinedButton.styleFrom(
-        backgroundColor: t.surface,
-        foregroundColor: t.inkPrimary,
-        side: BorderSide(color: t.borderInteractive, width: 1.0),
-        shape: const StadiumBorder(),
-        minimumSize: const Size(double.infinity, AppSpacing.buttonHeight),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
+    return KineticPressShell(
+      onTap: enabled ? onPressed : null,
+      faceColor: enabled ? t.surface : t.surfaceRecessed,
+      pressedFaceColor: t.surfaceRecessed,
+      lipColor: t.hairline,
+      border: BorderSide(
+        color: enabled ? t.borderInteractive : t.hairline,
+        width: 1.0,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          _GoogleGMark(
-            size: 18,
-            color: enabled ? t.inkPrimary : t.inkMuted,
+      borderRadius: BorderRadius.circular(999),
+      lipHeight: enabled ? 1.5 : 0.0,
+      splashColor: t.accent.withValues(alpha: 0.08),
+      highlightColor: t.inkPrimary.withValues(alpha: 0.04),
+      fullWidth: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: AppSpacing.buttonHeight,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Flexible(
-            child: Text(
-              'Continue with Google',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.bodyCompactBold.copyWith(
+          child: Row(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              _GoogleGMark(
+                size: 18,
                 color: enabled ? t.inkPrimary : t.inkMuted,
               ),
-            ),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  'Continue with Google',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodyCompactBold.copyWith(
+                    color: enabled ? t.inkPrimary : t.inkMuted,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -896,6 +1003,192 @@ class _GoogleAccountPickerSheetState extends State<_GoogleAccountPickerSheet> {
                       label: 'Continue',
                       variant: KineticButtonVariant.primary,
                       onPressed: _selectCustomEmail,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PasswordResetSheet extends StatefulWidget {
+  const _PasswordResetSheet({required this.initialEmail});
+
+  final String initialEmail;
+
+  @override
+  State<_PasswordResetSheet> createState() => _PasswordResetSheetState();
+}
+
+class _PasswordResetSheetState extends State<_PasswordResetSheet> {
+  late final TextEditingController _emailController;
+  bool _isSending = false;
+  int _shakeTick = 0;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController(text: widget.initialEmail);
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendReset() async {
+    if (_isSending) return;
+    FocusScope.of(context).unfocus();
+    final email = _emailController.text.trim().toLowerCase();
+    if (!LocalAuthRepository.isValidEmail(email)) {
+      unawaited(HapticFeedback.lightImpact());
+      setState(() {
+        _error = 'Enter a valid email address.';
+        _shakeTick++;
+      });
+      return;
+    }
+
+    setState(() {
+      _isSending = true;
+      _error = null;
+    });
+
+    final result = await context
+        .read<AuthProvider>()
+        .sendPasswordResetEmail(email: email);
+
+    if (!mounted) return;
+    setState(() => _isSending = false);
+
+    if (result.isSuccess) {
+      Navigator.of(context).pop(result.message);
+    } else {
+      unawaited(HapticFeedback.lightImpact());
+      setState(() {
+        _error = result.message;
+        _shakeTick++;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final text = context.appText;
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.lg + bottomInset,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              const SheetDragHandle(),
+              FollowThroughBlock(
+                delay: const Duration(milliseconds: 50),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text('Reset password', style: text.screenTitle),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Enter your account email and we will send a reset link.',
+                      style: text.bodyCompact,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              ShakeFeedback(
+                trigger: _shakeTick,
+                child: FollowThroughBlock(
+                  delay: const Duration(milliseconds: 110),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      TextField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        autocorrect: false,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => unawaited(_sendReset()),
+                        onChanged: (_) {
+                          if (_error != null) {
+                            setState(() => _error = null);
+                          }
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Email address',
+                          prefixIcon: Icon(
+                            AppIcons.mail,
+                            size: AppIcons.size,
+                            color: t.accent,
+                          ),
+                        ),
+                      ),
+                      if (_isSending) ...<Widget>[
+                        const SizedBox(height: AppSpacing.sm),
+                        InlineProgressBar(
+                          progress: 0.72,
+                          color: t.accent,
+                          height: 4.0,
+                        ),
+                      ],
+                      if (_error != null) ...<Widget>[
+                        const SizedBox(height: AppSpacing.sm),
+                        MaskReveal(
+                          key: ValueKey<String>(_error!),
+                          child: Container(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            decoration: BoxDecoration(
+                              color: t.dangerWash,
+                              borderRadius:
+                                  BorderRadius.circular(t.radiusControl),
+                            ),
+                            child: Text(
+                              _error!,
+                              style: text.labelBold.copyWith(
+                                color: t.onDangerWash,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              FollowThroughBlock(
+                delay: const Duration(milliseconds: 160),
+                child: Column(
+                  children: <Widget>[
+                    KineticButton(
+                      label: _isSending ? 'Sending...' : 'Send reset link',
+                      variant: KineticButtonVariant.primary,
+                      onPressed:
+                          _isSending ? null : () => unawaited(_sendReset()),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    KineticButton(
+                      label: 'Cancel',
+                      variant: KineticButtonVariant.surface,
+                      onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
                 ),

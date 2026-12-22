@@ -20,6 +20,8 @@ import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
 import '../widgets/motion_primitives.dart';
 import '../widgets/repairit_logo.dart';
+import '../widgets/repairit_toast.dart';
+import '../widgets/sheet_drag_handle.dart';
 import '../widgets/status_badge.dart';
 import 'appliance_guides_screen.dart';
 import 'auth_screen.dart';
@@ -412,11 +414,15 @@ class _BrandHeader extends StatelessWidget {
               child: InkWell(
                 onTap: () {
                   unawaited(HapticFeedback.selectionClick());
-                  Navigator.of(context).push(
-                    SlideLeftRoute<void>(
-                      builder: (_) => const AuthScreen(),
-                    ),
-                  );
+                  if (user != null) {
+                    unawaited(_showAccountSheet(context, user));
+                  } else {
+                    Navigator.of(context).push(
+                      SlideLeftRoute<void>(
+                        builder: (_) => const AuthScreen(),
+                      ),
+                    );
+                  }
                 },
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(6, 5, 10, 5),
@@ -467,6 +473,93 @@ class _BrandHeader extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _showAccountSheet(BuildContext context, AuthUser user) async {
+    final shouldSignOut = await showRepairItBottomSheet<bool>(
+      context: context,
+      builder: (sheetContext) {
+        final t = sheetContext.tokens;
+        final text = sheetContext.appText;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                const SheetDragHandle(),
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: t.accent,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          user.initials,
+                          style: text.labelBold.copyWith(color: t.onAccent),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            user.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.sectionHeading,
+                          ),
+                          Text(
+                            user.email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.label,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: StatusBadge.source(user.method.label),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                KineticButton(
+                  label: 'Sign out',
+                  icon: AppIcons.logOut,
+                  variant: KineticButtonVariant.surface,
+                  onPressed: () => Navigator.of(sheetContext).pop(true),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (shouldSignOut == true && context.mounted) {
+      await context.read<AuthProvider>().signOut();
+      if (!context.mounted) return;
+      showRepairItToast(
+        context,
+        'Signed out.',
+        icon: AppIcons.check,
+      );
+    }
   }
 }
 

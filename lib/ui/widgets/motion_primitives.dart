@@ -874,3 +874,85 @@ class _FollowThroughBlockState extends State<FollowThroughBlock>
     );
   }
 }
+
+/// Finite horizontal damped-shake feedback for invalid form submissions.
+///
+/// Triggers whenever [trigger] increments. Keeps a stable widget tree shape
+/// (`Transform.translate` always present) so child `TextField` state is never
+/// reset, and settles cleanly in `360ms` with zero `Timer`s.
+class ShakeFeedback extends StatefulWidget {
+  /// Creates a subtle horizontal shake wrapper.
+  const ShakeFeedback({
+    super.key,
+    required this.trigger,
+    required this.child,
+    this.distance = 8.0,
+    this.duration = const Duration(milliseconds: 360),
+  });
+
+  /// Monotonically incremented counter that triggers a shake when changed.
+  final int trigger;
+
+  /// Form card or field group to shake horizontally.
+  final Widget child;
+
+  /// Peak horizontal offset in logical pixels (`8.0dp` default).
+  final double distance;
+
+  /// Finite shake duration (`360ms` default).
+  final Duration duration;
+
+  @override
+  State<ShakeFeedback> createState() => _ShakeFeedbackState();
+}
+
+class _ShakeFeedbackState extends State<ShakeFeedback>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant ShakeFeedback oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.trigger != oldWidget.trigger && widget.trigger > 0) {
+      if (MediaQuery.of(context).disableAnimations) {
+        _controller.value = 0.0;
+      } else {
+        _controller.forward(from: 0.0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      child: widget.child,
+      builder: (context, child) {
+        final t = _controller.value;
+        final isActive = _controller.isAnimating || (t > 0.0 && t < 1.0);
+        final dx = isActive
+            ? math.sin(t * math.pi * 5.0) * (1.0 - t) * widget.distance
+            : 0.0;
+        return Transform.translate(
+          offset: Offset(dx, 0.0),
+          child: child,
+        );
+      },
+    );
+  }
+}

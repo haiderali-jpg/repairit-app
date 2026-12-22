@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -30,7 +31,15 @@ Future<void> main() async {
     storageService: storageService,
     geminiService: geminiService,
   );
-  final authProvider = AuthProvider();
+  AuthRepository authRepository = LocalAuthRepository();
+  try {
+    await Firebase.initializeApp();
+    authRepository = FirebaseAuthRepository();
+  } catch (_) {
+    // Graceful fallback when running locally without Firebase config.
+    authRepository = LocalAuthRepository();
+  }
+  final authProvider = AuthProvider(repository: authRepository);
 
   await Future.wait<void>(<Future<void>>[
     repairProvider.initialize(),

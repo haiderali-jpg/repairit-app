@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Identifies how the active RepairIt account authenticated.
 enum AuthSignInMethod {
   emailPassword('email_password', 'Email'),
-  google('google', 'Google (Local preview)');
+  google('google', 'Google');
 
   const AuthSignInMethod(this.key, this.label);
 
@@ -128,15 +128,35 @@ class AuthResult {
   bool get isSuccess => user != null && errorMessage == null;
 }
 
+/// Outcome returned by non-session actions such as password reset emails.
+@immutable
+class AuthActionResult {
+  /// Creates a successful action outcome with a user-facing [message].
+  const AuthActionResult.success(this.message) : isSuccess = true;
+
+  /// Creates a failed action outcome with a user-facing [message].
+  const AuthActionResult.failure(this.message) : isSuccess = false;
+
+  /// True when the action succeeded.
+  final bool isSuccess;
+
+  /// Clear inline confirmation or error message.
+  final String message;
+}
+
 /// Swappable authentication boundary for RepairIt.
 ///
-/// Today the app wires [LocalAuthRepository] backed by `SharedPreferences` so
-/// offline-first flows and CI builds (`assembleRelease` without
-/// `google-services.json`) stay 100% self-contained. When Firebase Auth and
-/// Google OAuth are configured later, implement `FirebaseAuthRepository`
-/// against this interface and inject it into `AuthProvider` with zero UI
-/// changes.
+/// Production builds inject `FirebaseAuthRepository` (Email/Password + Google
+/// Sign-In backed by Firebase Auth). Widget tests and local unconfigured runs
+/// inject [LocalAuthRepository] or a fake implementation so tests never require
+/// live Firebase initialization.
 abstract interface class AuthRepository {
+  /// True when Google Sign-In launches the native OAuth provider directly.
+  bool get usesNativeGoogleSignIn;
+
+  /// Broadcasts session changes from the underlying authentication provider.
+  Stream<AuthUser?> get authStateChanges;
+
   /// Restores the active persisted session, or returns null when signed out.
   Future<AuthUser?> loadActiveSession();
 
@@ -153,12 +173,15 @@ abstract interface class AuthRepository {
     required String password,
   });
 
-  /// Binds a Google account profile.
+  /// Sends a password reset email to the given address.
+  Future<AuthActionResult> sendPasswordResetEmail({required String email});
+
+  /// Signs in with a Google account.
   ///
-  /// In [LocalAuthRepository] this stores a clearly tagged local preview
-  /// profile; a future `FirebaseAuthRepository` will launch real Google OAuth.
+  /// Native Firebase implementations trigger the OS account picker directly and
+  /// ignore [email] / [displayName]; local/test implementations may accept them.
   Future<AuthResult> signInWithGoogle({
-    required String email,
+    String? email,
     String? displayName,
   });
 
@@ -269,6 +292,12 @@ class LocalAuthRepository implements AuthRepository {
     final prefs = await _prefs();
     await prefs.setString(storageKey, jsonEncode(envelope));
   }
+
+  @override
+  bool get usesNativeGoogleSignIn => false;
+
+  @override
+  Stream<AuthUser?> get authStateChanges => const Stream<AuthUser?>.empty();
 
   @override
   Future<AuthUser?> loadActiveSession() async {
@@ -386,11 +415,24 @@ class LocalAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthResult> signInWithGoogle({
+  Future<AuthActionResult> sendPasswordResetEmail({
     required String email,
-    String? displayName,
   }) async {
     final normalizedEmail = email.trim().toLowerCase();
+    if (!isValidEmail(normalizedEmail)) {
+      return const AuthActionResult.failure('Enter a valid email address.');
+    }
+    return AuthActionResult.success(
+      'Password reset instructions prepared for $normalizedEmail.',
+    );
+  }
+
+  @override
+  Future<AuthResult> signInWithGoogle({
+    String? email,
+    String? displayName,
+  }) async {
+    final normalizedEmail = (email ?? '').trim().toLowerCase();
     if (!isValidEmail(normalizedEmail)) {
       return const AuthResult.failure('Enter a valid Google email address.');
     }

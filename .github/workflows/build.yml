@@ -34,6 +34,9 @@ jobs:
           cp pubspec.yaml "$RUNNER_TEMP/repairit_backup/pubspec.yaml"
           cp analysis_options.yaml "$RUNNER_TEMP/repairit_backup/analysis_options.yaml"
           cp README.md "$RUNNER_TEMP/repairit_backup/README.md"
+          if [ -d android/app/src/main/res ]; then
+            cp -r android/app/src/main/res "$RUNNER_TEMP/repairit_backup/res"
+          fi
 
       - name: Generate Android platform wrapper
         run: flutter create --platforms=android --org pk.edu.repairit .
@@ -44,6 +47,9 @@ jobs:
           cp "$RUNNER_TEMP/repairit_backup/pubspec.yaml" pubspec.yaml
           cp "$RUNNER_TEMP/repairit_backup/analysis_options.yaml" analysis_options.yaml
           cp "$RUNNER_TEMP/repairit_backup/README.md" README.md
+          if [ -d "$RUNNER_TEMP/repairit_backup/res" ]; then
+            cp -r "$RUNNER_TEMP/repairit_backup/res/." android/app/src/main/res/
+          fi
           rm -f test/widget_test.dart
 
       - name: Set minSdk = 24 (keep targetSdk = flutter.targetSdkVersion)
