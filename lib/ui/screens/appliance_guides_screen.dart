@@ -14,6 +14,7 @@ import '../widgets/app_routes.dart';
 import '../widgets/appliance_glyph.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion_primitives.dart';
 import '../widgets/status_badge.dart';
 import 'diagnostic_tree_screen.dart';
 
@@ -53,7 +54,10 @@ class ApplianceGuidesScreen extends StatelessWidget {
       body: SafeArea(
         top: false,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          key: PageStorageKey<String>('appliance_guides_${appliance.name}'),
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.lg,
@@ -143,71 +147,74 @@ class ApplianceGuidesScreen extends StatelessWidget {
                       guide.diyCostPkrMin,
                       guide.diyCostPkrMax,
                     );
-                    return Column(
-                      children: <Widget>[
-                        if (index > 0) const Divider(height: 1.0),
-                        Material(
-                          type: MaterialType.transparency,
-                          child: InkWell(
-                            splashColor: t.accent.withValues(alpha: 0.08),
-                            highlightColor: t.accent.withValues(alpha: 0.04),
-                            onTap: () {
-                              unawaited(HapticFeedback.selectionClick());
-                              Navigator.of(context).push(
-                                SlideLeftRoute<void>(
-                                  builder: (_) =>
-                                      DiagnosticTreeScreen(guide: guide),
+                    return StaggeredListItem(
+                      index: index,
+                      child: Column(
+                        children: <Widget>[
+                          if (index > 0) const Divider(height: 1.0),
+                          Material(
+                            type: MaterialType.transparency,
+                            child: InkWell(
+                              splashColor: t.accent.withValues(alpha: 0.08),
+                              highlightColor: t.accent.withValues(alpha: 0.04),
+                              onTap: () {
+                                unawaited(HapticFeedback.selectionClick());
+                                Navigator.of(context).push(
+                                  SlideLeftRoute<void>(
+                                    builder: (_) =>
+                                        DiagnosticTreeScreen(guide: guide),
+                                  ),
+                                );
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.lg,
+                                  vertical: 14,
                                 ),
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.lg,
-                                vertical: 14,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Text(
-                                          guide.title,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: text.cardTitle,
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          '${guide.skillTag.label} · ${guide.estimatedMinutes} min · $costLabel',
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: text.label.copyWith(
-                                            color: t.inkSecondary,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            guide.title,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: text.cardTitle,
                                           ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        StatusBadge.safety(guide.safetyLevel),
-                                      ],
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '${guide.skillTag.label} · ${guide.estimatedMinutes} min · $costLabel',
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: text.label.copyWith(
+                                              color: t.inkSecondary,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          StatusBadge.safety(guide.safetyLevel),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.sm),
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 10),
-                                    child: Icon(
-                                      AppIcons.chevronRight,
-                                      size: 18,
-                                      color: t.inkMuted,
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 10),
+                                      child: Icon(
+                                        AppIcons.chevronRight,
+                                        size: 18,
+                                        color: t.inkMuted,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     );
                   }),
                 ),

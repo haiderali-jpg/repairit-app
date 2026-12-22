@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'app.dart';
 import 'services/services.dart';
+import 'state/auth_provider.dart';
 import 'state/repair_provider.dart';
 import 'state/settings_provider.dart';
 import 'ui/theme/app_theme.dart';
@@ -29,16 +30,19 @@ Future<void> main() async {
     storageService: storageService,
     geminiService: geminiService,
   );
+  final authProvider = AuthProvider();
 
   await Future.wait<void>(<Future<void>>[
     repairProvider.initialize(),
     settingsProvider.load(),
+    authProvider.load(),
   ]);
 
   runApp(
     RepairItApp(
       repairProvider: repairProvider,
       settingsProvider: settingsProvider,
+      authProvider: authProvider,
       mediaService: mediaService,
       geminiService: geminiService,
       emergencyCallService: emergencyCallService,

@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:repairit/app.dart';
 import 'package:repairit/services/services.dart';
+import 'package:repairit/state/auth_provider.dart';
 import 'package:repairit/state/repair_provider.dart';
 import 'package:repairit/state/settings_provider.dart';
 import 'package:repairit/ui/theme/app_theme.dart';
@@ -38,6 +39,7 @@ class TestHarness {
   TestHarness({
     required this.repairProvider,
     required this.settingsProvider,
+    required this.authProvider,
     required this.mediaService,
     required this.geminiService,
     required this.emergencyCallService,
@@ -46,6 +48,7 @@ class TestHarness {
 
   final RepairProvider repairProvider;
   final SettingsProvider settingsProvider;
+  final AuthProvider authProvider;
   final MediaService mediaService;
   final GeminiTriageService geminiService;
   final EmergencyCallService emergencyCallService;
@@ -87,13 +90,16 @@ class TestHarness {
       geminiService: geminiService,
       buildTimeApiKey: '',
     );
+    final authProvider = AuthProvider();
 
     await repairProvider.initialize();
     await settingsProvider.load();
+    await authProvider.load();
 
     return TestHarness(
       repairProvider: repairProvider,
       settingsProvider: settingsProvider,
+      authProvider: authProvider,
       mediaService: mediaService,
       geminiService: geminiService,
       emergencyCallService: emergencyCallService,
@@ -111,6 +117,7 @@ class TestHarness {
       child: RepairItApp(
         repairProvider: repairProvider,
         settingsProvider: settingsProvider,
+        authProvider: authProvider,
         mediaService: mediaService,
         geminiService: geminiService,
         emergencyCallService: emergencyCallService,
@@ -126,6 +133,7 @@ class TestHarness {
       providers: [
         ChangeNotifierProvider<RepairProvider>.value(value: repairProvider),
         ChangeNotifierProvider<SettingsProvider>.value(value: settingsProvider),
+        ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         Provider<MediaService>.value(value: mediaService),
         Provider<GeminiTriageService>.value(value: geminiService),
         Provider<EmergencyCallService>.value(value: emergencyCallService),

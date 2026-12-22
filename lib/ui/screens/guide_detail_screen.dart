@@ -15,6 +15,7 @@ import '../widgets/countdown_timer_box.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion_primitives.dart';
 import '../widgets/pinpoint_photo_canvas.dart';
 import '../widgets/repairit_toast.dart';
 import '../widgets/sheet_drag_handle.dart';
@@ -58,7 +59,8 @@ class GuideDetailScreen extends StatefulWidget {
   State<GuideDetailScreen> createState() => _GuideDetailScreenState();
 }
 
-class _GuideDetailScreenState extends State<GuideDetailScreen> {
+class _GuideDetailScreenState extends State<GuideDetailScreen>
+    with SingleTickerProviderStateMixin {
   static const CostSafetyEvaluator _evaluator = CostSafetyEvaluator();
   static const Set<String> _mains220VCategories = <String>{
     'Cooling & AC',
@@ -70,10 +72,15 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
   };
 
   late final Set<int> _tickedSteps;
+  late final AnimationController _copyFeedbackController;
+  final Map<int, int> _stepPulseTicks = <int, int>{};
   int? _focusedStepIndex;
   bool _toolsExpanded = false;
   bool _difficultyExpanded = false;
   bool _whyExpanded = false;
+  bool _saveSheetOpen = false;
+  bool _copiedRecently = false;
+  int _saveSuccessPulseTick = 0;
 
   @override
   void initState() {
@@ -81,6 +88,21 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
     _tickedSteps = Set<int>.from(
       widget.existingEntry?.tickedSteps ?? const <int>[],
     );
+    _copyFeedbackController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 520),
+    );
+    _copyFeedbackController.addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted && _copiedRecently) {
+        setState(() => _copiedRecently = false);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _copyFeedbackController.dispose();
+    super.dispose();
   }
 
   double get _completionRatio {
@@ -96,6 +118,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
         _tickedSteps.remove(stepNumber);
       } else {
         _tickedSteps.add(stepNumber);
+        _stepPulseTicks[stepNumber] = (_stepPulseTicks[stepNumber] ?? 0) + 1;
       }
     });
   }
@@ -130,6 +153,12 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
     );
     await Clipboard.setData(ClipboardData(text: summary));
     if (!mounted) return;
+    setState(() => _copiedRecently = true);
+    if (!MediaQuery.of(context).disableAnimations) {
+      _copyFeedbackController.forward(from: 0.0);
+    } else {
+      setState(() => _copiedRecently = false);
+    }
     showRepairItToast(
       context,
       'Summary copied to clipboard.',
@@ -145,6 +174,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
     var selectedStatus =
         widget.existingEntry?.status ?? RepairLogStatus.fixedDiy;
 
+    setState(() => _saveSheetOpen = true);
     final saved = await showRepairItBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -169,54 +199,74 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       const SheetDragHandle(),
-                      Text(
-                        widget.existingEntry != null
-                            ? 'Update repair log'
-                            : 'Log repair outcome',
-                        style: text.screenTitle,
+                      FollowThroughBlock(
+                        delay: const Duration(milliseconds: 50),
+                        child: Text(
+                          widget.existingEntry != null
+                              ? 'Update repair log'
+                              : 'Log repair outcome',
+                          style: text.screenTitle,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      Text('Outcome status', style: text.labelBold),
-                      const SizedBox(height: AppSpacing.sm),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        children: RepairLogStatus.values.map((status) {
-                          return FilterPill(
-                            label: status.label,
-                            selected: selectedStatus == status,
-                            onTap: () =>
-                                setSheetState(() => selectedStatus = status),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Text('Notes', style: text.labelBold),
-                      const SizedBox(height: AppSpacing.sm),
-                      TextField(
-                        controller: notesController,
-                        minLines: 2,
-                        maxLines: 3,
-                        decoration: const InputDecoration(
-                          hintText: 'Optional note (part bought, tech quote)',
+                      FollowThroughBlock(
+                        delay: const Duration(milliseconds: 100),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text('Outcome status', style: text.labelBold),
+                            const SizedBox(height: AppSpacing.sm),
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.sm,
+                              children: RepairLogStatus.values.map((status) {
+                                return FilterPill(
+                                  label: status.label,
+                                  selected: selectedStatus == status,
+                                  onTap: () => setSheetState(
+                                    () => selectedStatus = status,
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Text('Notes', style: text.labelBold),
+                            const SizedBox(height: AppSpacing.sm),
+                            TextField(
+                              controller: notesController,
+                              minLines: 2,
+                              maxLines: 3,
+                              decoration: const InputDecoration(
+                                hintText:
+                                    'Optional note (part bought, tech quote)',
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      KineticButton(
-                        label: 'Save entry',
-                        variant: KineticButtonVariant.primary,
-                        onPressed: () =>
-                            Navigator.of(modalContext).pop(true),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      KineticButton(
-                        label: 'Copy summary',
-                        icon: AppIcons.copy,
-                        variant: KineticButtonVariant.surface,
-                        onPressed: () {
-                          Navigator.of(modalContext).pop(false);
-                          unawaited(_copySummary());
-                        },
+                      FollowThroughBlock(
+                        delay: const Duration(milliseconds: 160),
+                        child: Column(
+                          children: <Widget>[
+                            KineticButton(
+                              label: 'Save entry',
+                              variant: KineticButtonVariant.primary,
+                              onPressed: () =>
+                                  Navigator.of(modalContext).pop(true),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            KineticButton(
+                              label: 'Copy summary',
+                              icon: AppIcons.copy,
+                              variant: KineticButtonVariant.surface,
+                              onPressed: () {
+                                Navigator.of(modalContext).pop(false);
+                                unawaited(_copySummary());
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -227,6 +277,10 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
         );
       },
     );
+
+    if (mounted) {
+      setState(() => _saveSheetOpen = false);
+    }
 
     final notesText = notesController.text.trim();
     notesController.dispose();
@@ -249,6 +303,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
       await repair.saveOrUpdateLogEntry(entry);
       unawaited(HapticFeedback.mediumImpact());
       if (!mounted) return;
+      setState(() => _saveSuccessPulseTick++);
       showRepairItToast(
         context,
         'Saved as "${selectedStatus.label}".',
@@ -318,24 +373,34 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
             ),
             tooltip: 'Copy summary',
             onPressed: _copySummary,
-            icon: const Icon(AppIcons.copy, size: AppIcons.size),
+            icon: BlurCrossfadeIcon(
+              icon: _copiedRecently ? AppIcons.check : AppIcons.copy,
+              iconKey: _copiedRecently,
+              size: AppIcons.size,
+              color: _copiedRecently ? t.safe : t.inkPrimary,
+            ),
           ),
         ],
       ),
-      body: AnimatedSwitcher(
-        duration: switchDuration,
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, animation) {
-          return FadeTransition(
-            opacity: animation,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.97, end: 1.0).animate(animation),
-              child: child,
-            ),
-          );
-        },
-        child: inFocusMode
+      body: StageFocusContainer(
+        recessed: _saveSheetOpen,
+        child: AnimatedSwitcher(
+          duration: AppTheme.motionDuration(
+            context,
+            const Duration(milliseconds: 240),
+          ),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.97, end: 1.0).animate(animation),
+                child: child,
+              ),
+            );
+          },
+          child: inFocusMode
             ? StepFocusView(
                 key: const ValueKey<String>('focus_mode'),
                 steps: widget.guide.repairSteps,
@@ -374,7 +439,9 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                       key: PageStorageKey<String>(
                         'guide_overview_${widget.guide.id}',
                       ),
-                      physics: const AlwaysScrollableScrollPhysics(),
+                      physics: const BouncingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
+                      ),
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.lg,
                         AppSpacing.md,
@@ -555,40 +622,42 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                         if (widget.guide.safetyWarning
                             .trim()
                             .isNotEmpty) ...<Widget>[
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            decoration: BoxDecoration(
-                              color: isDanger ? t.dangerWash : t.cautionWash,
-                              borderRadius: BorderRadius.circular(16.0),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Icon(
-                                    isDanger
-                                        ? AppIcons.shieldAlert
-                                        : AppIcons.danger,
-                                    size: 18,
-                                    color:
-                                        isDanger ? t.onDangerWash : t.caution,
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: Text(
-                                    widget.guide.safetyWarning,
-                                    style: text.bodyCompact.copyWith(
-                                      color: isDanger
-                                          ? t.onDangerWash
-                                          : t.caution,
-                                      fontWeight: FontWeight.w600,
+                          MaskReveal(
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              decoration: BoxDecoration(
+                                color: isDanger ? t.dangerWash : t.cautionWash,
+                                borderRadius: BorderRadius.circular(16.0),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 2),
+                                    child: Icon(
+                                      isDanger
+                                          ? AppIcons.shieldAlert
+                                          : AppIcons.danger,
+                                      size: 18,
+                                      color:
+                                          isDanger ? t.onDangerWash : t.caution,
                                     ),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(
+                                      widget.guide.safetyWarning,
+                                      style: text.bodyCompact.copyWith(
+                                        color: isDanger
+                                            ? t.onDangerWash
+                                            : t.caution,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.lg),
@@ -631,21 +700,29 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                               final checked =
                                   _tickedSteps.contains(step.stepNumber);
 
-                              return Padding(
-                                padding: EdgeInsets.only(
-                                  bottom:
-                                      index == widget.guide.repairSteps.length - 1
-                                          ? 0
-                                          : AppSpacing.md,
-                                ),
-                                child: _RepairStepCard(
-                                  step: step,
-                                  checked: checked,
-                                  onToggle: () => _toggleStep(step.stepNumber),
-                                  onOpenFocus: () {
-                                    unawaited(HapticFeedback.selectionClick());
-                                    setState(() => _focusedStepIndex = index);
-                                  },
+                              return StaggeredListItem(
+                                index: index,
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: index ==
+                                            widget.guide.repairSteps.length - 1
+                                        ? 0
+                                        : AppSpacing.md,
+                                  ),
+                                  child: _RepairStepCard(
+                                    step: step,
+                                    checked: checked,
+                                    pulseTick:
+                                        _stepPulseTicks[step.stepNumber] ?? 0,
+                                    onToggle: () =>
+                                        _toggleStep(step.stepNumber),
+                                    onOpenFocus: () {
+                                      unawaited(
+                                        HapticFeedback.selectionClick(),
+                                      );
+                                      setState(() => _focusedStepIndex = index);
+                                    },
+                                  ),
                                 ),
                               );
                             },
@@ -656,6 +733,7 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                   ),
                 ],
               ),
+        ),
       ),
       bottomNavigationBar: inFocusMode
           ? null
@@ -673,12 +751,16 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                   child: Row(
                     children: <Widget>[
                       Expanded(
-                        child: KineticButton(
-                          label: widget.existingEntry != null
-                              ? 'Update repair log'
-                              : 'Save to repair log',
-                          variant: KineticButtonVariant.primary,
-                          onPressed: _openSaveLogSheet,
+                        child: SuccessPulse(
+                          trigger: _saveSuccessPulseTick,
+                          haloColor: t.accent,
+                          child: KineticButton(
+                            label: widget.existingEntry != null
+                                ? 'Update repair log'
+                                : 'Save to repair log',
+                            variant: KineticButtonVariant.primary,
+                            onPressed: _openSaveLogSheet,
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
@@ -693,10 +775,13 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
                             child: SizedBox(
                               width: AppSpacing.minTapTarget,
                               height: AppSpacing.minTapTarget,
-                              child: Icon(
-                                AppIcons.copy,
+                              child: BlurCrossfadeIcon(
+                                icon: _copiedRecently
+                                    ? AppIcons.check
+                                    : AppIcons.copy,
+                                iconKey: _copiedRecently,
                                 size: AppIcons.size,
-                                color: t.inkPrimary,
+                                color: _copiedRecently ? t.safe : t.inkPrimary,
                               ),
                             ),
                           ),
@@ -734,7 +819,7 @@ class _DisclosurePanel extends StatelessWidget {
     final text = context.appText;
     final duration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 240),
+      const Duration(milliseconds: 200),
     );
 
     return LedgerCard(
@@ -797,21 +882,17 @@ class _DisclosurePanel extends StatelessWidget {
               ),
             ),
           ),
-          AnimatedSize(
-            duration: duration,
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: expanded
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      0,
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                    ),
-                    child: child,
-                  )
-                : const SizedBox.shrink(),
+          SnappyDisclosure(
+            expanded: expanded,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              child: child,
+            ),
           ),
         ],
       ),
@@ -823,12 +904,14 @@ class _RepairStepCard extends StatelessWidget {
   const _RepairStepCard({
     required this.step,
     required this.checked,
+    required this.pulseTick,
     required this.onToggle,
     required this.onOpenFocus,
   });
 
   final RepairStep step;
   final bool checked;
+  final int pulseTick;
   final VoidCallback onToggle;
   final VoidCallback onOpenFocus;
 
@@ -876,10 +959,10 @@ class _RepairStepCard extends StatelessWidget {
                           width: AppSpacing.minTapTarget,
                           height: AppSpacing.minTapTarget,
                           child: Center(
-                            child: AnimatedScale(
-                              scale: checked ? 1.08 : 1.0,
-                              duration: duration,
-                              curve: Curves.easeOutBack,
+                            child: SuccessPulse(
+                              trigger: pulseTick,
+                              haloColor: t.accent,
+                              haloPadding: 8.0,
                               child: AnimatedContainer(
                                 duration: duration,
                                 curve: Curves.easeOutCubic,
@@ -890,21 +973,29 @@ class _RepairStepCard extends StatelessWidget {
                                   color: checked ? t.accent : t.surfaceRecessed,
                                 ),
                                 child: Center(
-                                  child: checked
-                                      ? Icon(
-                                          AppIcons.check,
-                                          size: 16,
-                                          color: t.onAccent,
-                                        )
-                                      : Text(
-                                          step.stepNumber
-                                              .toString()
-                                              .padLeft(2, '0'),
-                                          style: text.monoCaptionBold.copyWith(
-                                            fontSize: 11,
-                                            color: t.inkPrimary,
+                                  child: BlurCrossfadeContent(
+                                    child: checked
+                                        ? Icon(
+                                            AppIcons.check,
+                                            key: const ValueKey<String>(
+                                              'step_check',
+                                            ),
+                                            size: 16,
+                                            color: t.onAccent,
+                                          )
+                                        : Text(
+                                            step.stepNumber
+                                                .toString()
+                                                .padLeft(2, '0'),
+                                            key: ValueKey<String>(
+                                              'step_num_${step.stepNumber}',
+                                            ),
+                                            style: text.monoCaptionBold.copyWith(
+                                              fontSize: 11,
+                                              color: t.inkPrimary,
+                                            ),
                                           ),
-                                        ),
+                                  ),
                                 ),
                               ),
                             ),

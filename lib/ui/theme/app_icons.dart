@@ -44,6 +44,14 @@ abstract final class AppIcons {
   static const IconData timer = LucideIcons300.timer;
   static const IconData clock = LucideIcons300.clock;
 
+  // Auth & appearance
+  static const IconData user = LucideIcons300.user;
+  static const IconData mail = LucideIcons300.mail;
+  static const IconData lock = LucideIcons300.lock;
+  static const IconData logOut = LucideIcons300.logOut;
+  static const IconData sun = LucideIcons300.sun;
+  static const IconData moon = LucideIcons300.moon;
+
   // Status & safety
   static const IconData danger = LucideIcons300.triangleAlert;
   static const IconData shieldAlert = LucideIcons300.shieldAlert;

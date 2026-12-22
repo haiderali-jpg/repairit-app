@@ -22,6 +22,7 @@ class KineticButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.leading,
     this.variant = KineticButtonVariant.primary,
     this.fullWidth = true,
     this.compact = false,
@@ -37,6 +38,9 @@ class KineticButton extends StatelessWidget {
 
   /// Optional leading icon.
   final IconData? icon;
+
+  /// Optional custom leading widget (e.g., [BlurCrossfadeIcon]). Overrides [icon].
+  final Widget? leading;
 
   /// Surface/lip color polarity.
   final KineticButtonVariant variant;
@@ -121,7 +125,19 @@ class KineticButton extends StatelessWidget {
           mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            if (icon != null) ...<Widget>[
+            if (leading != null) ...<Widget>[
+              Transform.translate(
+                offset: iconOffset,
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    size: compact ? 18 : 20,
+                    color: foreground,
+                  ),
+                  child: leading!,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+            ] else if (icon != null) ...<Widget>[
               Transform.translate(
                 offset: iconOffset,
                 child: Icon(

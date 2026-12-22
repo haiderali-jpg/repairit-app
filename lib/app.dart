@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'services/services.dart';
+import 'state/auth_provider.dart';
 import 'state/repair_provider.dart';
 import 'state/settings_provider.dart';
 import 'ui/screens/home_shell.dart';
@@ -20,6 +21,7 @@ class RepairItApp extends StatelessWidget {
     required this.mediaService,
     required this.geminiService,
     required this.emergencyCallService,
+    this.authProvider,
     this.useGoogleFonts = true,
   });
 
@@ -28,6 +30,9 @@ class RepairItApp extends StatelessWidget {
 
   /// ThemeMode, Demo Mode, and Gemini API key settings state.
   final SettingsProvider settingsProvider;
+
+  /// Optional non-blocking account session state.
+  final AuthProvider? authProvider;
 
   /// Image capture/gallery and thumbnail cleanup service.
   final MediaService mediaService;
@@ -49,6 +54,10 @@ class RepairItApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider<RepairProvider>.value(value: repairProvider),
         ChangeNotifierProvider<SettingsProvider>.value(value: settingsProvider),
+        if (authProvider != null)
+          ChangeNotifierProvider<AuthProvider>.value(value: authProvider!)
+        else
+          ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
         Provider<MediaService>.value(value: mediaService),
         Provider<GeminiTriageService>.value(value: geminiService),
         Provider<EmergencyCallService>.value(value: emergencyCallService),

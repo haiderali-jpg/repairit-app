@@ -31,6 +31,7 @@ class _HomeShellState extends State<HomeShell>
   int _slideDirection = 1;
   bool _shownCorruptionSnackBar = false;
   late final AnimationController _tabController;
+  late final List<Widget> _tabs;
 
   @override
   void initState() {
@@ -40,6 +41,12 @@ class _HomeShellState extends State<HomeShell>
       duration: const Duration(milliseconds: 180),
       value: 1.0,
     );
+    _tabs = <Widget>[
+      DiagnoseTab(onOpenSettings: () => _selectTab(3)),
+      const CodesTab(),
+      LogTab(onBrowseGuides: () => _selectTab(0)),
+      const SettingsTab(),
+    ];
   }
 
   @override
@@ -91,22 +98,15 @@ class _HomeShellState extends State<HomeShell>
 
   @override
   Widget build(BuildContext context) {
-    final tabs = <Widget>[
-      DiagnoseTab(onOpenSettings: () => _selectTab(3)),
-      const CodesTab(),
-      LogTab(onBrowseGuides: () => _selectTab(0)),
-      const SettingsTab(),
-    ];
-
-    final activeTab = KeyedSubtree(
-      key: ValueKey<int>(_selectedIndex),
-      child: tabs[_selectedIndex],
+    final activeStack = IndexedStack(
+      index: _selectedIndex,
+      children: _tabs,
     );
 
     return Scaffold(
       body: AnimatedBuilder(
         animation: _tabController,
-        child: activeTab,
+        child: activeStack,
         builder: (context, child) {
           final v = _tabController.value;
           if (v >= 0.999) {

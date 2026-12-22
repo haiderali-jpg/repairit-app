@@ -19,6 +19,7 @@ import '../widgets/empty_state_card.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion_primitives.dart';
 import '../widgets/pinpoint_photo_canvas.dart';
 import '../widgets/repairit_toast.dart';
 import '../widgets/safety_stop_panel.dart';
@@ -282,7 +283,10 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
       body: SafeArea(
         top: false,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          key: const PageStorageKey<String>('photo_triage_scroll'),
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.md,
@@ -462,6 +466,14 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
                         hintText: 'Optional 3-word detail (e.g., loud hum)',
                       ),
                     ),
+                    if (_isAnalyzing) ...<Widget>[
+                      const SizedBox(height: AppSpacing.sm),
+                      InlineProgressBar(
+                        progress: 0.68,
+                        color: t.accent,
+                        height: 4.0,
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                     KineticButton(
                       label: _isAnalyzing ? 'Diagnosing...' : 'Diagnose Issue',
@@ -672,7 +684,12 @@ class _PhotoTriageScreenState extends State<PhotoTriageScreen> {
               const SizedBox(height: AppSpacing.xl),
               Text('Triage result', style: text.sectionHeading),
               const SizedBox(height: AppSpacing.sm),
-              _buildResultSection(_result!, emergencyCall),
+              MaskReveal(
+                key: ValueKey<Object>(
+                  '${_result!.hardStopDanger}_${_result!.matches.length}_${_result!.aiSummary ?? ''}',
+                ),
+                child: _buildResultSection(_result!, emergencyCall),
+              ),
             ],
           ],
         ),

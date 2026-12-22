@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimalist RepairIt tilted open-end wrench with handle eyelet -->
+    <path
+        android:fillColor="#FAFBFD"
+        android:fillType="evenOdd"
+        android:pathData="M 63.594,34.790 L 54.313,44.070 A 6.800,6.800 0 0,0 63.930,53.687 L 73.210,44.406 A 17.500,17.500 0 0,1 50.107,67.085 L 42.096,75.096 A 6.500,6.500 0 0,1 32.904,65.904 L 40.915,57.893 A 17.500,17.500 0 0,1 63.594,34.790 Z M 34.900,70.500 A 2.600,2.600 0 1,0 40.100,70.500 A 2.600,2.600 0 1,0 34.900,70.500 Z" />
+    <!-- Spark / bolt dot floating cleanly inside the open wrench jaw -->
+    <path
+        android:fillColor="#FAFBFD"
+        android:pathData="M 65.600,37.500 A 4.900,4.900 0 1,0 75.400,37.500 A 4.900,4.900 0 1,0 65.600,37.500 Z" />
+</vector>

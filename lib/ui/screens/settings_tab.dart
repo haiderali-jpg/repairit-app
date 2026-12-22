@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../state/auth_provider.dart';
 import '../../state/repair_provider.dart';
 import '../../state/settings_provider.dart';
 import '../theme/app_icons.dart';
@@ -13,9 +14,11 @@ import '../theme/repairit_tokens.dart';
 import '../widgets/app_routes.dart';
 import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion_primitives.dart';
 import '../widgets/repairit_toast.dart';
 import '../widgets/sheet_drag_handle.dart';
 import '../widgets/status_badge.dart';
+import 'auth_screen.dart';
 
 /// Material 3 Settings tab featuring:
 /// - Accessible **Appearance** `SegmentedButton<ThemeMode>` (`System`, `Light`, `Dark`)
@@ -34,6 +37,10 @@ class _SettingsTabState extends State<SettingsTab> {
   late final TextEditingController _keyController;
   bool _obscureKey = true;
   bool _didInitText = false;
+  bool _resetSheetOpen = false;
+  int _keySavedPulseTick = 0;
+  int _accountPulseTick = 0;
+  String? _lastSignedInUserId;
 
   @override
   void initState() {
@@ -60,6 +67,7 @@ class _SettingsTabState extends State<SettingsTab> {
     unawaited(HapticFeedback.lightImpact());
     await settings.saveUserApiKey(_keyController.text);
     if (!mounted) return;
+    setState(() => _keySavedPulseTick++);
     showRepairItToast(
       context,
       'API key preference saved locally.',
@@ -77,6 +85,7 @@ class _SettingsTabState extends State<SettingsTab> {
   }
 
   Future<void> _confirmReset(RepairProvider repair) async {
+    setState(() => _resetSheetOpen = true);
     final confirmed = await showRepairItBottomSheet<bool>(
       context: context,
       builder: (sheetContext) {
@@ -94,23 +103,38 @@ class _SettingsTabState extends State<SettingsTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 const SheetDragHandle(),
-                Text('Reset local data?', style: text.screenTitle),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'This clears saved bookmarks, repair log entries, drafts, and thumbnails. Your API key and theme preference stay saved.',
-                  style: text.bodyCompact,
+                FollowThroughBlock(
+                  delay: const Duration(milliseconds: 50),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text('Reset local data?', style: text.screenTitle),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        'This clears saved bookmarks, repair log entries, drafts, and thumbnails. Your API key and theme preference stay saved.',
+                        style: text.bodyCompact,
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                KineticButton(
-                  label: 'Reset data',
-                  variant: KineticButtonVariant.danger,
-                  onPressed: () => Navigator.of(sheetContext).pop(true),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                KineticButton(
-                  label: 'Cancel',
-                  variant: KineticButtonVariant.surface,
-                  onPressed: () => Navigator.of(sheetContext).pop(false),
+                FollowThroughBlock(
+                  delay: const Duration(milliseconds: 110),
+                  child: Column(
+                    children: <Widget>[
+                      KineticButton(
+                        label: 'Reset data',
+                        variant: KineticButtonVariant.danger,
+                        onPressed: () => Navigator.of(sheetContext).pop(true),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      KineticButton(
+                        label: 'Cancel',
+                        variant: KineticButtonVariant.surface,
+                        onPressed: () => Navigator.of(sheetContext).pop(false),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -118,6 +142,10 @@ class _SettingsTabState extends State<SettingsTab> {
         );
       },
     );
+
+    if (mounted) {
+      setState(() => _resetSheetOpen = false);
+    }
 
     if (confirmed == true) {
       await repair.resetLocalData();
@@ -130,116 +158,227 @@ class _SettingsTabState extends State<SettingsTab> {
     }
   }
 
+  void _openAuth() {
+    unawaited(HapticFeedback.selectionClick());
+    Navigator.of(context).push(
+      BottomSheetSpringRoute<void>(
+        builder: (_) => const AuthScreen(),
+      ),
+    );
+  }
+
+  Future<void> _signOut(AuthProvider auth) async {
+    unawaited(HapticFeedback.selectionClick());
+    await auth.signOut();
+    if (!mounted) return;
+    showRepairItToast(
+      context,
+      'Signed out. Offline manuals remain available.',
+      icon: AppIcons.check,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
     final repair = context.watch<RepairProvider>();
+    final auth = context.watch<AuthProvider>();
+    final user = auth.currentUser;
+    if (user != null && user.id != _lastSignedInUserId) {
+      _lastSignedInUserId = user.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() => _accountPulseTick++);
+        }
+      });
+    } else if (user == null) {
+      _lastSignedInUserId = null;
+    }
+
     final t = context.tokens;
     final text = context.appText;
+    final isDarkSelected = settings.themeMode == ThemeMode.dark;
+    final themeIcon = settings.themeMode == ThemeMode.dark
+        ? AppIcons.moon
+        : settings.themeMode == ThemeMode.light
+            ? AppIcons.sun
+            : AppIcons.settings;
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xl,
-          ),
-          children: <Widget>[
-            Text('Settings', style: text.screenDisplay),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              'Appearance',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.sectionHeading,
+      body: StageFocusContainer(
+        recessed: _resetSheetOpen,
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            key: const PageStorageKey<String>('settings_tab_scroll'),
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            LedgerCard(
-              elevated: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    'Choose a calm light theme or comfortable dark mode for dim spaces.',
-                    style: text.bodyCompact,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<ThemeMode>(
-                      showSelectedIcon: false,
-                      segments: const <ButtonSegment<ThemeMode>>[
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.system,
-                          label: Text(
-                            'System',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
+            children: <Widget>[
+              Text('Settings', style: text.screenDisplay),
+              const SizedBox(height: AppSpacing.md),
+              // Compact Account card at top of Settings
+              _AccountSettingsCard(
+                user: user,
+                pulseTick: _accountPulseTick,
+                onSignIn: _openAuth,
+                onSignOut: () => unawaited(_signOut(auth)),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'Appearance',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.sectionHeading,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              LedgerCard(
+                elevated: true,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        BlurCrossfadeIcon(
+                          icon: themeIcon,
+                          iconKey: settings.themeMode,
+                          size: AppIcons.size,
+                          color: t.accent,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                'Dark mode',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.bodyCompactBold,
+                              ),
+                              Text(
+                                'Calm palette for dim spaces',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.label,
+                              ),
+                            ],
                           ),
                         ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.light,
-                          label: Text(
-                            'Light',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        ButtonSegment<ThemeMode>(
-                          value: ThemeMode.dark,
-                          label: Text(
-                            'Dark',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        SquashSwitch(
+                          value: isDarkSelected,
+                          semanticLabel: 'Dark mode',
+                          onChanged: (enabled) {
+                            unawaited(
+                              settings.setThemeMode(
+                                enabled ? ThemeMode.dark : ThemeMode.light,
+                              ),
+                            );
+                          },
                         ),
                       ],
-                      selected: <ThemeMode>{settings.themeMode},
-                      onSelectionChanged: (selection) {
-                        if (selection.isEmpty) return;
-                        unawaited(HapticFeedback.selectionClick());
-                        unawaited(settings.setThemeMode(selection.first));
-                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<ThemeMode>(
+                        showSelectedIcon: false,
+                        segments: const <ButtonSegment<ThemeMode>>[
+                          ButtonSegment<ThemeMode>(
+                            value: ThemeMode.system,
+                            label: Text(
+                              'System',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          ButtonSegment<ThemeMode>(
+                            value: ThemeMode.light,
+                            label: Text(
+                              'Light',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          ButtonSegment<ThemeMode>(
+                            value: ThemeMode.dark,
+                            label: Text(
+                              'Dark',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                        selected: <ThemeMode>{settings.themeMode},
+                        onSelectionChanged: (selection) {
+                          if (selection.isEmpty) return;
+                          unawaited(HapticFeedback.selectionClick());
+                          unawaited(settings.setThemeMode(selection.first));
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'Offline mode',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.sectionHeading,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              LedgerCard(
+                padding: EdgeInsets.zero,
+                elevated: true,
+                child: InkWell(
+                  onTap: () {
+                    unawaited(HapticFeedback.selectionClick());
+                    unawaited(settings.setDemoMode(!settings.demoModeEnabled));
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                'Offline Demo Mode',
+                                style: text.cardTitle,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Bypass network calls and run 4 built-in fault scenarios locally.',
+                                style: text.bodyCompact,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        SquashSwitch(
+                          value: settings.demoModeEnabled,
+                          semanticLabel: 'Offline Demo Mode',
+                          onChanged: (value) {
+                            unawaited(settings.setDemoMode(value));
+                          },
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              'Offline mode',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.sectionHeading,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            LedgerCard(
-              padding: EdgeInsets.zero,
-              elevated: true,
-              child: SwitchListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.sm,
                 ),
-                title: Text('Offline Demo Mode', style: text.cardTitle),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    'Bypass network calls and run 4 built-in fault scenarios locally.',
-                    style: text.bodyCompact,
-                  ),
-                ),
-                value: settings.demoModeEnabled,
-                onChanged: (value) {
-                  unawaited(HapticFeedback.selectionClick());
-                  unawaited(settings.setDemoMode(value));
-                },
               ),
-            ),
             const SizedBox(height: AppSpacing.xl),
             Text(
               'Photo AI (optional)',
@@ -300,8 +439,9 @@ class _SettingsTabState extends State<SettingsTab> {
                           unawaited(HapticFeedback.selectionClick());
                           setState(() => _obscureKey = !_obscureKey);
                         },
-                        icon: Icon(
-                          _obscureKey ? AppIcons.eye : AppIcons.eyeOff,
+                        icon: BlurCrossfadeIcon(
+                          icon: _obscureKey ? AppIcons.eye : AppIcons.eyeOff,
+                          iconKey: _obscureKey,
                           size: AppIcons.size,
                           color: t.inkMuted,
                         ),
@@ -324,12 +464,16 @@ class _SettingsTabState extends State<SettingsTab> {
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
-                        child: KineticButton(
-                          label: 'Save key',
-                          variant: KineticButtonVariant.primary,
-                          compact: true,
-                          height: 48,
-                          onPressed: () => _saveKey(settings),
+                        child: SuccessPulse(
+                          trigger: _keySavedPulseTick,
+                          haloColor: t.accent,
+                          child: KineticButton(
+                            label: 'Save key',
+                            variant: KineticButtonVariant.primary,
+                            compact: true,
+                            height: 48,
+                            onPressed: () => _saveKey(settings),
+                          ),
                         ),
                       ),
                     ],
@@ -459,6 +603,175 @@ class _SettingsTabState extends State<SettingsTab> {
             ),
           ],
         ),
+      ),
+    ),
+    );
+  }
+}
+
+class _AccountSettingsCard extends StatelessWidget {
+  const _AccountSettingsCard({
+    required this.user,
+    required this.pulseTick,
+    required this.onSignIn,
+    required this.onSignOut,
+  });
+
+  final AuthUser? user;
+  final int pulseTick;
+  final VoidCallback onSignIn;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final text = context.appText;
+    final activeUser = user;
+
+    if (activeUser == null) {
+      return LedgerCard(
+        elevated: true,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: t.accentWash,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Icon(
+                  AppIcons.user,
+                  size: 18,
+                  color: t.onAccentWash,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Account',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.cardTitle,
+                  ),
+                  Text(
+                    'Sign in with Email or Google',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.label,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              flex: 0,
+              child: FilledButton(
+                onPressed: onSignIn,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(76, AppSpacing.minTapTarget),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
+                ),
+                child: const Text(
+                  'Sign in',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return LedgerCard(
+      elevated: true,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              SuccessPulse(
+                trigger: pulseTick,
+                haloColor: t.accent,
+                haloPadding: 8.0,
+                child: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: t.accent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      activeUser.initials,
+                      style: text.labelBold.copyWith(color: t.onAccent),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      activeUser.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.cardTitle,
+                    ),
+                    Text(
+                      activeUser.email,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.label,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: StatusBadge.source(activeUser.method.label),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                flex: 0,
+                child: TextButton.icon(
+                  onPressed: onSignOut,
+                  icon: Icon(AppIcons.logOut, size: 16, color: t.inkSecondary),
+                  label: Text(
+                    'Sign out',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelBold.copyWith(color: t.inkSecondary),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -9,6 +9,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../theme/repairit_tokens.dart';
 import 'kinetic_button.dart';
+import 'motion_primitives.dart';
 
 /// Soft Midnight Slate (`#1F2937`) timer dial with a Workshop Cobalt
 /// (`#2B6CB0`) circular countdown ring and tabular `JetBrainsMono` digits,
@@ -177,12 +178,25 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
             SizedBox(
               width: 152,
               height: 152,
-              child: CustomPaint(
-                painter: _TimerRingPainter(
-                  progress: _isComplete ? 1.0 : _remainingFraction,
-                  trackColor: t.instrumentBorder,
-                  progressColor: ringColor,
+              child: TweenAnimationBuilder<double>(
+                duration: AppTheme.motionDuration(
+                  context,
+                  const Duration(milliseconds: 280),
                 ),
+                curve: Curves.easeOutCubic,
+                tween: Tween<double>(
+                  end: _isComplete ? 1.0 : _remainingFraction,
+                ),
+                builder: (context, animatedProgress, child) {
+                  return CustomPaint(
+                    painter: _TimerRingPainter(
+                      progress: animatedProgress,
+                      trackColor: t.instrumentBorder,
+                      progressColor: ringColor,
+                    ),
+                    child: child,
+                  );
+                },
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -223,7 +237,11 @@ class _CountdownTimerBoxState extends State<CountdownTimerBox> {
               children: <Widget>[
                 KineticButton(
                   label: _isRunning ? 'Pause' : 'Start',
-                  icon: _isRunning ? AppIcons.pause : AppIcons.play,
+                  leading: BlurCrossfadeIcon(
+                    icon: _isRunning ? AppIcons.pause : AppIcons.play,
+                    iconKey: _isRunning,
+                    size: 18,
+                  ),
                   iconOffset:
                       _isRunning ? Offset.zero : const Offset(1.5, 0),
                   variant: _isRunning

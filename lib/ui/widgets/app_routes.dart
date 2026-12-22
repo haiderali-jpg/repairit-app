@@ -422,9 +422,9 @@ Future<T?> showRepairItBottomSheet<T>({
     isScrollControlled: isScrollControlled,
     barrierColor: context.tokens.inkPrimary.withValues(alpha: 0.40),
     sheetAnimationStyle: const AnimationStyle(
-      duration: Duration(milliseconds: 340),
-      reverseDuration: Duration(milliseconds: 240),
-      curve: Curves.easeOutCubic,
+      duration: Duration(milliseconds: 300),
+      reverseDuration: Duration(milliseconds: 220),
+      curve: Curves.easeOutBack,
       reverseCurve: Curves.easeInCubic,
     ),
     builder: builder,

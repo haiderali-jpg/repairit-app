@@ -14,6 +14,7 @@ import '../theme/repairit_tokens.dart';
 import '../widgets/app_routes.dart';
 import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion_primitives.dart';
 import '../widgets/repairit_toast.dart';
 import '../widgets/safety_stop_panel.dart';
 import '../widgets/status_badge.dart';
@@ -56,12 +57,15 @@ class DiagnosticTreeScreen extends StatefulWidget {
   State<DiagnosticTreeScreen> createState() => _DiagnosticTreeScreenState();
 }
 
-class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
+class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen>
+    with SingleTickerProviderStateMixin {
   static const CostSafetyEvaluator _evaluator = CostSafetyEvaluator();
   late DiagnosticSession _session;
+  late final AnimationController _copyFeedbackController;
   bool _hasInteracted = false;
   bool _hintExpanded = false;
   bool _isForward = true;
+  bool _copiedRecently = false;
 
   @override
   void initState() {
@@ -73,6 +77,21 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
     } else {
       _session = DiagnosticSession.start(widget.guide);
     }
+    _copyFeedbackController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 520),
+    );
+    _copyFeedbackController.addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted && _copiedRecently) {
+        setState(() => _copiedRecently = false);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _copyFeedbackController.dispose();
+    super.dispose();
   }
 
   Future<void> _persistDraftState() async {
@@ -144,6 +163,12 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
     );
     await Clipboard.setData(ClipboardData(text: summary));
     if (!mounted) return;
+    setState(() => _copiedRecently = true);
+    if (!MediaQuery.of(context).disableAnimations) {
+      _copyFeedbackController.forward(from: 0.0);
+    } else {
+      setState(() => _copiedRecently = false);
+    }
     showRepairItToast(
       context,
       'Summary copied to clipboard.',
@@ -176,7 +201,7 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
     );
     final hintDuration = AppTheme.motionDuration(
       context,
-      const Duration(milliseconds: 260),
+      const Duration(milliseconds: 200),
     );
     final stepNumber = (_session.history.length + 1).toString().padLeft(2, '0');
     final activeCardKey = ValueKey<String>(
@@ -203,7 +228,12 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
             ),
             tooltip: 'Copy summary',
             onPressed: _copySummary,
-            icon: const Icon(AppIcons.copy, size: AppIcons.size),
+            icon: BlurCrossfadeIcon(
+              icon: _copiedRecently ? AppIcons.check : AppIcons.copy,
+              iconKey: _copiedRecently,
+              size: AppIcons.size,
+              color: _copiedRecently ? t.safe : t.inkPrimary,
+            ),
           ),
         ],
       ),
@@ -228,7 +258,12 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
             ),
             Expanded(
               child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
+                key: PageStorageKey<String>(
+                  'diagnostic_tree_${widget.guide.id}',
+                ),
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg,
                   AppSpacing.lg,
@@ -262,12 +297,11 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   Text(widget.guide.title, style: text.screenTitle),
                   const SizedBox(height: AppSpacing.lg),
-                  AnimatedSize(
-                    duration: hintDuration,
-                    curve: Curves.easeOutCubic,
-                    alignment: Alignment.topCenter,
-                    child: (_session.activeNotSureHint != null &&
-                            !_session.isDangerStopped)
+                  SnappyDisclosure(
+                    expanded: _session.activeNotSureHint != null &&
+                        !_session.isDangerStopped,
+                    child: _session.activeNotSureHint != null &&
+                            !_session.isDangerStopped
                         ? Padding(
                             padding:
                                 const EdgeInsets.only(bottom: AppSpacing.md),
@@ -409,12 +443,14 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
     final text = context.appText;
 
     if (_session.isDangerStopped) {
-      return SafetyStopPanel(
-        reason: node.terminalSummary ??
-            'Possible electrical, fire, or gas hazard detected.',
-        warningText: widget.guide.safetyWarning,
-        emergencyCallService: emergencyCall,
-        onCopySummary: _copySummary,
+      return MaskReveal(
+        child: SafetyStopPanel(
+          reason: node.terminalSummary ??
+              'Possible electrical, fire, or gas hazard detected.',
+          warningText: widget.guide.safetyWarning,
+          emergencyCallService: emergencyCall,
+          onCopySummary: _copySummary,
+        ),
       );
     }
 
@@ -519,29 +555,25 @@ class _DiagnosticTreeScreenState extends State<DiagnosticTreeScreen> {
                 ),
               ),
             ),
-            AnimatedSize(
-              duration: hintDuration,
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: _hintExpanded
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          color: t.accentWash,
-                          borderRadius: BorderRadius.circular(t.radiusControl),
-                        ),
-                        child: Text(
-                          node.notSureHint,
-                          style: text.bodyCompact.copyWith(
-                            color: t.onAccentWash,
-                          ),
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
+            SnappyDisclosure(
+              expanded: _hintExpanded,
+              child: Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: t.accentWash,
+                    borderRadius: BorderRadius.circular(t.radiusControl),
+                  ),
+                  child: Text(
+                    node.notSureHint,
+                    style: text.bodyCompact.copyWith(
+                      color: t.onAccentWash,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
           const SizedBox(height: AppSpacing.lg),

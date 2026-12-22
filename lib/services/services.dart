@@ -3,6 +3,7 @@
 library services;
 
 export 'asset_repository.dart';
+export 'auth_repository.dart';
 export 'demo_mode_service.dart';
 export 'emergency_call_service.dart';
 export 'gemini_triage_service.dart';

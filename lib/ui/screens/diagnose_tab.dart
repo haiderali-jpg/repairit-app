@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../engine/engine.dart';
+import '../../state/auth_provider.dart';
 import '../../state/repair_provider.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_spacing.dart';
@@ -17,8 +18,11 @@ import '../widgets/filter_pill.dart';
 import '../widgets/interactive_appliance_mascot.dart';
 import '../widgets/kinetic_button.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion_primitives.dart';
+import '../widgets/repairit_logo.dart';
 import '../widgets/status_badge.dart';
 import 'appliance_guides_screen.dart';
+import 'auth_screen.dart';
 import 'diagnostic_tree_screen.dart';
 import 'guide_detail_screen.dart';
 import 'photo_triage_screen.dart';
@@ -117,7 +121,10 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                     ),
                   )
                 : ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
+                    key: const PageStorageKey<String>('diagnose_tab_scroll'),
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.lg,
                       AppSpacing.md,
@@ -139,11 +146,13 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                       ),
                       if (!repair.dismissedSafetyNotice) ...<Widget>[
                         const SizedBox(height: AppSpacing.md),
-                        _SafetyNoticeStrip(
-                          onDismiss: () {
-                            unawaited(HapticFeedback.selectionClick());
-                            repair.dismissSafetyNotice();
-                          },
+                        MaskReveal(
+                          child: _SafetyNoticeStrip(
+                            onDismiss: () {
+                              unawaited(HapticFeedback.selectionClick());
+                              repair.dismissSafetyNotice();
+                            },
+                          ),
                         ),
                       ],
                       if (repair.activeDraftGuide != null &&
@@ -208,9 +217,12 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                           final count = repair.guides
                               .where(appliance.matchesGuide)
                               .length;
-                          return _ApplianceLauncherTile(
-                            appliance: appliance,
-                            guideCount: count,
+                          return StaggeredListItem(
+                            index: index,
+                            child: _ApplianceLauncherTile(
+                              appliance: appliance,
+                              guideCount: count,
+                            ),
                           );
                         },
                       ),
@@ -300,16 +312,19 @@ class _DiagnoseTabState extends State<DiagnoseTab> {
                               repair.filteredGuides.length,
                               (index) {
                                 final guide = repair.filteredGuides[index];
-                                return Column(
-                                  children: <Widget>[
-                                    if (index > 0)
-                                      Divider(
-                                        height: 1.0,
-                                        indent: 72,
-                                        color: t.hairline,
-                                      ),
-                                    _GuideManualRow(guide: guide),
-                                  ],
+                                return StaggeredListItem(
+                                  index: index,
+                                  child: Column(
+                                    children: <Widget>[
+                                      if (index > 0)
+                                        Divider(
+                                          height: 1.0,
+                                          indent: 72,
+                                          color: t.hairline,
+                                        ),
+                                      _GuideManualRow(guide: guide),
+                                    ],
+                                  ),
                                 );
                               },
                             ),
@@ -327,44 +342,127 @@ class _BrandHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final user = auth.currentUser;
     final t = context.tokens;
     final text = context.appText;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        Expanded(
-          child: Text('RepairIt', style: text.screenDisplay),
-        ),
+        const RepairItLogo(size: 36),
         const SizedBox(width: AppSpacing.sm),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: t.safeWash,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Row(
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: t.safe,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
               Text(
-                'Offline ready',
+                'RepairIt',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: text.labelBold.copyWith(
-                  fontSize: 11.5,
-                  color: t.safe,
-                ),
+                style: text.screenTitle.copyWith(fontSize: 22),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: t.safe,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      'Offline ready',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelBold.copyWith(
+                        fontSize: 11,
+                        color: t.safe,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: 122,
+            minHeight: AppSpacing.minTapTarget,
+          ),
+          child: Align(
+            alignment: Alignment.centerRight,
+            widthFactor: 1.0,
+            child: Material(
+              color: user != null ? t.accentWash : t.surface,
+              shape: StadiumBorder(
+                side: BorderSide(
+                  color: user != null ? t.accentBorder : t.hairline,
+                  width: 1.0,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  unawaited(HapticFeedback.selectionClick());
+                  Navigator.of(context).push(
+                    BottomSheetSpringRoute<void>(
+                      builder: (_) => const AuthScreen(),
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 5, 10, 5),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: user != null ? t.accent : t.surfaceRecessed,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: user != null
+                              ? Text(
+                                  user.initials,
+                                  style: text.labelBold.copyWith(
+                                    fontSize: 10.5,
+                                    color: t.onAccent,
+                                  ),
+                                )
+                              : Icon(
+                                  AppIcons.user,
+                                  size: 14,
+                                  color: t.inkSecondary,
+                                ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          user != null ? user.firstName : 'Sign in',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.labelBold.copyWith(
+                            fontSize: 11.5,
+                            color: user != null ? t.onAccentWash : t.inkPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ],

@@ -11,6 +11,7 @@ import '../theme/repairit_tokens.dart';
 import 'countdown_timer_box.dart';
 import 'kinetic_button.dart';
 import 'ledger_card.dart';
+import 'motion_primitives.dart';
 
 /// Hands-Busy Focus Mode view for [GuideDetailScreen].
 ///
@@ -218,6 +219,7 @@ class _StepFocusViewState extends State<StepFocusView> {
         Expanded(
           child: PageView.builder(
             controller: _pageController,
+            physics: const BouncingScrollPhysics(),
             itemCount: total,
             onPageChanged: (index) {
               setState(() => _currentIndex = index);
@@ -227,6 +229,9 @@ class _StepFocusViewState extends State<StepFocusView> {
               final checked = widget.tickedSteps.contains(step.stepNumber);
 
               return SingleChildScrollView(
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg,
                   AppSpacing.sm,
@@ -237,9 +242,12 @@ class _StepFocusViewState extends State<StepFocusView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     if (widget.safetyWarning.trim().isNotEmpty) ...<Widget>[
-                      _PinnedWarningBanner(
-                        warning: widget.safetyWarning.trim(),
-                        isDanger: widget.isDanger,
+                      MaskReveal(
+                        key: ValueKey<String>('focus_warn_${step.stepNumber}'),
+                        child: _PinnedWarningBanner(
+                          warning: widget.safetyWarning.trim(),
+                          isDanger: widget.isDanger,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
@@ -253,54 +261,76 @@ class _StepFocusViewState extends State<StepFocusView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              Flexible(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.md,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: checked ? t.safeWash : t.accentWash,
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Text(
-                                    checked
-                                        ? 'Completed · Step ${step.stepNumber}'
-                                        : 'Step ${step.stepNumber}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.labelBold.copyWith(
-                                      color: checked ? t.safe : t.onAccentWash,
+                          FollowThroughBlock(
+                            key: ValueKey<String>('focus_head_${step.stepNumber}'),
+                            delay: const Duration(milliseconds: 60),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Row(
+                                  children: <Widget>[
+                                    Flexible(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: AppSpacing.md,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: checked
+                                              ? t.safeWash
+                                              : t.accentWash,
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                        ),
+                                        child: Text(
+                                          checked
+                                              ? 'Completed · Step ${step.stepNumber}'
+                                              : 'Step ${step.stepNumber}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: text.labelBold.copyWith(
+                                            color: checked
+                                                ? t.safe
+                                                : t.onAccentWash,
+                                          ),
+                                        ),
+                                      ),
                                     ),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpacing.lg),
+                                Text(
+                                  step.title,
+                                  style: text.screenTitle.copyWith(
+                                    fontSize: 22,
+                                    color: t.inkPrimary,
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          Text(
-                            step.title,
-                            style: text.screenTitle.copyWith(
-                              fontSize: 22,
-                              color: t.inkPrimary,
+                              ],
                             ),
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          Text(
-                            step.instruction,
-                            style: text.body.copyWith(
-                              fontSize: 16,
-                              height: 1.55,
-                              color: t.inkSecondary,
+                          FollowThroughBlock(
+                            key: ValueKey<String>('focus_body_${step.stepNumber}'),
+                            delay: const Duration(milliseconds: 120),
+                            child: Text(
+                              step.instruction,
+                              style: text.body.copyWith(
+                                fontSize: 16,
+                                height: 1.55,
+                                color: t.inkSecondary,
+                              ),
                             ),
                           ),
                           if (step.hasTimer) ...<Widget>[
                             const SizedBox(height: AppSpacing.md),
-                            CountdownTimerBox(
-                              totalSeconds: step.timerSeconds!,
-                              label: 'Wait timer · Step ${step.stepNumber}',
+                            FollowThroughBlock(
+                              key: ValueKey<String>('focus_timer_${step.stepNumber}'),
+                              delay: const Duration(milliseconds: 180),
+                              child: CountdownTimerBox(
+                                totalSeconds: step.timerSeconds!,
+                                label: 'Wait timer · Step ${step.stepNumber}',
+                              ),
                             ),
                           ],
                         ],

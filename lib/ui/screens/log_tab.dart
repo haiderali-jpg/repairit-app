@@ -14,6 +14,7 @@ import '../widgets/app_routes.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion_primitives.dart';
 import '../widgets/repairit_toast.dart';
 import '../widgets/status_badge.dart';
 import '../widgets/thumbnail_box.dart';
@@ -73,7 +74,10 @@ class LogTab extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          key: const PageStorageKey<String>('log_tab_scroll'),
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.md,
@@ -313,15 +317,18 @@ class LogTab extends StatelessWidget {
                   final guide = repair.guideById(entry.guideId);
                   final totalSteps = guide?.repairSteps.length ?? 0;
 
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      bottom: index == entries.length - 1 ? 0 : AppSpacing.md,
-                    ),
-                    child: _LedgerEntryCard(
-                      entry: entry,
-                      guide: guide,
-                      totalSteps: totalSteps,
-                      onDelete: () => _deleteWithUndo(context, repair, entry),
+                  return StaggeredListItem(
+                    index: index,
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        bottom: index == entries.length - 1 ? 0 : AppSpacing.md,
+                      ),
+                      child: _LedgerEntryCard(
+                        entry: entry,
+                        guide: guide,
+                        totalSteps: totalSteps,
+                        onDelete: () => _deleteWithUndo(context, repair, entry),
+                      ),
                     ),
                   );
                 }),

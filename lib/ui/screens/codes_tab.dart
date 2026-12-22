@@ -14,6 +14,7 @@ import '../widgets/app_routes.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/filter_pill.dart';
 import '../widgets/ledger_card.dart';
+import '../widgets/motion_primitives.dart';
 import '../widgets/status_badge.dart';
 import 'diagnostic_tree_screen.dart';
 
@@ -76,7 +77,10 @@ class _CodesTabState extends State<CodesTab> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          key: const PageStorageKey<String>('codes_tab_scroll'),
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.md,
@@ -188,11 +192,14 @@ class _CodesTabState extends State<CodesTab> {
                   children: List<Widget>.generate(matches.length, (index) {
                     final code = matches[index].errorCode;
                     final guide = repair.guideById(code.linkedGuideId);
-                    return Column(
-                      children: <Widget>[
-                        if (index > 0) const Divider(height: 1.0),
-                        _CodeDirectoryRow(code: code, linkedGuide: guide),
-                      ],
+                    return StaggeredListItem(
+                      index: index,
+                      child: Column(
+                        children: <Widget>[
+                          if (index > 0) const Divider(height: 1.0),
+                          _CodeDirectoryRow(code: code, linkedGuide: guide),
+                        ],
+                      ),
                     );
                   }),
                 ),
